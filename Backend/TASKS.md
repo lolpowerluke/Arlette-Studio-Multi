@@ -170,11 +170,11 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Seed script (`pnpm seed`): 1 admin (Gwen / password from env), a few volunteers (e.g. Jan Allen 075647), ~10 buggies with the Figma data (Belino Prima/AroTeam, Oxford Cabin Lightweight Travel Stroller/Maxi-Cosi…), default settings (buffer 15, min price 15.60), default theme (copy hex values from `Frontend/src/css/consts/colours.css`), needs ("veel ruimte", "meer ondersteuning", "veel wandelen", "korte afstanden" with the info texts from Figma).
 
 ### 2. Auth (`/api/login`, `/api/logout`, `/api/me`)
-- [ ] Admin login: name + bcrypt password. Volunteer login: code only.
-- [ ] Create session row, set cookie `sid` (`httpOnly`, `sameSite: 'lax'`, `secure` in production, 7 days).
-- [ ] Middleware `loadUser` (reads cookie, attaches `req.user`), `requireAuth`, `requireRole('admin')`.
-- [ ] Rate-limit login a bit (6-digit codes are brute-forceable): e.g. max 10 attempts / 15 min per IP.
-- [ ] Response = `User` type (never return hash/code).
+- [x] Admin login: name + bcrypt password. Volunteer login: code only.
+- [x] Create session row, set cookie `sid` (`httpOnly`, `sameSite: 'lax'`, `secure` in production, 7 days).
+- [x] Middleware `loadUser` (reads cookie, attaches `req.user`), `requireAuth`, `requireRole('admin')`.
+- [x] Rate-limit login a bit (6-digit codes are brute-forceable): e.g. max 10 attempts / 15 min per IP.
+- [x] Response = `User` type (never return hash/code).
 
 ### 3. Buggies
 - [ ] CRUD per contract; backend generates `code` (10 digits, unique).
