@@ -4,6 +4,7 @@ import { loadUser } from '../middleware/auth.js';
 import authRoutes from './auth.js';
 import buggyRoutes from './buggies.js';
 import needRoutes from './needs.js';
+import rentalRoutes from './rentals.js';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use(loadUser);
 router.use(authRoutes);
 router.use('/buggies', buggyRoutes);
 router.use(needRoutes);
+router.use(rentalRoutes);
 
 export default router;

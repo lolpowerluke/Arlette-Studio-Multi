@@ -233,5 +233,5 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] buggy images
 - [x] passport
 - [x] needs + match
-- [ ] rentals
+- [x] rentals
 - [ ] volunteers

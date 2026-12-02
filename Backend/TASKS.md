@@ -188,8 +188,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `POST /api/match`: collect features from selected needs, score available buggies by number of matching features, return best as `match`, next 4 as `alsoSee`.
 
 ### 5. Rentals (ProductPageForm)
-- [ ] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
-- [ ] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first).
+- [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
+- [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
 
 ### 6. Volunteers (admin)
 - [ ] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
