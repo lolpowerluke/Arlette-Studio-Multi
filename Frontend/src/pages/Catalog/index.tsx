@@ -46,7 +46,7 @@ export default function Catalog() {
                             <p className={s.message}>Nog geen buggy's.</p>
                         )}
                         {buggies !== null && buggies.length > 0 && (
-                            <div className={s.grid}>
+                            <div className="cardGrid">
                                 {buggies.map((buggy) => <BuggyCard key={buggy.id} buggy={buggy} />)}
                             </div>
                         )}

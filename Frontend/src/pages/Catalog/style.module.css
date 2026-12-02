@@ -16,12 +16,6 @@
   min-width: 0;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.25rem;
-}
-
 .message {
   padding: 1rem 0;
 }

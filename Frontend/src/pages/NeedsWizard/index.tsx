@@ -85,13 +85,12 @@ export default function NeedsWizard() {
               selectedCategories={selectedCategories}
               onSelect={setActiveCategory}
             />
-            <div className={s.categoryTabs} role="tablist" aria-label="Delen van de buggy">
+            <div className={s.categoryTabs} aria-label="Delen van de buggy">
               {categories.map((category) => (
                 <button
                   key={category}
                   type="button"
-                  role="tab"
-                  aria-selected={category === active}
+                  aria-pressed={category === active}
                   className={`${s.tab} ${category === active ? s.tabActive : ""}`}
                   onClick={() => setActiveCategory(category)}
                 >

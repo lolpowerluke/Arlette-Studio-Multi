@@ -46,7 +46,8 @@ export const updateBuggy = USE_MOCKS ? buggiesMock.updateBuggy : buggies.updateB
 export const deleteBuggy = USE_MOCKS ? buggiesMock.deleteBuggy : buggies.deleteBuggy;
 export const uploadBuggyImage = USE_MOCKS ? buggiesMock.uploadBuggyImage : buggies.uploadBuggyImage;
 export const deleteBuggyImage = USE_MOCKS ? buggiesMock.deleteBuggyImage : buggies.deleteBuggyImage;
-export const getBuggyPassportUrl = USE_MOCKS ? buggies.getBuggyPassportUrl : buggies.getBuggyPassportUrl;
+// Pure URL builder — no transport, so no mock variant exists.
+export const getBuggyPassportUrl = buggies.getBuggyPassportUrl;
 
 // needs + match
 export const getNeeds = USE_MOCKS ? needsMock.getNeeds : needs.getNeeds;
