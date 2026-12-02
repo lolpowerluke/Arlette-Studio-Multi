@@ -18,6 +18,15 @@ const env = {
   frontend: {
     url: requireEnv("FRONTEND_URL"),
   },
+  db: {
+    path: process.env.DB_PATH || "data/data.db",
+  },
+  uploads: {
+    dir: process.env.UPLOAD_DIR || "data/uploads",
+  },
+  admin: {
+    password: process.env.ADMIN_PASSWORD,
+  },
 };
 
 export default env;

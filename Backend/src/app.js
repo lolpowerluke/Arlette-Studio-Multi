@@ -1,30 +1,21 @@
 import express from "express";
 import cors from "cors";
 import env from "./utils/env.js";
-import db, { migrate } from "./config/db.js";
+import { migrate } from "./config/db.js";
+import router from "./routes/index.js";
+import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 await migrate();
 
 const app = express();
 
-const allowedOrigins = env.frontend.url ? env.frontend.url.split(',').map(origin => origin.trim()) : [];
+const allowedOrigins = env.frontend.url.split(',').map(origin => origin.trim());
 
-app.use(cors({
-  origin: allowedOrigins
-}));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 
-app.get('/health', async (req, res) => {
-  res.json({ status: 'ok', message: 'API running' });
-});
-
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({
-    success: false,
-    message: 'Something went wrong!',
-    error: env.server.environment === 'development' ? err.message : undefined
-  });
-});
+app.use('/api', router);
+app.use('/api', notFound);
+app.use(errorHandler);
 
 export default app;

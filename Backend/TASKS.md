@@ -152,13 +152,13 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ## Backend tasks
 
 ### 0. Groundwork
-- [ ] Mount all routers under `/api` (`app.use('/api', router)`); move `/health` to `/api/health`.
-- [ ] Add `.env.example`: `PORT=3000`, `NODE_ENV=development`, `BASE_URL=http://localhost:3000`, `FRONTEND_URL=http://localhost:5173`, `SESSION_SECRET=`, `DB_PATH=data/data.db`, `UPLOAD_DIR=data/uploads`.
-- [ ] Set `cors({ origin: allowedOrigins, credentials: true })` (needed if the frontend ever calls the backend without the proxy).
-- [ ] Error handler → output the contract error shape. Add `class ApiError(status, code, message, fields?)` in `src/utils/`, plus a 404 fallback for unknown `/api/*`.
-- [ ] Small validation helper (or `zod`) that throws `VALIDATION_ERROR` with `fields`.
-- [ ] Helper `toCamel(row)` / per-entity serializers so responses match the types exactly (e.g. `features` stored as JSON text → array, `is_new` 0/1 → boolean).
-- [ ] Bug fix: `src/migrations/01-create-user.js` uses MySQL syntax (`BIGINT UNSIGNED AUTO_INCREMENT`), which SQLite does not auto-increment. Use `INTEGER PRIMARY KEY AUTOINCREMENT`. Nothing is deployed yet, so just rewrite migration 01 (and delete your local `data/data.db`).
+- [x] Mount all routers under `/api` (`app.use('/api', router)`); move `/health` to `/api/health`.
+- [x] Add `.env.example`: `PORT=3000`, `NODE_ENV=development`, `BASE_URL=http://localhost:3000`, `FRONTEND_URL=http://localhost:5173`, `SESSION_SECRET=`, `DB_PATH=data/data.db`, `UPLOAD_DIR=data/uploads`.
+- [x] Set `cors({ origin: allowedOrigins, credentials: true })` (needed if the frontend ever calls the backend without the proxy).
+- [x] Error handler → output the contract error shape. Add `class ApiError(status, code, message, fields?)` in `src/utils/`, plus a 404 fallback for unknown `/api/*`.
+- [x] Small validation helper (or `zod`) that throws `VALIDATION_ERROR` with `fields`.
+- [x] Helper `toCamel(row)` / per-entity serializers so responses match the types exactly (e.g. `features` stored as JSON text → array, `is_new` 0/1 → boolean).
+- [x] Bug fix: `src/migrations/01-create-user.js` uses MySQL syntax (`BIGINT UNSIGNED AUTO_INCREMENT`), which SQLite does not auto-increment. Use `INTEGER PRIMARY KEY AUTOINCREMENT`. Nothing is deployed yet, so just rewrite migration 01 (and delete your local `data/data.db`).
 
 ### 1. Database (migrations in `src/migrations/`)
 - [ ] `01-create-users`: `id, role ('admin'|'vrijwilliger'), first_name, last_name, name UNIQUE NULL (admin login), password_hash NULL, code UNIQUE NULL (6 digits, vrijwilliger login), created_at`.
