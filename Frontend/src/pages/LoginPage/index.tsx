@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { ApiError } from "@/api/client";
 import { USE_MOCKS } from "@/api/live";
 import { useAuth } from "@/context/AuthContext";
+import FormField from "@/components/FormField";
 import SegmentedControl from "@/components/SegmentedControl";
 import s from "./style.module.css";
 
@@ -56,31 +57,24 @@ export default function LoginPage() {
         <div className={s.textInputs}>
           {role == "admin" &&
             <>
-              <div>
-                <span>Naam</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <div>
-                <span>Wachtwoord</span>
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              </div>
+              <FormField label="Naam" name="name" value={name} onChange={(e) => setName(e.target.value)} />
+              <FormField label="Wachtwoord" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
             ||
-            <div>
-              <span>Code</span>
-              {/* text + inputMode: type="number" would strip the leading zeros of a code like "075647" */}
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            </div>
+            <FormField
+              label="Code"
+              name="code"
+              // text + inputMode: type="number" would strip the leading zeros of a code like "075647"
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
           }
         </div>
         <button className={`btn ${s.loginBtn}`} type="submit">Inloggen</button>
-        {error && <p>{error}</p>}
+        {error && <p role="alert">{error}</p>}
         {DEV_HINT && (
           <p className={s.devHint}>
             Dev-testaccounts (mocks): admin — <code>arlette</code> / <code>arlette</code>;

@@ -7,7 +7,6 @@ import Catalog from './pages/Catalog';
 import Header from './components/Header';
 import ThemeProvider from '@/context/ThemeProvider';
 import { ROLE_HOME } from '@/lib/routes';
-import "./css/App.css"
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));

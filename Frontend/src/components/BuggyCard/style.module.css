@@ -1,12 +1,4 @@
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  background-color: var(--bg-light);
-  border-radius: 20px;
-  padding: 1rem;
-  width: fit-content;
-}
+/* Card base + chips come from css/cards.css (global classes: card, chip, chip*). */
 
 .imageFrame {
   position: relative;
@@ -37,20 +29,6 @@
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.badgeNew {
-  background-color: var(--accent-pink);
-  color: var(--txt-light);
-}
-
-.badgePreLoved {
-  background-color: var(--accent-yellow);
-  color: var(--txt-dark);
 }
 
 .info {
@@ -69,6 +47,5 @@
 }
 
 .button {
-  text-align: center;
-  text-decoration: none;
+  margin-top: auto;
 }

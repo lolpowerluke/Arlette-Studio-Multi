@@ -19,6 +19,14 @@ export const featureLabels: Record<BuggyFeature, string> = {
   afneembare_wasbare_bekleding: "Afneembare, wasbare bekleding",
 };
 
+// Chip colour per status — class names from css/cards.css (global).
+export const statusChipClass: Record<BuggyStatus, string> = {
+  beschikbaar: "chipGreen",
+  uitgeleend: "chipYellow",
+  te_herstellen: "chipPink",
+  in_reparatie: "chipPink",
+};
+
 // TODO(designer): only 12 is confirmed ("Tot 1 jaar"); other values are a best guess.
 export function formatRentalMonths(months: number): string {
   if (months >= 12) return "Tot 1 jaar";

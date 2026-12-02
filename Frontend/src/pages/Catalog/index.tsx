@@ -33,7 +33,7 @@ export default function Catalog() {
                 <Byb />
             </header>
 
-            <main className="catalog">
+            <main className={s.main}>
                 {error && <p className={s.message} role="alert">{error}</p>}
                 {!error && buggies === null && <p className={s.message}>Buggy's laden…</p>}
                 {buggies !== null && buggies.length === 0 && (

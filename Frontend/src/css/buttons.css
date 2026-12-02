@@ -1,6 +1,12 @@
 
-/*REGULAR BUTTON*/
+/*REGULAR BUTTON — also works on <Link> (inline-flex + no underline)*/
 .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+
     border: none;
     cursor: pointer;
 

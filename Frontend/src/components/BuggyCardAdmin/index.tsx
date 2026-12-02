@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Buggy } from "@/api/types";
-import { formatRentalMonths, statusLabels } from "@/lib/labels";
+import { formatRentalMonths, statusChipClass, statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 interface Props {
@@ -10,13 +10,13 @@ interface Props {
 /** Admin overview card ("BuggyCardAdm" in Figma). */
 export default function BuggyCardAdmin({ buggy }: Props) {
   return (
-    <article className={s.card}>
+    <article className="card">
       <header className={s.header}>
         <div>
           <h3 className={s.name}>{buggy.name}</h3>
           <p className={s.brand}>{buggy.brand}</p>
         </div>
-        <span className={`${s.status} ${s[`status_${buggy.status}`]}`}>
+        <span className={`chip ${statusChipClass[buggy.status]}`}>
           {statusLabels[buggy.status]}
         </span>
       </header>
@@ -34,7 +34,7 @@ export default function BuggyCardAdmin({ buggy }: Props) {
           <dd>{formatRentalMonths(buggy.maxRentalMonths)}</dd>
         </div>
       </dl>
-      <Link className={`btn ${s.editButton}`} to={`/admin/buggies/${buggy.id}`}>
+      <Link className="btn" to={`/admin/buggies/${buggy.id}`}>
         Aanpassen
       </Link>
     </article>

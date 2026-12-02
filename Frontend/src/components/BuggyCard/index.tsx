@@ -14,14 +14,14 @@ export default function BuggyCard({ buggy }: Props) {
   const image = buggy.images[0];
 
   return (
-    <article className={s.card}>
+    <article className="card">
       <div className={s.imageFrame}>
         {image ? (
           <img className={s.image} src={image} alt={buggy.name} />
         ) : (
           <span className={s.imagePlaceholder} aria-hidden="true" />
         )}
-        <span className={`${s.badge} ${buggy.isNew ? s.badgeNew : s.badgePreLoved}`}>
+        <span className={`chip ${buggy.isNew ? "chipPink" : "chipYellow"} ${s.badge}`}>
           {buggy.isNew ? "Nieuw!" : "Pre-Loved"}
         </span>
       </div>
