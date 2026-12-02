@@ -55,3 +55,25 @@
     color: var(--button-hover-txt);
     border: 2px solid var(--button-hover-border);
 }
+
+
+/*OUTLINE BUTTON (secondary, e.g. "Annuleren") — combine: className="btn btnOutline"*/
+
+.btnOutline {
+    box-sizing: border-box;
+    background-color: transparent;
+    color: var(--button-bg);
+    border: 2px solid var(--button-bg);
+}
+
+.btnOutline:hover {
+    background-color: var(--button-bg);
+    color: var(--button-txt);
+    border: 2px solid var(--button-bg);
+}
+
+.btnOutline:active {
+    background-color: var(--button-txt);
+    color: var(--button-bg);
+    border-color: var(--button-bg);
+}

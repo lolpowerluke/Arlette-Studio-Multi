@@ -1,0 +1,14 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.fieldError {
+  color: var(--accent-pink);
+  font-size: 0.85rem;
+}

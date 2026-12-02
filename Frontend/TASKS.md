@@ -159,18 +159,18 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `src/api/client.ts`: one `api<T>(path, options)` wrapper. Always `credentials: "include"`, JSON in/out. On non-2xx, parse the contract error and throw `ApiError { status, code, message, fields }`. `204` → `undefined`.
 - [x] `src/api/*.ts`: one typed function per endpoint (`getBuggies(filters)`, `createBuggy(input)`, `login(...)`, …). Pages never call `fetch` directly.
 - [x] `src/api/mock/`: mock implementations with the same signatures, switched by `VITE_USE_MOCKS=true`. This lets you build every screen before the backend is ready. Remove each mock once its endpoint is live.
-- [ ] Form helper: show `error.fields[name]` under the matching input, and `error.message` as a general message.
+- [x] Form helper: show `error.fields[name]` under the matching input, and `error.message` as a general message.
 - [x] Roles: `App.tsx` `ROLE_HOME` currently uses `arlette` / `babbytheek`. Change to the contract roles: `admin → /admin`, `vrijwilliger → /catalogus`.
 - [x] `AuthContext.login` currently sends `{ email, password }`. Change it to the contract body: `{ role: "admin", name, password }` or `{ role: "vrijwilliger", code }`.
 - [x] `ThemeProvider`: `/api/theme` returns camelCase `Theme` keys. Map them to the CSS variables in `css/consts/colours.css`, e.g. `background1 → --bg-light`, `accent1 → --accent-pink`, `textOnButton → --button-txt`. Agree on the mapping in a comment in `ThemeProvider`.
 - [x] Route guard `<RequireRole role="admin">` that redirects to `/login` when the user is not logged in or has the wrong role.
 
 ### 1. Shared components (from Figma components)
-- [ ] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
-- [ ] `Button`: already partly done in `css/buttons.css`. Add the primary and secondary/outline variants ("Annuleren").
+- [x] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
+- [x] `Button`: already partly done in `css/buttons.css`. Add the primary and secondary/outline variants ("Annuleren").
 - [ ] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
-- [ ] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
-- [ ] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
+- [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
+- [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
 - [ ] `VolunteerCard` ("Vrijwilliger"): Naam, Achternaam, Code, click → edit.
 - [ ] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
 - [ ] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
