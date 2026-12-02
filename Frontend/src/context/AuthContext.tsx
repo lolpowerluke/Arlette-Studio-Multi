@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { ApiError, api } from "@/api/client";
+import { ApiError } from "@/api/client";
+// Via the barrel so mock mode supplies these (AuthContext must never call fetch directly).
+import { getMe, login as apiLogin, logout as apiLogout } from "@/api";
 import type { LoginBody, User } from "@/api/types";
 
 export type { User } from "@/api/types";
@@ -20,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    api<User>("/api/me")
+    getMe()
       .then((me) => {
         if (!cancelled) setUser(me);
       })
@@ -41,13 +43,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (body: LoginBody): Promise<User> => {
-    const me = await api<User>("/api/login", { method: "POST", json: body });
+    const me = await apiLogin(body);
     setUser(me);
     return me;
   }, []);
 
   const logout = useCallback(async () => {
-    await api<void>("/api/logout", { method: "POST" });
+    await apiLogout();
     setUser(null);
   }, []);
 
