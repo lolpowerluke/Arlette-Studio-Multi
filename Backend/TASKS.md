@@ -161,13 +161,13 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Bug fix: `src/migrations/01-create-user.js` uses MySQL syntax (`BIGINT UNSIGNED AUTO_INCREMENT`), which SQLite does not auto-increment. Use `INTEGER PRIMARY KEY AUTOINCREMENT`. Nothing is deployed yet, so just rewrite migration 01 (and delete your local `data/data.db`).
 
 ### 1. Database (migrations in `src/migrations/`)
-- [ ] `01-create-users`: `id, role ('admin'|'vrijwilliger'), first_name, last_name, name UNIQUE NULL (admin login), password_hash NULL, code UNIQUE NULL (6 digits, vrijwilliger login), created_at`.
-- [ ] `02-create-sessions`: `id TEXT PK (random 32 bytes hex), user_id FK, expires_at`.
-- [ ] `03-create-buggies`: `id, code UNIQUE, name, brand, status CHECK(...), zone, max_weight_kg, max_rental_months, features TEXT (JSON array), images TEXT (JSON array), is_new INTEGER, created_at`.
-- [ ] `04-create-settings`: single-row key/value table holding `bufferDays`, `minimumPrice`, and the theme JSON.
-- [ ] `05-create-rentals`: `id, buggy_id FK, volunteer_id FK, contact_name, email, phone, start_date, created_at`.
-- [ ] `06-create-needs`: `id TEXT PK, label, category, info, features TEXT (JSON)`.
-- [ ] Seed script (`pnpm seed`): 1 admin (Gwen / password from env), a few volunteers (e.g. Jan Allen 075647), ~10 buggies with the Figma data (Belino Prima/AroTeam, Oxford Cabin Lightweight Travel Stroller/Maxi-Cosi…), default settings (buffer 15, min price 15.60), default theme (copy hex values from `Frontend/src/css/consts/colours.css`), needs ("veel ruimte", "meer ondersteuning", "veel wandelen", "korte afstanden" with the info texts from Figma).
+- [x] `01-create-users`: `id, role ('admin'|'vrijwilliger'), first_name, last_name, name UNIQUE NULL (admin login), password_hash NULL, code UNIQUE NULL (6 digits, vrijwilliger login), created_at`.
+- [x] `02-create-sessions`: `id TEXT PK (random 32 bytes hex), user_id FK, expires_at`.
+- [x] `03-create-buggies`: `id, code UNIQUE, name, brand, status CHECK(...), zone, max_weight_kg, max_rental_months, features TEXT (JSON array), images TEXT (JSON array), is_new INTEGER, created_at`.
+- [x] `04-create-settings`: single-row key/value table holding `bufferDays`, `minimumPrice`, and the theme JSON.
+- [x] `05-create-rentals`: `id, buggy_id FK, volunteer_id FK, contact_name, email, phone, start_date, created_at`.
+- [x] `06-create-needs`: `id TEXT PK, label, category, info, features TEXT (JSON)`.
+- [x] Seed script (`pnpm seed`): 1 admin (Gwen / password from env), a few volunteers (e.g. Jan Allen 075647), ~10 buggies with the Figma data (Belino Prima/AroTeam, Oxford Cabin Lightweight Travel Stroller/Maxi-Cosi…), default settings (buffer 15, min price 15.60), default theme (copy hex values from `Frontend/src/css/consts/colours.css`), needs ("veel ruimte", "meer ondersteuning", "veel wandelen", "korte afstanden" with the info texts from Figma).
 
 ### 2. Auth (`/api/login`, `/api/logout`, `/api/me`)
 - [ ] Admin login: name + bcrypt password. Volunteer login: code only.
