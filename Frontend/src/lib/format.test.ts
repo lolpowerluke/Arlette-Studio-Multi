@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { formatEuros, minStartDate } from "./format";
+
+describe("format helpers", () => {
+  it("minStartDate returns a YYYY-MM-DD date bufferDays from today", () => {
+    expect(minStartDate(15)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Lexical comparison works for zero-padded ISO dates.
+    expect(minStartDate(15) > minStartDate(0)).toBe(true);
+    expect(minStartDate(0) === minStartDate(0)).toBe(true);
+  });
+
+  it("formats euros with a comma and two decimals", () => {
+    expect(formatEuros(15.6)).toBe("15,60");
+    expect(formatEuros(15)).toBe("15,00");
+  });
+});

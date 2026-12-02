@@ -1,4 +1,12 @@
+
+/*REGULAR BUTTON — also works on <Link> (inline-flex + no underline)*/
 .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+
     border: none;
     cursor: pointer;
 
@@ -27,4 +35,51 @@
     border-color: var(--button-active-border);
 
     scale: .94;
+}
+
+
+
+
+/*SMALL BUTTON*/
+
+.btnSmall {
+    border: 2px solid var(--button-bg);
+
+    cursor: pointer;
+
+    width: 6rem;
+    height: 2rem;
+    border-radius: 999px;
+
+    background-color: var(--button-bg);
+    color: var(--txt-light);
+    transition-duration: 0.3s;
+}
+
+.btnSmall:hover {
+    background-color: var(--button-hover-bg);
+    color: var(--button-hover-txt);
+    border: 2px solid var(--button-hover-border);
+}
+
+
+/*OUTLINE BUTTON (secondary, e.g. "Annuleren") — combine: className="btn btnOutline"*/
+
+.btnOutline {
+    box-sizing: border-box;
+    background-color: transparent;
+    color: var(--button-bg);
+    border: 2px solid var(--button-bg);
+}
+
+.btnOutline:hover {
+    background-color: var(--button-bg);
+    color: var(--button-txt);
+    border: 2px solid var(--button-bg);
+}
+
+.btnOutline:active {
+    background-color: var(--button-txt);
+    color: var(--button-bg);
+    border-color: var(--button-bg);
 }

@@ -1,17 +1,25 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import ErrorBoundary from "./components/ErrorBoundary";
+import RequireRole from "@/components/RequireRole";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Catalog from './pages/Catalog';
 import Header from './components/Header';
 import ThemeProvider from '@/context/ThemeProvider';
+import { ROLE_HOME } from '@/lib/routes';
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-
-const ROLE_HOME: Record<string, string> = {
-  arlette: "/admin",
-  babbytheek: "/list",
-};
+const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));
+const MatchResult = lazy(() => import("./pages/MatchResult"));
+const ProductPage = lazy(() => import("./pages/ProductPage"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminWebsite = lazy(() => import("./pages/AdminWebsite"));
+const AdminBuggies = lazy(() => import("./pages/AdminBuggies"));
+const BuggyAdd = lazy(() => import("./pages/BuggyAdd"));
+const BuggyEdit = lazy(() => import("./pages/BuggyEdit"));
+const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
+const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
+const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -19,7 +27,7 @@ function HomeRedirect() {
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
 
-  return <Navigate to={ROLE_HOME[user.role] ?? "/list"} replace />;
+  return <Navigate to={ROLE_HOME[user.role]} replace />;
 }
 
 function AppShell() {
@@ -32,6 +40,11 @@ function AppShell() {
     </>
   );
 }
+// Every route gets its own error boundary: one label per screen.
+function page(label: string, Page: ComponentType) {
+  return <ErrorBoundary label={label}><Page /></ErrorBoundary>;
+}
+
 // we sure we want declarative instead of data mode?
 // Feel free to change it to whatever you want; I just made it like this bc copied from diff project of mine
 function AppRoutes() {
@@ -42,12 +55,32 @@ function AppRoutes() {
           <Route path="/" element={<HomeRedirect />} />
 
           {/* no header */}
-          <Route path="/login" element={<ErrorBoundary label="Login"><LoginPage /></ErrorBoundary>} />
+          <Route path="/login" element={page("Login", LoginPage)} />
 
           {/* header */}
           <Route element={<AppShell />}>
-            <Route path="/catalog" element={<ErrorBoundary label="Catalog"><Catalog /></ErrorBoundary>} />
+            {/* any logged-in role (admins also browse the catalogue) */}
+            <Route element={<RequireRole />}>
+              <Route path="/catalogus" element={page("Catalogus", Catalog)} />
+              <Route path="/noden" element={page("Noden", NeedsWizard)} />
+              <Route path="/noden/resultaat" element={page("Resultaat", MatchResult)} />
+              <Route path="/buggy/:id" element={page("Buggy", ProductPage)} />
+            </Route>
+
+            {/* admin only */}
+            <Route element={<RequireRole role="admin" />}>
+              <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
+              <Route path="/admin/website" element={page("Website", AdminWebsite)} />
+              <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
+              <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
+              <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
+              <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)} />
+              <Route path="/admin/vrijwilligers/nieuw" element={page("Account aanmaken", VolunteerAdd)} />
+              <Route path="/admin/vrijwilligers/:id" element={page("Account", VolunteerEdit)} />
+            </Route>
           </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </div>
@@ -56,7 +89,7 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <ThemeProvider url="/api/theme" pollMs={60000}>
+    <ThemeProvider pollMs={60000}>
       <AuthProvider>
         <BrowserRouter>
           <AppRoutes />

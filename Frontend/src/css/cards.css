@@ -1,0 +1,42 @@
+/* Shared card + chip primitives for list/grid items (BuggyCard, BuggyCardAdmin,
+   VolunteerCard, ...). Layout details stay in each component's CSS module. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background-color: var(--bg-light);
+  border-radius: 20px;
+  padding: 1rem;
+}
+
+/* Pill badge / status chip ("Nieuw!", "Pre-Loved", buggy status, ...). */
+.chip {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chipGreen {
+  background-color: var(--accent-greenblue);
+  color: var(--txt-dark);
+}
+
+.chipYellow {
+  background-color: var(--accent-yellow);
+  color: var(--txt-dark);
+}
+
+.chipPink {
+  background-color: var(--accent-pink);
+  color: var(--txt-light);
+}
+
+/* Responsive grid of cards (catalogue, "Zie ook", admin overviews, ...). */
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+}

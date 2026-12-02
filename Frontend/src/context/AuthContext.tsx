@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { ApiError } from "@/api/client";
+// Via the barrel so mock mode supplies these (AuthContext must never call fetch directly).
+import { getMe, login as apiLogin, logout as apiLogout } from "@/api";
+import type { LoginBody, User } from "@/api/types";
 
-export interface User {
-  role: string;
-  [key: string]: unknown;
-}
+export type { User } from "@/api/types";
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (body: LoginBody) => Promise<User>;
   logout: () => Promise<void>;
 }
 
@@ -21,13 +22,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    fetch("/api/me", { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled) setUser(data);
+    getMe()
+      .then((me) => {
+        if (!cancelled) setUser(me);
       })
-      .catch(() => {
-        if (!cancelled) setUser(null);
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (!(err instanceof ApiError && err.status === 401)) {
+          console.warn("[Auth] /api/me failed:", err);
+        }
+        setUser(null);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -38,21 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<User> => {
-    const res = await fetch("/api/login", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) throw new Error("Invalid credentials");
-    const data = await res.json();
-    setUser(data);
-    return data;
+  const login = useCallback(async (body: LoginBody): Promise<User> => {
+    const me = await apiLogin(body);
+    setUser(me);
+    return me;
   }, []);
 
   const logout = useCallback(async () => {
-    await fetch("/api/logout", { method: "POST", credentials: "include" });
+    await apiLogout();
     setUser(null);
   }, []);
 
@@ -63,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- useAuth travels with its provider by convention
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");

@@ -1,0 +1,138 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1rem 1.5rem 2rem;
+}
+
+.layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+}
+
+.brand {
+  opacity: 0.7;
+  margin-top: -0.6rem;
+}
+
+.specs {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    opacity: 0.7;
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.features {
+  ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.1rem;
+  }
+}
+
+.rental {
+  width: 340px;
+  flex-shrink: 0;
+}
+
+.rentalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background-color: var(--bg-light);
+  border-radius: 20px;
+  padding: 1.25rem;
+
+  h3 {
+    margin: 0;
+  }
+
+  .btn {
+    align-self: center;
+  }
+}
+
+.bufferInfo {
+  font-weight: 600;
+}
+
+.bufferWarning {
+  color: var(--accent-pink);
+  font-size: 0.9rem;
+}
+
+.formError {
+  color: var(--accent-pink);
+}
+
+.success {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background-color: var(--bg-light);
+  border-radius: 20px;
+  padding: 1.5rem;
+  max-width: 420px;
+
+  h3 {
+    margin: 0;
+    color: var(--accent-greenblue);
+  }
+}
+
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.message {
+  padding: 1rem 0;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .rental {
+    width: 100%;
+  }
+}
