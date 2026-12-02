@@ -5,6 +5,7 @@ import authRoutes from './auth.js';
 import buggyRoutes from './buggies.js';
 import needRoutes from './needs.js';
 import rentalRoutes from './rentals.js';
+import volunteerRoutes from './volunteers.js';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use(authRoutes);
 router.use('/buggies', buggyRoutes);
 router.use(needRoutes);
 router.use(rentalRoutes);
+router.use('/volunteers', volunteerRoutes);
 
 export default router;

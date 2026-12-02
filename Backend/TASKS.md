@@ -192,8 +192,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
 
 ### 6. Volunteers (admin)
-- [ ] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
-- [ ] Deleting a volunteer also deletes their sessions.
+- [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
+- [x] Deleting a volunteer also deletes their sessions.
 
 ### 7. Admin dashboard / settings / theme
 - [ ] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"**; total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
