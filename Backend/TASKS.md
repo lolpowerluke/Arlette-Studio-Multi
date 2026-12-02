@@ -177,11 +177,11 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Response = `User` type (never return hash/code).
 
 ### 3. Buggies
-- [ ] CRUD per contract; backend generates `code` (10 digits, unique).
-- [ ] Filtering via query params (see contract). Vrijwilliger never sees `in_reparatie`/`te_herstellen` buggies.
-- [ ] `related`: same features overlap / same brand, excluding itself, available only, max 4.
-- [ ] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
-- [ ] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
+- [x] CRUD per contract; backend generates `code` (10 digits, unique).
+- [x] Filtering via query params (see contract). Vrijwilliger never sees `in_reparatie`/`te_herstellen` buggies.
+- [x] `related`: same features overlap / same brand, excluding itself, available only, max 4.
+- [x] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
+- [x] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
 
 ### 4. Needs wizard / matching
 - [ ] `GET /api/needs`.
