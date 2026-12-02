@@ -1,0 +1,149 @@
+@api = http://localhost:3000/api
+
+### Health
+GET {{api}}/health
+
+### Login as admin
+POST {{api}}/login
+Content-Type: application/json
+
+{ "role": "admin", "name": "Gwen", "password": "changeme" }
+
+### Login as volunteer
+POST {{api}}/login
+Content-Type: application/json
+
+{ "role": "vrijwilliger", "code": "075647" }
+
+### Current user
+GET {{api}}/me
+
+### Logout
+POST {{api}}/logout
+
+### Theme (public)
+GET {{api}}/theme
+
+### Update theme
+PUT {{api}}/theme
+Content-Type: application/json
+
+{
+  "background1": "#F4EFD7",
+  "background2": "#95CBBD",
+  "textOnBackground1": "#2F3130",
+  "textOnBackground2": "#2F3130",
+  "textOnButton": "#F4EFD7",
+  "accent1": "#E6496F",
+  "accent2": "#EDB74B"
+}
+
+### Settings
+GET {{api}}/settings
+
+### Update settings
+PUT {{api}}/settings
+Content-Type: application/json
+
+{ "bufferDays": 15, "minimumPrice": 15.6 }
+
+### Dashboard
+GET {{api}}/dashboard
+
+### List buggies (filters)
+GET {{api}}/buggies?q=maxi&status=beschikbaar&features=opvouwbaar,kan_in_auto&includeLent=true
+
+### Get buggy
+GET {{api}}/buggies/1
+
+### Related buggies
+GET {{api}}/buggies/1/related
+
+### Create buggy
+POST {{api}}/buggies
+Content-Type: application/json
+
+{
+  "name": "Belino Prima",
+  "brand": "AroTeam",
+  "status": "beschikbaar",
+  "zone": "1A",
+  "maxWeightKg": 15,
+  "maxRentalMonths": 12,
+  "features": ["opvouwbaar", "kan_in_auto"],
+  "isNew": true
+}
+
+### Update buggy
+PUT {{api}}/buggies/1
+Content-Type: application/json
+
+{
+  "name": "Belino Prima",
+  "brand": "AroTeam",
+  "status": "te_herstellen",
+  "zone": "1A",
+  "maxWeightKg": 15,
+  "maxRentalMonths": 12,
+  "features": ["opvouwbaar"],
+  "isNew": false
+}
+
+### Delete buggy
+DELETE {{api}}/buggies/1
+
+### Upload buggy image
+POST {{api}}/buggies/1/images
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="image"; filename="buggy.jpg"
+Content-Type: image/jpeg
+
+< ./buggy.jpg
+--boundary--
+
+### Delete buggy image
+DELETE {{api}}/buggies/1/images/0
+
+### Passport (HTML)
+GET {{api}}/buggies/1/passport
+
+### Needs
+GET {{api}}/needs
+
+### Match
+POST {{api}}/match
+Content-Type: application/json
+
+{ "needs": ["wandelen", "ruimte"] }
+
+### Rental request
+POST {{api}}/rentals
+Content-Type: application/json
+
+{
+  "buggyId": 1,
+  "contactName": "An Janssens",
+  "email": "an@example.com",
+  "phone": "0470 12 34 56",
+  "startDate": "2027-01-15"
+}
+
+### Volunteers
+GET {{api}}/volunteers
+
+### Create volunteer (code generated)
+POST {{api}}/volunteers
+Content-Type: application/json
+
+{ "firstName": "Jan", "lastName": "Allen" }
+
+### Update volunteer
+PUT {{api}}/volunteers/2
+Content-Type: application/json
+
+{ "firstName": "Jan", "lastName": "Allen", "code": "075647" }
+
+### Delete volunteer
+DELETE {{api}}/volunteers/2

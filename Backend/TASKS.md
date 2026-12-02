@@ -200,5 +200,5 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
 
 ### 8. Quality
-- [ ] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
-- [ ] Basic tests (`node --test` + supertest) for auth and the error shape.
+- [x] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
+- [x] Basic tests (`node --test` + supertest) for auth and the error shape.
