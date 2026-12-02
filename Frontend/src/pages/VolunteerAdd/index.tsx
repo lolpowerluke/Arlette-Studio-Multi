@@ -1,4 +1,6 @@
-// Stub — full implementation in phase 3 (VolunteerForm, empty).
+import VolunteerForm from "@/components/VolunteerForm";
+
+/** "Account aanmaken" — VolunteerForm in add mode (empty form). */
 export default function VolunteerAdd() {
-  return <section><h1>Account aanmaken</h1><p>Nog te implementeren.</p></section>;
+  return <VolunteerForm mode="add" />;
 }

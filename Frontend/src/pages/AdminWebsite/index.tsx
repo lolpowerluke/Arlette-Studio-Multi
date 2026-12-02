@@ -1,4 +1,177 @@
-// Stub — full implementation in phase 3 (buffer, minimum price, 7 colour pickers).
+import { useState, type SyntheticEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  getSettings,
+  getTheme,
+  updateSettings,
+  updateTheme,
+} from "@/api";
+import type { Settings, Theme } from "@/api/types";
+import BackButton from "@/components/BackButton";
+import FormField from "@/components/FormField";
+import { useTheme } from "@/context/ThemeProvider";
+import { useApi } from "@/hooks/useApi";
+import { errorMessage } from "@/lib/errors";
+import s from "./style.module.css";
+
+// Dutch labels for the seven "Website-Kleuren" (order = Figma order).
+const THEME_FIELDS: [keyof Theme, string][] = [
+  ["background1", "Achtergrond 1 (licht)"],
+  ["background2", "Achtergrond 2 (donker)"],
+  ["textOnBackground1", "Tekst op achtergrond 1"],
+  ["textOnBackground2", "Tekst op achtergrond 2"],
+  ["textOnButton", "Tekst op knop"],
+  ["accent1", "Accent 1"],
+  ["accent2", "Accent 2"],
+];
+
+const DEFAULT_SETTINGS: Settings = { bufferDays: 15, minimumPrice: 15.6 };
+const DEFAULT_THEME: Theme = {
+  background1: "#fdf6ec",
+  background2: "#26408b",
+  textOnBackground1: "#26408b",
+  textOnBackground2: "#fdf6ec",
+  textOnButton: "#fdf6ec",
+  accent1: "#f4a9b8",
+  accent2: "#8fd0c6",
+};
+
+/** "Overzicht Website": buffer periode, minimum prijs, 7 kleuren. */
 export default function AdminWebsite() {
-  return <section><h1>Overzicht Website</h1><p>Nog te implementeren.</p></section>;
+  const navigate = useNavigate();
+  const { refresh: refreshTheme } = useTheme();
+
+  const {
+    data: loadedSettings,
+    error: settingsError,
+    loading: settingsLoading,
+  } = useApi<Settings>(() => getSettings(), []);
+  const {
+    data: loadedTheme,
+    error: themeError,
+    loading: themeLoading,
+  } = useApi<Theme>(() => getTheme(), []);
+
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  const [saving, setSaving] = useState(false);
+  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  // Sync local form state when the server data arrives (state adjustment
+  // during render, per react.dev/learn/you-might-not-need-an-effect).
+  const [prevLoaded, setPrevLoaded] = useState<{ settings: Settings | null; theme: Theme | null }>({
+    settings: null,
+    theme: null,
+  });
+  if (loadedSettings !== prevLoaded.settings) {
+    setPrevLoaded((p) => ({ ...p, settings: loadedSettings }));
+    if (loadedSettings) setSettings(loadedSettings);
+  }
+  if (loadedTheme !== prevLoaded.theme) {
+    setPrevLoaded((p) => ({ ...p, theme: loadedTheme }));
+    if (loadedTheme) setTheme(loadedTheme);
+  }
+
+  const dirty =
+    (loadedSettings !== null &&
+      (settings.bufferDays !== loadedSettings.bufferDays ||
+        settings.minimumPrice !== loadedSettings.minimumPrice)) ||
+    (loadedTheme !== null && JSON.stringify(theme) !== JSON.stringify(loadedTheme));
+
+  const save = async (e: SyntheticEvent): Promise<void> => {
+    e.preventDefault();
+    setSaving(true);
+    setGeneralError(null);
+    setSaved(false);
+    try {
+      const [newSettings, newTheme] = await Promise.all([
+        updateSettings(settings),
+        updateTheme(theme),
+      ]);
+      setSettings(newSettings);
+      setTheme(newTheme);
+      refreshTheme(); // apply the new colours to the whole site immediately
+      setSaved(true);
+    } catch (err) {
+      setGeneralError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cancel = (): void => {
+    if (dirty && !window.confirm("Wijzigingen negeren?")) return;
+    navigate("/admin");
+  };
+
+  return (
+    <main className={s.main}>
+      <BackButton label="Terug naar overzicht" to="/admin" />
+      <h1>Overzicht Website</h1>
+
+      {(settingsError || themeError) && (
+        <p className={s.message} role="alert">
+          {settingsError ?? themeError}
+        </p>
+      )}
+      {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
+
+      <form className={s.form} onSubmit={(e) => void save(e)}>
+        <fieldset className={`card ${s.section}`}>
+          <legend>Globale instellingen</legend>
+          <FormField
+            label="Algemene Buffer Tijd (dagen)"
+            type="number"
+            min={0}
+            required
+            value={settings.bufferDays}
+            onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
+          />
+          <FormField
+            label="Minimum prijs (€)"
+            type="number"
+            min={0}
+            step="0.01"
+            required
+            value={settings.minimumPrice}
+            onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+          />
+        </fieldset>
+
+        <fieldset className={`card ${s.section}`}>
+          <legend>Website-Kleuren</legend>
+          <div className={s.colours}>
+            {THEME_FIELDS.map(([key, label]) => (
+              <div className={s.colour} key={key}>
+                <label htmlFor={`colour-${key}`}>{label}</label>
+                <input
+                  id={`colour-${key}`}
+                  type="color"
+                  value={theme[key]}
+                  onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
+                />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        {generalError && (
+          <p className={s.message} role="alert">
+            {generalError}
+          </p>
+        )}
+        {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+
+        <div className={s.actions}>
+          <button className="btn" type="submit" disabled={saving || !dirty}>
+            {saving ? "Bezig…" : "Opslaan"}
+          </button>
+          <button className="btn btnOutline" type="button" onClick={cancel}>
+            Annuleren
+          </button>
+        </div>
+      </form>
+    </main>
+  );
 }

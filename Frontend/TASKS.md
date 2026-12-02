@@ -212,13 +212,13 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled form) | 208:15153 | `PUT`/`DELETE /api/volunteers/:id` |
 
 - [x] Admin login tab: currently sends `email`. Rename the state to `name` (label is "Naam").
-- [ ] Dashboard.
-- [ ] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
-- [ ] Buggy overview + admin panel.
-- [ ] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
-- [ ] "Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.
-- [ ] Volunteer overview + one `VolunteerForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
-- [ ] "Annuleren" → confirm when the form is dirty, then go back.
+- [x] Dashboard.
+- [x] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
+- [x] Buggy overview + admin panel.
+- [x] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
+- [x] "Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.
+- [x] Volunteer overview + one `VolunteerForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
+- [x] "Annuleren" → confirm when the form is dirty, then go back.
 
 ### 4. Polish
 - [ ] Loading and empty states for every list ("Nog geen buggy's").

@@ -1,4 +1,28 @@
-// Stub — full implementation in phase 3 (VolunteerForm prefilled + delete).
+import { useParams } from "react-router-dom";
+import { getVolunteers } from "@/api";
+import BackButton from "@/components/BackButton";
+import VolunteerForm from "@/components/VolunteerForm";
+import { useApi } from "@/hooks/useApi";
+import s from "./style.module.css";
+
+/** "Account aanpassen" — VolunteerForm in edit mode, prefilled. */
 export default function VolunteerEdit() {
-  return <section><h1>Account aanpassen</h1><p>Nog te implementeren.</p></section>;
+  const { id } = useParams();
+  const volunteerId = Number(id);
+
+  const { data: volunteers, error, loading } = useApi(() => getVolunteers(), []);
+  const volunteer = volunteers?.find((v) => v.id === volunteerId);
+
+  if (loading || !volunteer) {
+    return (
+      <main className={s.main}>
+        <BackButton to="/admin/vrijwilligers" label="Terug naar overzicht" />
+        <p className={s.message} role={error ? "alert" : undefined}>
+          {error ?? "Vrijwilliger laden…"}
+        </p>
+      </main>
+    );
+  }
+
+  return <VolunteerForm mode="edit" volunteer={volunteer} />;
 }
