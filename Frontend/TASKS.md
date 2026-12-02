@@ -191,7 +191,7 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
-- [ ] Catalogue page (`pages/Catalog` exists, still empty).
+- [ ] Catalogue page (`pages/Catalog` has an interim card grid live on mocks; CTA banner + FilterPanel + URL state still to do).
 - [ ] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [ ] Match result page.
 - [ ] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
@@ -222,7 +222,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 
 ### 4. Polish
 - [ ] Loading and empty states for every list ("Nog geen buggy's").
-- [ ] Use the `ErrorBoundary` per route (already done for existing routes).
+- [x] Use the `ErrorBoundary` per route (already done for existing routes).
 - [ ] Responsive check: the volunteer flow is probably used on a tablet. Ask the designers.
 - [ ] Accessibility: labels on all inputs, alt text on buggy images, keyboard-usable wizard.
 
