@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -29,12 +30,15 @@ export interface ThemeState {
   status: ThemeStatus;
   theme: ThemeVars;
   error: Error | null;
+  /** Re-fetch the theme immediately (e.g. after saving new colours in admin). */
+  refresh: () => void;
 }
 
 const ThemeContext = createContext<ThemeState>({
   status: "loading",
   theme: {},
   error: null,
+  refresh: () => {},
 });
 // eslint-disable-next-line react-refresh/only-export-components -- useTheme travels with its provider by convention
 export const useTheme = (): ThemeState => useContext(ThemeContext);
@@ -71,11 +75,13 @@ export default function ThemeProvider({
   timeoutMs = 5000,
   children,
 }: ThemeProviderProps) {
-  const [state, setState] = useState<ThemeState>({
+  const [state, setState] = useState<Omit<ThemeState, "refresh">>({
     status: "loading",
     theme: {},
     error: null,
   });
+  const [nonce, setNonce] = useState(0);
+  const refresh = useCallback(() => setNonce((n) => n + 1), []);
   const applied = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -119,7 +125,11 @@ export default function ThemeProvider({
       for (const name of applied.current) root.style.removeProperty(name);
       applied.current = new Set();
     };
-  }, [pollMs, timeoutMs]);
+  }, [pollMs, timeoutMs, nonce]);
 
-  return <ThemeContext.Provider value={state}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={{ ...state, refresh }}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }

@@ -1,16 +1,15 @@
 import { useState, type SyntheticEvent } from "react";
 import { Navigate } from "react-router-dom";
-import { USE_MOCKS } from "@/api/live";
 import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/context/AuthContext";
 import FormField from "@/components/FormField";
 import SegmentedControl from "@/components/SegmentedControl";
 import s from "./style.module.css";
 
-// Test credentials for the mock api layer. import.meta.env.DEV is statically
-// false in production builds, so this whole block is dead-code-eliminated and
-// never ships (VITE_USE_MOCKS governs the mock layer at dev time).
-const DEV_HINT = import.meta.env.DEV && USE_MOCKS;
+// Test credentials from the backend seed script (Backend/TASKS.md). Admin
+// password comes from ADMIN_PASSWORD in Backend/.env. import.meta.env.DEV is
+// statically false in production builds, so this block is dead-code-eliminated.
+const DEV_HINT = import.meta.env.DEV;
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -77,7 +76,7 @@ export default function LoginPage() {
         {error && <p role="alert">{error}</p>}
         {DEV_HINT && (
           <p className={s.devHint}>
-            Dev-testaccounts (mocks): admin — <code>arlette</code> / <code>arlette</code>;
+            Dev-testaccounts (seed): admin — <code>Gwen</code> + ADMIN_PASSWORD (Backend/.env);
             vrijwilliger — code <code>075647</code>
           </p>
         )}

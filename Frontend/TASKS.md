@@ -147,7 +147,7 @@ interface RentalRequest {
 ### Mocking agreement
 Until an endpoint is done, the frontend uses mock data **shaped exactly like the types above**. Backend: when you finish an endpoint, tick it in the table in `Frontend/TASKS.md` → "Endpoint status" too (or mention it in the PR).
 
-> Dev test accounts (mock mode, `VITE_USE_MOCKS=true`): admin `arlette` / `arlette` (mock accepts any non-empty pair, logs in as "Gwen"); vrijwilliger code `075647` (Jan Allen), also `482913`, `390214`. Names/codes mirror the backend seed script so the same credentials work once the real `/api/login` is live. The login page shows these in a hint box gated on `import.meta.env.DEV` — dead-code-eliminated from production builds.
+> Dev test accounts (backend seed): admin `Gwen` + `ADMIN_PASSWORD` from `Backend/.env`; vrijwilliger code `075647` (Jan Allen), also `552013`, `381920`. The login page shows these in a hint box gated on `import.meta.env.DEV` — dead-code-eliminated from production builds. Mock mode (`VITE_USE_MOCKS`) has been removed now that every endpoint is live.
 
 ---
 
