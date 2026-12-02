@@ -196,8 +196,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Deleting a volunteer also deletes their sessions.
 
 ### 7. Admin dashboard / settings / theme
-- [ ] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"**; total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
-- [ ] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
+- [x] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"** (now: has a session or a rental); total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
+- [x] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
 
 ### 8. Quality
 - [ ] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.

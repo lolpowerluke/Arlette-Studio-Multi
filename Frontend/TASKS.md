@@ -226,9 +226,9 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 
 ### Endpoint status (backend ticks when live; frontend removes the mock)
 - [x] auth (`/login`, `/logout`, `/me`)
-- [ ] theme
-- [ ] settings
-- [ ] dashboard
+- [x] theme
+- [x] settings
+- [x] dashboard
 - [x] buggies CRUD + filters
 - [x] buggy images
 - [x] passport
