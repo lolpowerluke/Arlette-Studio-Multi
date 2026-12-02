@@ -2,7 +2,7 @@ import s from "./style.module.css";
 
 interface Props {
   title: string;
-  filters: { name: string, amount: number }[];
+  filters: { name: string, amount?: number }[];
   selected: string[];
   onToggle: (option: string) => void;
 }
@@ -33,7 +33,9 @@ export default function SidebarFilter({ title, filters, selected, onToggle }: Pr
                   <span className={s.box} />
                   <span className={s.optionName}>{f.name}</span>
                 </span>
-                <span className={s.optionAmount}>{f.amount}</span>
+                {f.amount !== undefined && (
+                  <span className={s.optionAmount}>{f.amount}</span>
+                )}
               </button>
             );
           })}

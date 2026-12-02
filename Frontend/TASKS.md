@@ -168,14 +168,14 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 1. Shared components (from Figma components)
 - [x] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
 - [x] `Button`: already partly done in `css/buttons.css`. Add the primary and secondary/outline variants ("Annuleren").
-- [ ] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
+- [x] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
 - [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
 - [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
-- [ ] `VolunteerCard` ("Vrijwilliger"): Naam, Achternaam, Code, click → edit.
-- [ ] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
-- [ ] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
-- [ ] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
-- [ ] `CtaBanner` ("Group 136" / "Klaar voor het volgende avontuur? – Klik hier"): opens the needs wizard.
+- [x] `VolunteerCard` ("Vrijwilliger"): Naam, Achternaam, Code, click → edit.
+- [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
+- [x] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
+- [x] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
+- [x] `CtaBanner` ("Group 136" / "Klaar voor het volgende avontuur? – Klik hier"): opens the needs wizard.
 - [x] Helper `formatRentalMonths(12) → "Tot 1 jaar"`.
 
 ### 2. Vrijwilliger flow (section "Flow Vrijwilliger (Post-Pitch)" + "feedback maaike")
@@ -191,7 +191,7 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
-- [ ] Catalogue page (`pages/Catalog` has an interim card grid live on mocks; CTA banner + FilterPanel + URL state still to do).
+- [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?"), FilterPanel with URL state, grid of BuggyCards.
 - [ ] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [ ] Match result page.
 - [ ] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
