@@ -152,53 +152,53 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ## Backend tasks
 
 ### 0. Groundwork
-- [ ] Mount all routers under `/api` (`app.use('/api', router)`); move `/health` to `/api/health`.
-- [ ] Add `.env.example`: `PORT=3000`, `NODE_ENV=development`, `BASE_URL=http://localhost:3000`, `FRONTEND_URL=http://localhost:5173`, `SESSION_SECRET=`, `DB_PATH=data/data.db`, `UPLOAD_DIR=data/uploads`.
-- [ ] Set `cors({ origin: allowedOrigins, credentials: true })` (needed if the frontend ever calls the backend without the proxy).
-- [ ] Error handler → output the contract error shape. Add `class ApiError(status, code, message, fields?)` in `src/utils/`, plus a 404 fallback for unknown `/api/*`.
-- [ ] Small validation helper (or `zod`) that throws `VALIDATION_ERROR` with `fields`.
-- [ ] Helper `toCamel(row)` / per-entity serializers so responses match the types exactly (e.g. `features` stored as JSON text → array, `is_new` 0/1 → boolean).
-- [ ] Bug fix: `src/migrations/01-create-user.js` uses MySQL syntax (`BIGINT UNSIGNED AUTO_INCREMENT`), which SQLite does not auto-increment. Use `INTEGER PRIMARY KEY AUTOINCREMENT`. Nothing is deployed yet, so just rewrite migration 01 (and delete your local `data/data.db`).
+- [x] Mount all routers under `/api` (`app.use('/api', router)`); move `/health` to `/api/health`.
+- [x] Add `.env.example`: `PORT=3000`, `NODE_ENV=development`, `BASE_URL=http://localhost:3000`, `FRONTEND_URL=http://localhost:5173`, `SESSION_SECRET=`, `DB_PATH=data/data.db`, `UPLOAD_DIR=data/uploads`.
+- [x] Set `cors({ origin: allowedOrigins, credentials: true })` (needed if the frontend ever calls the backend without the proxy).
+- [x] Error handler → output the contract error shape. Add `class ApiError(status, code, message, fields?)` in `src/utils/`, plus a 404 fallback for unknown `/api/*`.
+- [x] Small validation helper (or `zod`) that throws `VALIDATION_ERROR` with `fields`.
+- [x] Helper `toCamel(row)` / per-entity serializers so responses match the types exactly (e.g. `features` stored as JSON text → array, `is_new` 0/1 → boolean).
+- [x] Bug fix: `src/migrations/01-create-user.js` uses MySQL syntax (`BIGINT UNSIGNED AUTO_INCREMENT`), which SQLite does not auto-increment. Use `INTEGER PRIMARY KEY AUTOINCREMENT`. Nothing is deployed yet, so just rewrite migration 01 (and delete your local `data/data.db`).
 
 ### 1. Database (migrations in `src/migrations/`)
-- [ ] `01-create-users`: `id, role ('admin'|'vrijwilliger'), first_name, last_name, name UNIQUE NULL (admin login), password_hash NULL, code UNIQUE NULL (6 digits, vrijwilliger login), created_at`.
-- [ ] `02-create-sessions`: `id TEXT PK (random 32 bytes hex), user_id FK, expires_at`.
-- [ ] `03-create-buggies`: `id, code UNIQUE, name, brand, status CHECK(...), zone, max_weight_kg, max_rental_months, features TEXT (JSON array), images TEXT (JSON array), is_new INTEGER, created_at`.
-- [ ] `04-create-settings`: single-row key/value table holding `bufferDays`, `minimumPrice`, and the theme JSON.
-- [ ] `05-create-rentals`: `id, buggy_id FK, volunteer_id FK, contact_name, email, phone, start_date, created_at`.
-- [ ] `06-create-needs`: `id TEXT PK, label, category, info, features TEXT (JSON)`.
-- [ ] Seed script (`pnpm seed`): 1 admin (Gwen / password from env), a few volunteers (e.g. Jan Allen 075647), ~10 buggies with the Figma data (Belino Prima/AroTeam, Oxford Cabin Lightweight Travel Stroller/Maxi-Cosi…), default settings (buffer 15, min price 15.60), default theme (copy hex values from `Frontend/src/css/consts/colours.css`), needs ("veel ruimte", "meer ondersteuning", "veel wandelen", "korte afstanden" with the info texts from Figma).
+- [x] `01-create-users`: `id, role ('admin'|'vrijwilliger'), first_name, last_name, name UNIQUE NULL (admin login), password_hash NULL, code UNIQUE NULL (6 digits, vrijwilliger login), created_at`.
+- [x] `02-create-sessions`: `id TEXT PK (random 32 bytes hex), user_id FK, expires_at`.
+- [x] `03-create-buggies`: `id, code UNIQUE, name, brand, status CHECK(...), zone, max_weight_kg, max_rental_months, features TEXT (JSON array), images TEXT (JSON array), is_new INTEGER, created_at`.
+- [x] `04-create-settings`: single-row key/value table holding `bufferDays`, `minimumPrice`, and the theme JSON.
+- [x] `05-create-rentals`: `id, buggy_id FK, volunteer_id FK, contact_name, email, phone, start_date, created_at`.
+- [x] `06-create-needs`: `id TEXT PK, label, category, info, features TEXT (JSON)`.
+- [x] Seed script (`pnpm seed`): 1 admin (Gwen / password from env), a few volunteers (e.g. Jan Allen 075647), ~10 buggies with the Figma data (Belino Prima/AroTeam, Oxford Cabin Lightweight Travel Stroller/Maxi-Cosi…), default settings (buffer 15, min price 15.60), default theme (copy hex values from `Frontend/src/css/consts/colours.css`), needs ("veel ruimte", "meer ondersteuning", "veel wandelen", "korte afstanden" with the info texts from Figma).
 
 ### 2. Auth (`/api/login`, `/api/logout`, `/api/me`)
-- [ ] Admin login: name + bcrypt password. Volunteer login: code only.
-- [ ] Create session row, set cookie `sid` (`httpOnly`, `sameSite: 'lax'`, `secure` in production, 7 days).
-- [ ] Middleware `loadUser` (reads cookie, attaches `req.user`), `requireAuth`, `requireRole('admin')`.
-- [ ] Rate-limit login a bit (6-digit codes are brute-forceable): e.g. max 10 attempts / 15 min per IP.
-- [ ] Response = `User` type (never return hash/code).
+- [x] Admin login: name + bcrypt password. Volunteer login: code only.
+- [x] Create session row, set cookie `sid` (`httpOnly`, `sameSite: 'lax'`, `secure` in production, 7 days).
+- [x] Middleware `loadUser` (reads cookie, attaches `req.user`), `requireAuth`, `requireRole('admin')`.
+- [x] Rate-limit login a bit (6-digit codes are brute-forceable): e.g. max 10 attempts / 15 min per IP.
+- [x] Response = `User` type (never return hash/code).
 
 ### 3. Buggies
-- [ ] CRUD per contract; backend generates `code` (10 digits, unique).
-- [ ] Filtering via query params (see contract). Vrijwilliger never sees `in_reparatie`/`te_herstellen` buggies.
-- [ ] `related`: same features overlap / same brand, excluding itself, available only, max 4.
-- [ ] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
-- [ ] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
+- [x] CRUD per contract; backend generates `code` (10 digits, unique).
+- [x] Filtering via query params (see contract). Vrijwilliger never sees `in_reparatie`/`te_herstellen` buggies.
+- [x] `related`: same features overlap / same brand, excluding itself, available only, max 4.
+- [x] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
+- [x] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
 
 ### 4. Needs wizard / matching
-- [ ] `GET /api/needs`.
-- [ ] `POST /api/match`: collect features from selected needs, score available buggies by number of matching features, return best as `match`, next 4 as `alsoSee`.
+- [x] `GET /api/needs`.
+- [x] `POST /api/match`: collect features from selected needs, score available buggies by number of matching features, return best as `match`, next 4 as `alsoSee`.
 
 ### 5. Rentals (ProductPageForm)
-- [ ] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
-- [ ] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first).
+- [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
+- [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
 
 ### 6. Volunteers (admin)
-- [ ] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
-- [ ] Deleting a volunteer also deletes their sessions.
+- [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
+- [x] Deleting a volunteer also deletes their sessions.
 
 ### 7. Admin dashboard / settings / theme
-- [ ] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"**; total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
-- [ ] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
+- [x] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"** (now: has a session or a rental); total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
+- [x] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
 
 ### 8. Quality
-- [ ] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
-- [ ] Basic tests (`node --test` + supertest) for auth and the error shape.
+- [x] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
+- [x] Basic tests (`node --test` + supertest) for auth and the error shape.

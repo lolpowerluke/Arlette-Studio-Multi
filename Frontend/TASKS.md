@@ -227,13 +227,13 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] Accessibility: labels on all inputs, alt text on buggy images, keyboard-usable wizard.
 
 ### Endpoint status (backend ticks when live; frontend removes the mock)
-- [ ] auth (`/login`, `/logout`, `/me`)
-- [ ] theme
-- [ ] settings
-- [ ] dashboard
-- [ ] buggies CRUD + filters
-- [ ] buggy images
-- [ ] passport
-- [ ] needs + match
-- [ ] rentals
-- [ ] volunteers
+- [x] auth (`/login`, `/logout`, `/me`)
+- [x] theme
+- [x] settings
+- [x] dashboard
+- [x] buggies CRUD + filters
+- [x] buggy images
+- [x] passport
+- [x] needs + match
+- [x] rentals
+- [x] volunteers

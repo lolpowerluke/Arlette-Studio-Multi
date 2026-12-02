@@ -1,0 +1,41 @@
+import { FEATURE_LABELS } from '../constants/buggy.js';
+
+const escape = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export function renderPassport(buggy) {
+  const features = buggy.features
+    .map((f) => `<li>${escape(FEATURE_LABELS[f] ?? f)}</li>`)
+    .join('');
+
+  return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Buggy paspoort – ${escape(buggy.name)}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; color: #2F3130; max-width: 640px; margin: 2rem auto; }
+    .card { border: 2px solid #2F3130; border-radius: 12px; padding: 1.5rem 2rem; }
+    h1 { margin: 0; }
+    .brand { margin: .25rem 0 1rem; font-size: 1.2rem; }
+    .code { font-family: monospace; font-size: 1.4rem; letter-spacing: .15em; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+    dt { font-weight: 600; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${escape(buggy.name)}</h1>
+    <p class="brand">${escape(buggy.brand)}</p>
+    <p>Buggy ID: <span class="code">${escape(buggy.code)}</span></p>
+    <dl>
+      <dt>Zone</dt><dd>${escape(buggy.zone)}</dd>
+      <dt>Max gewicht</dt><dd>${escape(buggy.maxWeightKg)} kg</dd>
+      <dt>Max uitleentijd</dt><dd>${escape(buggy.maxRentalMonths)} maanden</dd>
+    </dl>
+    ${features ? `<h2>Kenmerken</h2><ul>${features}</ul>` : ''}
+  </div>
+</body>
+</html>`;
+}
