@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function SidebarFilter({ title, filters, selected, onToggle }: Props) {
-  let checkboxID = title.replaceAll(" ", "").toLowerCase();
+  const checkboxID = title.replaceAll(" ", "").toLowerCase();
   return (
     <div className={s.filter}>
       <input type="checkbox" hidden id={checkboxID} className={s.controller} />

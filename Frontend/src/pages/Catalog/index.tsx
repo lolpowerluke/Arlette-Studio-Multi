@@ -1,5 +1,3 @@
-import styles from "./style.module.css"
-import sidebar from "../../components/SidebarFilter"
 import Byb from "@/components/Byb";
 
 export default function Catalog() {

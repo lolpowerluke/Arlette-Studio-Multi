@@ -6,6 +6,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { getTheme } from "@/api";
+import type { Theme } from "@/api/types";
+
+// Agreed mapping: /api/theme returns camelCase Theme keys (see Frontend/TASKS.md);
+// they map onto the CSS variables in css/consts/colours.css like this.
+// If a value looks wrong on screen, fix it here — this comment is the agreed contract.
+const THEME_VAR_MAP: Record<keyof Theme, string> = {
+  background1: "--bg-light",        // cream page background
+  background2: "--bg-dark",         // dark background
+  textOnBackground1: "--txt-dark",  // text on background1
+  textOnBackground2: "--txt-light", // text on background2
+  textOnButton: "--button-txt",
+  accent1: "--accent-pink",
+  accent2: "--accent-greenblue",
+};
 
 export type ThemeVars = Record<string, string>;
 export type ThemeStatus = "loading" | "ready" | "fallback";
@@ -21,9 +36,14 @@ const ThemeContext = createContext<ThemeState>({
   theme: {},
   error: null,
 });
+// eslint-disable-next-line react-refresh/only-export-components -- useTheme travels with its provider by convention
 export const useTheme = (): ThemeState => useContext(ThemeContext);
 
-const toVar = (key: string): string => (key.startsWith("--") ? key : `--${key}`);
+const toVar = (key: string): string => {
+  if (key.startsWith("--")) return key;
+  // Known Theme keys map explicitly; anything else falls back to --camelCase.
+  return THEME_VAR_MAP[key as keyof Theme] ?? `--${key}`;
+};
 
 function sanitize(raw: unknown): ThemeVars {
   const out: ThemeVars = {};
@@ -41,14 +61,12 @@ function sanitize(raw: unknown): ThemeVars {
 }
 
 interface ThemeProviderProps {
-  url?: string;
   pollMs?: number;
   timeoutMs?: number;
   children: ReactNode;
 }
 
 export default function ThemeProvider({
-  url = "/api/theme",
   pollMs = 0,
   timeoutMs = 5000,
   children,
@@ -78,14 +96,8 @@ export default function ThemeProvider({
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const res = await fetch(url, {
-          signal: ctrl.signal,
-          headers: { Accept: "application/json" },
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json: unknown = await res.json();
-        const body = json as { colors?: unknown } | null;
-        const vars = sanitize(body?.colors ?? json);
+        const theme = await getTheme({ signal: ctrl.signal });
+        const vars = sanitize(theme);
         if (!alive) return;
         apply(vars);
         setState({ status: "ready", theme: vars, error: null });
@@ -107,7 +119,7 @@ export default function ThemeProvider({
       for (const name of applied.current) root.style.removeProperty(name);
       applied.current = new Set();
     };
-  }, [url, pollMs, timeoutMs]);
+  }, [pollMs, timeoutMs]);
 
   return <ThemeContext.Provider value={state}>{children}</ThemeContext.Provider>;
 }

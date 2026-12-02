@@ -147,21 +147,23 @@ interface RentalRequest {
 ### Mocking agreement
 Until an endpoint is done, the frontend uses mock data **shaped exactly like the types above**. Backend: when you finish an endpoint, tick it in the table in `Frontend/TASKS.md` → "Endpoint status" too (or mention it in the PR).
 
+> Dev test accounts (mock mode, `VITE_USE_MOCKS=true`): admin `arlette` / `arlette` (mock accepts any non-empty pair, logs in as "Gwen"); vrijwilliger code `075647` (Jan Allen), also `482913`, `390214`. Names/codes mirror the backend seed script so the same credentials work once the real `/api/login` is live. The login page shows these in a hint box gated on `import.meta.env.DEV` — dead-code-eliminated from production builds.
+
 ---
 
 ## Frontend tasks
 
 ### 0. Groundwork
-- [ ] `vite.config.ts`: add `server.proxy: { '/api': 'http://localhost:3000' }` (port = backend `PORT`).
-- [ ] `src/api/types.ts`: copy the **Shared types** above verbatim. These are the only types used for server data.
-- [ ] `src/api/client.ts`: one `api<T>(path, options)` wrapper. Always `credentials: "include"`, JSON in/out. On non-2xx, parse the contract error and throw `ApiError { status, code, message, fields }`. `204` → `undefined`.
-- [ ] `src/api/*.ts`: one typed function per endpoint (`getBuggies(filters)`, `createBuggy(input)`, `login(...)`, …). Pages never call `fetch` directly.
-- [ ] `src/api/mock/`: mock implementations with the same signatures, switched by `VITE_USE_MOCKS=true`. This lets you build every screen before the backend is ready. Remove each mock once its endpoint is live.
+- [x] `vite.config.ts`: add `server.proxy: { '/api': 'http://localhost:3000' }` (port = backend `PORT`).
+- [x] `src/api/types.ts`: copy the **Shared types** above verbatim. These are the only types used for server data.
+- [x] `src/api/client.ts`: one `api<T>(path, options)` wrapper. Always `credentials: "include"`, JSON in/out. On non-2xx, parse the contract error and throw `ApiError { status, code, message, fields }`. `204` → `undefined`.
+- [x] `src/api/*.ts`: one typed function per endpoint (`getBuggies(filters)`, `createBuggy(input)`, `login(...)`, …). Pages never call `fetch` directly.
+- [x] `src/api/mock/`: mock implementations with the same signatures, switched by `VITE_USE_MOCKS=true`. This lets you build every screen before the backend is ready. Remove each mock once its endpoint is live.
 - [ ] Form helper: show `error.fields[name]` under the matching input, and `error.message` as a general message.
-- [ ] Roles: `App.tsx` `ROLE_HOME` currently uses `arlette` / `babbytheek`. Change to the contract roles: `admin → /admin`, `vrijwilliger → /catalogus`.
-- [ ] `AuthContext.login` currently sends `{ email, password }`. Change it to the contract body: `{ role: "admin", name, password }` or `{ role: "vrijwilliger", code }`.
-- [ ] `ThemeProvider`: `/api/theme` returns camelCase `Theme` keys. Map them to the CSS variables in `css/consts/colours.css`, e.g. `background1 → --bg-light`, `accent1 → --accent-pink`, `textOnButton → --button-txt`. Agree on the mapping in a comment in `ThemeProvider`.
-- [ ] Route guard `<RequireRole role="admin">` that redirects to `/login` when the user is not logged in or has the wrong role.
+- [x] Roles: `App.tsx` `ROLE_HOME` currently uses `arlette` / `babbytheek`. Change to the contract roles: `admin → /admin`, `vrijwilliger → /catalogus`.
+- [x] `AuthContext.login` currently sends `{ email, password }`. Change it to the contract body: `{ role: "admin", name, password }` or `{ role: "vrijwilliger", code }`.
+- [x] `ThemeProvider`: `/api/theme` returns camelCase `Theme` keys. Map them to the CSS variables in `css/consts/colours.css`, e.g. `background1 → --bg-light`, `accent1 → --accent-pink`, `textOnButton → --button-txt`. Agree on the mapping in a comment in `ThemeProvider`.
+- [x] Route guard `<RequireRole role="admin">` that redirects to `/login` when the user is not logged in or has the wrong role.
 
 ### 1. Shared components (from Figma components)
 - [ ] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
@@ -174,7 +176,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [ ] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
 - [ ] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
 - [ ] `CtaBanner` ("Group 136" / "Klaar voor het volgende avontuur? – Klik hier"): opens the needs wizard.
-- [ ] Helper `formatRentalMonths(12) → "Tot 1 jaar"`.
+- [x] Helper `formatRentalMonths(12) → "Tot 1 jaar"`.
 
 ### 2. Vrijwilliger flow (section "Flow Vrijwilliger (Post-Pitch)" + "feedback maaike")
 Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newest). Ask the designer if unsure.
@@ -188,7 +190,7 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/noden/resultaat` | "Uw persoonlijke match" + "Bekijk ook" | 333:15389, 208:12776 | `POST /api/match` |
 | `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
 
-- [ ] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
+- [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
 - [ ] Catalogue page (`pages/Catalog` exists, still empty).
 - [ ] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [ ] Match result page.
@@ -209,7 +211,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (empty form) | 208:15108 | `POST /api/volunteers` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled form) | 208:15153 | `PUT`/`DELETE /api/volunteers/:id` |
 
-- [ ] Admin login tab: currently sends `email`. Rename the state to `name` (label is "Naam").
+- [x] Admin login tab: currently sends `email`. Rename the state to `name` (label is "Naam").
 - [ ] Dashboard.
 - [ ] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
 - [ ] Buggy overview + admin panel.
