@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import ErrorBoundary from "./components/ErrorBoundary";
 import RequireRole from "@/components/RequireRole";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
@@ -40,6 +40,11 @@ function AppShell() {
     </>
   );
 }
+// Every route gets its own error boundary: one label per screen.
+function page(label: string, Page: ComponentType) {
+  return <ErrorBoundary label={label}><Page /></ErrorBoundary>;
+}
+
 // we sure we want declarative instead of data mode?
 // Feel free to change it to whatever you want; I just made it like this bc copied from diff project of mine
 function AppRoutes() {
@@ -50,28 +55,28 @@ function AppRoutes() {
           <Route path="/" element={<HomeRedirect />} />
 
           {/* no header */}
-          <Route path="/login" element={<ErrorBoundary label="Login"><LoginPage /></ErrorBoundary>} />
+          <Route path="/login" element={page("Login", LoginPage)} />
 
           {/* header */}
           <Route element={<AppShell />}>
             {/* any logged-in role (admins also browse the catalogue) */}
             <Route element={<RequireRole />}>
-              <Route path="/catalogus" element={<ErrorBoundary label="Catalogus"><Catalog /></ErrorBoundary>} />
-              <Route path="/noden" element={<ErrorBoundary label="Noden"><NeedsWizard /></ErrorBoundary>} />
-              <Route path="/noden/resultaat" element={<ErrorBoundary label="Resultaat"><MatchResult /></ErrorBoundary>} />
-              <Route path="/buggy/:id" element={<ErrorBoundary label="Buggy"><ProductPage /></ErrorBoundary>} />
+              <Route path="/catalogus" element={page("Catalogus", Catalog)} />
+              <Route path="/noden" element={page("Noden", NeedsWizard)} />
+              <Route path="/noden/resultaat" element={page("Resultaat", MatchResult)} />
+              <Route path="/buggy/:id" element={page("Buggy", ProductPage)} />
             </Route>
 
             {/* admin only */}
             <Route element={<RequireRole role="admin" />}>
-              <Route path="/admin" element={<ErrorBoundary label="Dashboard"><AdminDashboard /></ErrorBoundary>} />
-              <Route path="/admin/website" element={<ErrorBoundary label="Website"><AdminWebsite /></ErrorBoundary>} />
-              <Route path="/admin/buggies" element={<ErrorBoundary label="Buggy's"><AdminBuggies /></ErrorBoundary>} />
-              <Route path="/admin/buggies/nieuw" element={<ErrorBoundary label="Nieuwe buggy"><BuggyAdd /></ErrorBoundary>} />
-              <Route path="/admin/buggies/:id" element={<ErrorBoundary label="Buggy"><BuggyEdit /></ErrorBoundary>} />
-              <Route path="/admin/vrijwilligers" element={<ErrorBoundary label="Vrijwilligers"><AdminVolunteers /></ErrorBoundary>} />
-              <Route path="/admin/vrijwilligers/nieuw" element={<ErrorBoundary label="Account aanmaken"><VolunteerAdd /></ErrorBoundary>} />
-              <Route path="/admin/vrijwilligers/:id" element={<ErrorBoundary label="Account"><VolunteerEdit /></ErrorBoundary>} />
+              <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
+              <Route path="/admin/website" element={page("Website", AdminWebsite)} />
+              <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
+              <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
+              <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
+              <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)} />
+              <Route path="/admin/vrijwilligers/nieuw" element={page("Account aanmaken", VolunteerAdd)} />
+              <Route path="/admin/vrijwilligers/:id" element={page("Account", VolunteerEdit)} />
             </Route>
           </Route>
 

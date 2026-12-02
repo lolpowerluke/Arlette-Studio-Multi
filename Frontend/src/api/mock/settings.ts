@@ -1,7 +1,7 @@
 import type { Settings } from "@/api/types";
 import { mockSettings } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 80): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 let settings: Settings = { ...mockSettings };
 

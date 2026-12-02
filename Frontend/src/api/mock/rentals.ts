@@ -1,8 +1,8 @@
 import { ApiError } from "@/api/client";
 import type { Rental, RentalRequest } from "@/api/types";
 import { mockSettings } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 150): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 let nextRentalId = 1;
 

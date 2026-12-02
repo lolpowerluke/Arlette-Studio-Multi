@@ -2,8 +2,8 @@ import { ApiError } from "@/api/client";
 import type { Buggy, BuggyInput } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
 import { mockBuggies } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 120): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 let buggies: Buggy[] = mockBuggies.map((b) => ({ ...b, features: [...b.features], images: [...b.images] }));
 let nextId = 1000;

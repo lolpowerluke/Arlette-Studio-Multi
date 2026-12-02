@@ -1,7 +1,7 @@
 import type { Theme } from "@/api/types";
 import { mockTheme } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 60): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 let theme: Theme = { ...mockTheme };
 

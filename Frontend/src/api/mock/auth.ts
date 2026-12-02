@@ -1,12 +1,12 @@
 import { ApiError } from "@/api/client";
 import type { LoginBody, User } from "@/api/types";
 import { mockVolunteers } from "./data";
+import { sleep } from "./utils";
 
 // In-memory session so getMe works after a mock login, like the real cookie flow.
 let session: User | null = null;
 let nextUserId = 100;
 
-const sleep = (ms = 120): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Dev test account (see the hint on LoginPage). The mock accepts any non-empty
 // name/password so you can also type something else while testing.

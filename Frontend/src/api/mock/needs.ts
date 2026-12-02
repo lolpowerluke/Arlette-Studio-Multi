@@ -1,7 +1,7 @@
 import { allBuggies } from "./buggies";
 import { mockNeeds } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 150): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 export async function getNeeds() {
   await sleep();
   return mockNeeds.map((n) => ({ ...n, features: [...n.features] }));

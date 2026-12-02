@@ -1,8 +1,8 @@
 import type { DashboardStats } from "@/api/types";
 import { allBuggies } from "./buggies";
 import { mockVolunteers } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 100): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function getDashboard(): Promise<DashboardStats> {
   await sleep();

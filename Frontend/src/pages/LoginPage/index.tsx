@@ -1,7 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { Navigate } from "react-router-dom";
-import { ApiError } from "@/api/client";
 import { USE_MOCKS } from "@/api/live";
+import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/context/AuthContext";
 import FormField from "@/components/FormField";
 import SegmentedControl from "@/components/SegmentedControl";
@@ -32,7 +32,7 @@ export default function LoginPage() {
         await login({ role: "vrijwilliger", code });
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Inloggen mislukt. Probeer het opnieuw.");
+      setError(errorMessage(err, "Inloggen mislukt. Probeer het opnieuw."));
     }
   }
 

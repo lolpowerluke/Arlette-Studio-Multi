@@ -1,8 +1,8 @@
 import { ApiError } from "@/api/client";
 import type { Volunteer, VolunteerInput } from "@/api/types";
 import { mockVolunteers } from "./data";
+import { sleep } from "./utils";
 
-const sleep = (ms = 120): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 let volunteers: Volunteer[] = mockVolunteers.map((v) => ({ ...v }));
 let nextId = 100;
