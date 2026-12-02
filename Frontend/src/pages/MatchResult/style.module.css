@@ -1,0 +1,28 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem 1.5rem 2rem;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.matchRow {
+  max-width: 280px;
+}
+
+.also {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.empty {
+  max-width: 480px;
+}

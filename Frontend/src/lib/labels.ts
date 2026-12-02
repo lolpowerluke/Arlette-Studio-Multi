@@ -27,6 +27,18 @@ export const statusChipClass: Record<BuggyStatus, string> = {
   in_reparatie: "chipPink",
 };
 
+// Wizard categories (NeedOption.category). Unknown ids fall back to a capitalised raw id.
+export const categoryLabels: Record<string, string> = {
+  draagmand: "Draagmand",
+  wielen: "Wielen",
+  bekleding: "Bekleding",
+  vervoer: "Vervoer",
+};
+
+export function categoryLabel(category: string): string {
+  return categoryLabels[category] ?? category.charAt(0).toUpperCase() + category.slice(1);
+}
+
 // TODO(designer): only 12 is confirmed ("Tot 1 jaar"); other values are a best guess.
 export function formatRentalMonths(months: number): string {
   if (months >= 12) return "Tot 1 jaar";

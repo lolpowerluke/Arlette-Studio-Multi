@@ -192,9 +192,9 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
 - [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?"), FilterPanel with URL state, grid of BuggyCards.
-- [ ] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
-- [ ] Match result page.
-- [ ] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
+- [x] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
+- [x] Match result page.
+- [x] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
 
 ### 3. Admin flow (section "Flow Admin (Post-Pitch)" + "admin, Kiara changes")
 Ask the designer which AdminDashboard variant is final. The "Kiara changes" one (cards Vrijwilligers / Buggy's / Website + separate "Overzicht Website" page) looks newest.
