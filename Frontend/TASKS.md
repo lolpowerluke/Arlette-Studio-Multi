@@ -75,13 +75,7 @@ interface Volunteer {
 }
 type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
-interface Admin {
-  id: number;
-  firstName: string;
-  lastName: string;
-  name: string;               // unique login name
-}
-type AdminInput = Omit<Admin, "id"> & { password: string }; // min 8 characters, max 72 bytes (bcrypt)
+type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
 interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
@@ -149,7 +143,7 @@ interface RentalRequest {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
-| POST | `/api/admins` | admin | `AdminInput` | `201` `Admin`; `CONFLICT` if `name` is taken |
+| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.

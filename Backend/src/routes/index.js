@@ -6,7 +6,6 @@ import buggyRoutes from './buggies.js';
 import needRoutes from './needs.js';
 import rentalRoutes from './rentals.js';
 import volunteerRoutes from './volunteers.js';
-import adminsRoutes from './admins.js';
 import adminRoutes from './admin.js';
 
 const router = Router();
@@ -22,7 +21,6 @@ router.use('/buggies', buggyRoutes);
 router.use(needRoutes);
 router.use(rentalRoutes);
 router.use('/volunteers', volunteerRoutes);
-router.use('/admins', adminsRoutes);
 router.use(adminRoutes);
 
 export default router;

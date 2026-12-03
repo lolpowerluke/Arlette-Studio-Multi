@@ -2,35 +2,31 @@ import bcrypt from 'bcrypt';
 import db from '../config/db.js';
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString } from '../utils/validate.js';
-import { serializeAdmin } from '../utils/serialize.js';
-
-const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_BYTES = 72; // bcrypt ignores everything after this
+import { serializeUser } from '../utils/serialize.js';
 
 function checkPassword(v) {
-  if (!isNonEmptyString(v)) return 'Wachtwoord is verplicht';
-  if (v.length < MIN_PASSWORD_LENGTH) return `Wachtwoord moet minstens ${MIN_PASSWORD_LENGTH} tekens zijn`;
-  if (Buffer.byteLength(v) > MAX_PASSWORD_BYTES) return 'Wachtwoord is te lang';
+  if (typeof v !== 'string' || v.trim().length < 8) return 'Wachtwoord moet minstens 8 tekens zijn';
+  // bcrypt ignores everything past 72 bytes
+  if (Buffer.byteLength(v) > 72) return 'Wachtwoord is te lang';
 }
 
 export async function create(req, res) {
   validate(req.body, {
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
-    name: (v) => !isNonEmptyString(v) && 'Inlognaam is verplicht',
+    name: (v) => !isNonEmptyString(v) && 'Gebruikersnaam is verplicht',
     password: checkPassword,
   });
-  const { firstName, lastName, name, password } = req.body;
-  const hash = await bcrypt.hash(password, 12);
+  const { firstName, lastName, password } = req.body;
+  const name = req.body.name.trim();
+  const passwordHash = await bcrypt.hash(password, 12);
 
-  try {
-    const { lastInsertRowid } = db.prepare(`
-      INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', ?, ?, ?, ?)
-    `).run(firstName.trim(), lastName.trim(), name.trim(), hash);
-    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(lastInsertRowid);
-    res.status(201).json(serializeAdmin(row));
-  } catch (err) {
-    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') throw new ApiError('CONFLICT', 'Deze inlognaam is al in gebruik');
-    throw err;
+  // Check after hashing to avoid a race
+  if (db.prepare('SELECT id FROM users WHERE name = ?').get(name)) {
+    throw new ApiError('CONFLICT', 'Deze gebruikersnaam is al in gebruik');
   }
+  const { lastInsertRowid } = db.prepare(`
+    INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', ?, ?, ?, ?)
+  `).run(firstName.trim(), lastName.trim(), name, passwordHash);
+  res.status(201).json(serializeUser(db.prepare('SELECT * FROM users WHERE id = ?').get(lastInsertRowid)));
 }

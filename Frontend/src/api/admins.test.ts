@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("createAdmin()", () => {
   it("posts the login name and password", async () => {
-    const created = { id: 9, firstName: "Kiara", lastName: "Test", name: "Kiara" };
+    const created = { id: 9, role: "admin", firstName: "Kiara", lastName: "Test" };
     const mock = stubFetch(201, created);
     await expect(createAdmin(input)).resolves.toEqual(created);
     expect(mock.mock.calls[0][0]).toMatch(/\/api\/admins$/);
@@ -31,7 +31,7 @@ describe("createAdmin()", () => {
     stubFetch(400, { error: { code: "VALIDATION_ERROR", message: "Ongeldige invoer", fields } });
     expect(errorFields(await createAdmin(input).catch((e: unknown) => e))).toEqual(fields);
 
-    stubFetch(409, { error: { code: "CONFLICT", message: "Deze inlognaam is al in gebruik" } });
-    expect(errorMessage(await createAdmin(input).catch((e: unknown) => e))).toBe("Deze inlognaam is al in gebruik");
+    stubFetch(409, { error: { code: "CONFLICT", message: "Deze gebruikersnaam is al in gebruik" } });
+    expect(errorMessage(await createAdmin(input).catch((e: unknown) => e))).toBe("Deze gebruikersnaam is al in gebruik");
   });
 });

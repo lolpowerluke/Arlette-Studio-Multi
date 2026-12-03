@@ -76,7 +76,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   const saveAdmin = async (): Promise<void> => {
     const created = await createAdmin({ firstName, lastName, name, password });
     setPassword("");
-    setDone({ message: `${created.firstName} kan nu inloggen als admin met de naam "${created.name}".` });
+    setDone({ message: `${created.firstName} kan nu inloggen als admin met de naam "${name.trim()}".` });
   };
 
   const addVolunteer = async (): Promise<void> => {
@@ -96,8 +96,11 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
 
   const editVolunteer = async (id: number): Promise<void> => {
     await updateVolunteer(id, { firstName, lastName, municipality, code });
-    if (photo) await uploadVolunteerPhoto(id, photo.file);
-    onSaved();
+    try {
+      if (photo) await uploadVolunteerPhoto(id, photo.file);
+    } finally {
+      onSaved(); // the details are saved even if the photo fails
+    }
     void navigate(OVERVIEW);
   };
 
@@ -172,7 +175,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
             {isAdmin ? (
               <>
                 <FormField
-                  label="Inlognaam"
+                  label="Gebruikersnaam"
                   required
                   autoComplete="off"
                   value={name}

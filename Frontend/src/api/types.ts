@@ -48,13 +48,7 @@ export interface Volunteer {
 }
 export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
-export interface Admin {
-  id: number;
-  firstName: string;
-  lastName: string;
-  name: string;               // unique login name
-}
-export type AdminInput = Omit<Admin, "id"> & { password: string }; // min 8 characters, max 72 bytes (bcrypt)
+export type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"

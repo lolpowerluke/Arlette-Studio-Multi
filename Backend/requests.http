@@ -156,11 +156,11 @@ Content-Type: image/jpeg
 < ./photo.jpg
 --boundary--
 
+### Delete volunteer
+DELETE {{api}}/volunteers/2
+
 ### Create admin
 POST {{api}}/admins
 Content-Type: application/json
 
-{ "firstName": "Kiara", "lastName": "Admin", "name": "Kiara", "password": "changeme123" }
-
-### Delete volunteer
-DELETE {{api}}/volunteers/2
+{ "firstName": "Kim", "lastName": "Maes", "name": "Kim", "password": "changeme" }

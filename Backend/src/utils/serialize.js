@@ -20,10 +20,6 @@ export function serializeVolunteer(row) {
   };
 }
 
-export function serializeAdmin(row) {
-  return { id: row.id, firstName: row.first_name, lastName: row.last_name, name: row.name };
-}
-
 export function serializeBuggy(row) {
   return {
     id: row.id,

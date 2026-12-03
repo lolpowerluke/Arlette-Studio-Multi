@@ -151,7 +151,7 @@ describe('admin creates an admin account', () => {
   test('the new admin can log in and the password never leaves the server', async () => {
     const res = await createAdmin(input);
     assert.equal(res.status, 201);
-    assert.deepEqual(res.body, { id: res.body.id, firstName: 'Kiara', lastName: 'Test', name: 'Kiara' });
+    assert.deepEqual(res.body, { id: res.body.id, role: 'admin', firstName: 'Kiara', lastName: 'Test' });
 
     const row = db.prepare('SELECT * FROM users WHERE id = ?').get(res.body.id);
     assert.equal(row.role, 'admin');

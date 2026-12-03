@@ -1,6 +1,6 @@
 import { api } from "./client";
-import type { Admin, AdminInput } from "./types";
+import type { AdminInput, User } from "./types";
 
-export function createAdmin(input: AdminInput): Promise<Admin> {
-  return api<Admin>("/api/admins", { method: "POST", json: input });
+export function createAdmin(input: AdminInput): Promise<User> {
+  return api<User>("/api/admins", { method: "POST", json: input });
 }
