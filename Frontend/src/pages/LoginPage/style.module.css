@@ -3,92 +3,40 @@
   width: 100%;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 3fr 2fr;
   align-items: center;
+  justify-items: center;
   overflow-x: hidden;
-}
-
-.loginMain > div:last-child {
-  justify-self: end;
-  padding-right: 1.5rem;
-  box-sizing: border-box;
-}
-
-.fixedLogo {
-  position: fixed;
-  top: 0.5rem;
-  left: 1rem;
-  z-index: 1;
-}
-
-form {
-  background-color: var(--bg-light);
-  display: flex;
-  flex-direction: column;
-  height: fit-content;
-  width: 100%;
-  max-width: 420px;
-  padding: 48px;
-  gap: 40px;
-  border-radius: 20px;
-  box-sizing: border-box;
-  margin: 0 auto;
-}
-
-.marketingText {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-}
-
-.textInputs {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  gap: 16px;
-}
-
-.loginBtn {
-  width: 100%;
-  margin: 0 auto;
-  font-weight: 600;
-  font-size: 1.2rem;
-}
-
-.devHint {
-  font-size: 0.8rem;
-  opacity: 0.7;
-  text-align: center;
-
-  code {
-    background-color: var(--bg-dark);
-    color: var(--txt-light);
-    padding: 1px 5px;
-    border-radius: 4px;
-  }
-}
-
-@media (max-width: 768px) {
-  .loginMain {
-    grid-template-columns: 1fr;
-  }
-
-  .loginMain > div:last-child {
-    justify-self: center;
-    padding: 2rem 0;
-  }
 
   form {
-    width: 100%;
-    max-width: 100%;
-    padding: 24px;
-  }
+    background-color: var(--bg-light);
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    width: fit-content;
+    padding: 48px;
+    gap: 40px;
+    border-radius: 20px;
 
-  .textInputs {
-    width: 100%;
+    .marketingText {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .textInputs {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      align-self: center;
+      gap: 16px;
+
+      div {
+        display: flex;
+        flex-direction: column;
+      }
+    }
   }
 }
 
@@ -97,19 +45,6 @@ form {
   margin: 0 auto;
   font-weight: 600;
   font-size: 1.2rem;
-}
-
-.devHint {
-  font-size: 0.8rem;
-  opacity: 0.7;
-  text-align: center;
-
-  code {
-    background-color: var(--bg-dark);
-    color: var(--txt-light);
-    padding: 1px 5px;
-    border-radius: 4px;
-  }
 }
 
 .fixedLogo {
