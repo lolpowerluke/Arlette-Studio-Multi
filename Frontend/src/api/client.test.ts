@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api, apiUrl } from "./client";
+import { ApiError, api } from "./client";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -13,35 +13,9 @@ const okFetch = (): FetchMock => vi.fn(async () => jsonResponse(200, {}));
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-});
-
-describe("apiUrl()", () => {
-  it("keeps paths relative when VITE_API_URL is empty", () => {
-    vi.stubEnv("VITE_API_URL", "");
-    expect(apiUrl("/api/me")).toBe("/api/me");
-  });
-
-  it("prefixes VITE_API_URL, ignoring a trailing slash", () => {
-    vi.stubEnv("VITE_API_URL", "https://api.example.com/");
-    expect(apiUrl("/api/uploads/a.jpg")).toBe("https://api.example.com/api/uploads/a.jpg");
-  });
-
-  it("leaves absolute URLs alone", () => {
-    vi.stubEnv("VITE_API_URL", "https://api.example.com");
-    expect(apiUrl("https://cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
-  });
 });
 
 describe("api()", () => {
-  it("sends requests to VITE_API_URL", async () => {
-    vi.stubEnv("VITE_API_URL", "https://api.example.com");
-    const fetchMock = okFetch();
-    vi.stubGlobal("fetch", fetchMock);
-    await api("/api/me");
-    expect(fetchMock.mock.calls[0][0]).toBe("https://api.example.com/api/me");
-  });
-
   it("returns the parsed resource on success", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(200, { id: 1 })));
     await expect(api<{ id: number }>("/api/me")).resolves.toEqual({ id: 1 });

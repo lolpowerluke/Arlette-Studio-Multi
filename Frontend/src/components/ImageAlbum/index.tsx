@@ -1,4 +1,3 @@
-import { apiUrl } from "@/api/client";
 import { useRef } from "react";
 import s from "./style.module.css";
 
@@ -24,7 +23,7 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
     <div className={s.album} aria-label={editable ? "Afbeeldingen beheren" : "Afbeeldingen"}>
       {images.map((src, index) => (
         <figure className={s.frame} key={`${index}-${src}`}>
-          <img className={s.image} src={apiUrl(src)} alt={`${alt} ${index + 1}`} />
+          <img className={s.image} src={src} alt={`${alt} ${index + 1}`} />
           {onDelete && (
             <button
               type="button"
