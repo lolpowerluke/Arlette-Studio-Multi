@@ -51,7 +51,6 @@ export default function LoginPage() {
         />
         <div className={s.marketingText}>
           <h1>Log in</h1>
-          <span>Creëer een nieuwe ervaring</span>
         </div>
         <div className={s.textInputs}>
           {role == "admin" &&
