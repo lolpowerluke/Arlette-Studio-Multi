@@ -32,7 +32,7 @@ export default function LoginPage() {
 
   return (
     <div className={s.loginMain}>
-      <img className={s.logo} src="/assets/ArletteLogo.svg" alt="" />
+      <img className={s.logo} src="/assets/logo_small.svg" alt="" />
       <form className={s.card} onSubmit={handleSubmit}>
         <SegmentedControl
           aria-label="Inloggen als"

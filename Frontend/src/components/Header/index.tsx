@@ -25,7 +25,7 @@ export default function Header() {
             <Container>
                 <div className={styles.content}>
                     <Link to="/" aria-label="Arlette — naar start">
-                        <img src="/assets/ArletteLogoPink.svg" alt="Arlette Logo" />
+                        <img src="/assets/logo_small.svg" alt="Arlette Logo" />
                     </Link>
                     <form className={styles.searchForm} onSubmit={handleSearch} role="search">
                         <input
@@ -39,7 +39,6 @@ export default function Header() {
                             <img src="/assets/search.svg" alt="" />
                         </button>
                     </form>
-
                     <div className={styles.userProfile}>
                         {user && <span>{user.firstName}</span>}
                         <button className="btnSmall" type="button" onClick={handleLogout}>
