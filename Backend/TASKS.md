@@ -210,3 +210,10 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 8. Quality
 - [x] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
 - [x] Basic tests (`node --test` + supertest) for auth and the error shape.
+
+### 9. Open issues (accounts)
+- [ ] **Decide:** `/api/uploads` is public, so volunteer photos can be opened without logging in by anyone who has the link.
+- [ ] Admins can be created but not listed, edited or deleted. A lost password or departed admin now needs a manual database change.
+- [ ] `POST /api/admins`: a simultaneous duplicate `name` from a second backend process returns `INTERNAL` instead of `CONFLICT` (the unique column still refuses it). Not possible with a single process.
+- [ ] Restart the backend after pulling: migration `07-add-volunteer-profile` adds `municipality` and `photo`.
+- [ ] Dead code, remove or use: `setBuggyStatus` (waits on the rental TODO), `SESSION_SECRET` (never read).

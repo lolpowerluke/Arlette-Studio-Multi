@@ -244,3 +244,12 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] rentals
 - [x] volunteers (+ photo)
 - [x] admins (create)
+
+### Open issues (accounts)
+- [ ] **Designer:** the Admin account form has no Figma frame; it reuses the vrijwilliger dialog.
+- [ ] **Designer:** the edit frame (208:15153) says "Account Toevoegen"; the app says "Opslaan".
+- [ ] **Decide:** Gemeente is optional, because existing accounts have none.
+- [ ] No overview, edit or delete for admins (backend endpoints are missing too).
+- [ ] No component tests: a failed photo upload in `AccountForm` is untested.
+- [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
+- [ ] Dead code, remove or use: `Byb`, `CtaBanner`, `formatEuros`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
