@@ -8,3 +8,4 @@ export * from "./buggies";
 export * from "./needs";
 export * from "./rentals";
 export * from "./volunteers";
+export * from "./admins";

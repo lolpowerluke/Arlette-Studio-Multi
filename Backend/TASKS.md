@@ -70,8 +70,10 @@ interface Volunteer {
   firstName: string;
   lastName: string;
   code: string;               // 6-digit login code, e.g. "075647" (string! leading zeros)
+  municipality: string;       // "Gemeente", "" = not filled in
+  photo: string | null;       // absolute-path URL, e.g. "/api/uploads/abc.jpg"
 }
-type VolunteerInput = { firstName: string; lastName: string; code?: string }; // code omitted => backend generates
+type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
 type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
@@ -140,6 +142,7 @@ interface RentalRequest {
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
+| POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
@@ -196,7 +199,9 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
-- [x] Deleting a volunteer also deletes their sessions.
+- [x] Deleting a volunteer also deletes their sessions and photo.
+- [x] Gemeente + photo (`07-add-volunteer-profile`).
+- [x] `POST /api/admins`: create another admin (bcrypt, unique `name`).
 
 ### 7. Admin dashboard / settings / theme
 - [x] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"** (now: has a session or a rental); total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
@@ -205,3 +210,10 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 8. Quality
 - [x] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
 - [x] Basic tests (`node --test` + supertest) for auth and the error shape.
+
+### 9. Open issues (accounts)
+- [ ] **Decide:** `/api/uploads` is public, so volunteer photos can be opened without logging in by anyone who has the link.
+- [ ] Admins can be created but not listed, edited or deleted. A lost password or departed admin now needs a manual database change.
+- [ ] `POST /api/admins`: a simultaneous duplicate `name` from a second backend process returns `INTERNAL` instead of `CONFLICT` (the unique column still refuses it). Not possible with a single process.
+- [ ] Restart the backend after pulling: migration `07-add-volunteer-profile` adds `municipality` and `photo`.
+- [ ] Dead code, remove or use: `setBuggyStatus` (waits on the rental TODO), `SESSION_SECRET` (never read).

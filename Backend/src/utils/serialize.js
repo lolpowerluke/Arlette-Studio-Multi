@@ -10,7 +10,14 @@ export function serializeUser(row) {
 }
 
 export function serializeVolunteer(row) {
-  return { id: row.id, firstName: row.first_name, lastName: row.last_name, code: row.code };
+  return {
+    id: row.id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    code: row.code,
+    municipality: row.municipality,
+    photo: row.photo,
+  };
 }
 
 export function serializeBuggy(row) {

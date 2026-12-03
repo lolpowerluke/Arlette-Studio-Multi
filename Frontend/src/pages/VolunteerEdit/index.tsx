@@ -1,31 +1,15 @@
-import { useParams } from "react-router-dom";
-import { getVolunteers } from "@/api";
-import BackButton from "@/components/BackButton";
-import Container from "@/components/Container";
-import VolunteerForm from "@/components/VolunteerForm";
-import { useApi } from "@/hooks/useApi";
-import s from "./style.module.css";
+import { Navigate, useOutletContext, useParams } from "react-router-dom";
+import type { AccountsContext } from "@/pages/AdminVolunteers";
+import AccountForm from "@/components/AccountForm";
 
-/** "Account aanpassen" — VolunteerForm in edit mode, prefilled. */
+/** "Account aanpassen" dialog over the overview, prefilled. */
 export default function VolunteerEdit() {
   const { id } = useParams();
-  const volunteerId = Number(id);
+  const { volunteers, reload } = useOutletContext<AccountsContext>();
 
-  const { data: volunteers, error, loading } = useApi(() => getVolunteers(), []);
-  const volunteer = volunteers?.find((v) => v.id === volunteerId);
+  if (!volunteers) return null; // the overview shows loading and errors
+  const volunteer = volunteers.find((v) => v.id === Number(id));
+  if (!volunteer) return <Navigate to="/admin/vrijwilligers" replace />;
 
-  if (loading || !volunteer) {
-    return (
-      <main>
-        <Container>
-          <BackButton to="/admin/vrijwilligers" label="Terug naar overzicht" />
-          <p className={s.message} role={error ? "alert" : undefined}>
-            {error ?? (loading ? "Vrijwilliger laden…" : "Vrijwilliger niet gevonden.")}
-          </p>
-        </Container>
-      </main>
-    );
-  }
-
-  return <VolunteerForm mode="edit" volunteer={volunteer} />;
+  return <AccountForm key={volunteer.id} volunteer={volunteer} onSaved={reload} />;
 }

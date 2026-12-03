@@ -70,8 +70,12 @@ interface Volunteer {
   firstName: string;
   lastName: string;
   code: string;               // 6-digit login code, e.g. "075647" (string! leading zeros)
+  municipality: string;       // "Gemeente", "" = not filled in
+  photo: string | null;       // absolute-path URL, e.g. "/api/uploads/abc.jpg"
 }
-type VolunteerInput = { firstName: string; lastName: string; code?: string }; // code omitted => backend generates
+type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
+
+type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
 interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
@@ -138,6 +142,8 @@ interface RentalRequest {
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
+| POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
+| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
@@ -171,7 +177,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
 - [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
 - [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
-- [x] `VolunteerCard` ("Vrijwilliger"): Naam, Achternaam, Code, click → edit.
+- [x] `VolunteerCard` ("Vrijwilliger"): photo, Naam, Achternaam, Gemeente, edit + delete.
 - [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
 - [x] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
 - [x] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
@@ -207,9 +213,9 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/buggies` | Overzicht Buggy's: BuggyCardAdm grid, Admin Panel (filters + Globale Instellingen: buffer days), "Nieuwe buggy toevoegen" | 208:15202 | `GET /api/buggies`, `PUT /api/settings` |
 | `/admin/buggies/nieuw` | Add Buggy: Naam, Merk (dropdown), Status, Zone, Max. Gewicht (kg), Max. Huurtijd (choice), feature checkboxes, album | 208:14831 (no img) / 239:17473 (img) | `POST /api/buggies` then `POST /api/buggies/:id/images` |
 | `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Printen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images, `/passport` |
-| `/admin/vrijwilligers` | Overzicht Vrijwilligers: list of VolunteerCards | 208:15091 | `GET /api/volunteers` |
-| `/admin/vrijwilligers/nieuw` | Account aanmaken (empty form) | 208:15108 | `POST /api/volunteers` |
-| `/admin/vrijwilligers/:id` | Account aanpassen (filled form) | 208:15153 | `PUT`/`DELETE /api/volunteers/:id` |
+| `/admin/vrijwilligers` | Overzicht Vrijwilligers: list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
+| `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
+| `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
 
 - [x] Admin login tab: currently sends `email`. Rename the state to `name` (label is "Naam").
 - [x] Dashboard.
@@ -217,7 +223,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] Buggy overview + admin panel.
 - [x] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
 - [x] "Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.
-- [x] Volunteer overview + one `VolunteerForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
+- [x] Volunteer overview + one `AccountForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
 
 ### 4. Polish
@@ -236,4 +242,14 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] passport
 - [x] needs + match
 - [x] rentals
-- [x] volunteers
+- [x] volunteers (+ photo)
+- [x] admins (create)
+
+### Open issues (accounts)
+- [ ] **Designer:** the Admin account form has no Figma frame; it reuses the vrijwilliger dialog.
+- [ ] **Designer:** the edit frame (208:15153) says "Account Toevoegen"; the app says "Opslaan".
+- [ ] **Decide:** Gemeente is optional, because existing accounts have none.
+- [ ] No overview, edit or delete for admins (backend endpoints are missing too).
+- [ ] No component tests: a failed photo upload in `AccountForm` is untested.
+- [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
+- [ ] Dead code, remove or use: `Byb`, `CtaBanner`, `formatEuros`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.

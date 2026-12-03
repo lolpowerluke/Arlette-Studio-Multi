@@ -137,13 +137,24 @@ GET {{api}}/volunteers
 POST {{api}}/volunteers
 Content-Type: application/json
 
-{ "firstName": "Jan", "lastName": "Allen" }
+{ "firstName": "Jan", "lastName": "Allen", "municipality": "Molenbeek" }
 
 ### Update volunteer
 PUT {{api}}/volunteers/2
 Content-Type: application/json
 
 { "firstName": "Jan", "lastName": "Allen", "code": "075647" }
+
+### Upload volunteer photo
+POST {{api}}/volunteers/2/photo
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="image"; filename="photo.jpg"
+Content-Type: image/jpeg
+
+< ./photo.jpg
+--boundary--
 
 ### Delete volunteer
 DELETE {{api}}/volunteers/2
