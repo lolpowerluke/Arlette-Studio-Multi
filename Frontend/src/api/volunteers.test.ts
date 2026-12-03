@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./client";
-import { createVolunteer } from "./volunteers";
+import { createVolunteer, uploadVolunteerPhoto } from "./volunteers";
 import { errorFields, errorMessage } from "@/lib/errors";
 
 const stubFetch = (status: number, body: unknown) => {
@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe("createVolunteer()", () => {
   it("posts without a code and returns the generated one", async () => {
-    const created = { id: 7, firstName: "Jan", lastName: "Allen", code: "075647" };
+    const created = { id: 7, firstName: "Jan", lastName: "Allen", code: "075647", municipality: "", photo: null };
     const mock = stubFetch(201, created);
     await expect(createVolunteer({ firstName: "Jan", lastName: "Allen" })).resolves.toEqual(created);
     expect(mock.mock.calls[0][0]).toMatch(/\/api\/volunteers$/);
@@ -50,5 +50,15 @@ describe("createVolunteer()", () => {
     );
     expect(err).toMatchObject({ status: 409, code: "CONFLICT" });
     expect(errorMessage(err)).toBe("Deze code is al in gebruik");
+  });
+});
+
+describe("uploadVolunteerPhoto()", () => {
+  it("sends the file as multipart field image", async () => {
+    const mock = stubFetch(200, {});
+    const file = new File(["x"], "a.png", { type: "image/png" });
+    await uploadVolunteerPhoto(7, file);
+    expect(mock.mock.calls[0][0]).toMatch(/\/api\/volunteers\/7\/photo$/);
+    expect((mock.mock.calls[0][1]?.body as FormData).get("image")).toBeInstanceOf(File);
   });
 });

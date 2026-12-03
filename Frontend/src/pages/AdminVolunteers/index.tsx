@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import { deleteVolunteer, getVolunteers } from "@/api";
 import type { Volunteer } from "@/api/types";
 import VolunteerCard from "@/components/VolunteerCard";
@@ -8,6 +8,12 @@ import PageHeading from "@/components/PageHeading";
 import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
+
+/** For the add/edit dialogs rendered in the Outlet. */
+export interface AccountsContext {
+  volunteers: Volunteer[] | null;
+  reload: () => void;
+}
 
 /** "Overzicht Vrijwilligers": list of VolunteerCards. */
 export default function AdminVolunteers() {
@@ -49,6 +55,8 @@ export default function AdminVolunteers() {
             ))}
           </div>
         </section>
+
+        <Outlet context={{ volunteers, reload: retry } satisfies AccountsContext} />
       </Container>
     </main>
   );

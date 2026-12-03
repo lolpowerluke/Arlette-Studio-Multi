@@ -1,4 +1,6 @@
 import { before, describe, test } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
@@ -22,7 +24,7 @@ describe('admin creates a vrijwilliger account', () => {
   test('without a code: one is generated and can be used to log in', async () => {
     const res = await create({ firstName: '  Sofie ', lastName: 'Peeters' });
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body).sort(), ['code', 'firstName', 'id', 'lastName']);
+    assert.deepEqual(Object.keys(res.body).sort(), ['code', 'firstName', 'id', 'lastName', 'municipality', 'photo']);
     assert.equal(res.body.firstName, 'Sofie');
     assert.equal(res.body.lastName, 'Peeters');
     assert.match(res.body.code, /^\d{6}$/);
@@ -52,6 +54,7 @@ describe('admin creates a vrijwilliger account', () => {
     ['missing last name', { firstName: 'Jan' }, ['lastName']],
     ['short code', { firstName: 'Jan', lastName: 'Allen', code: '123' }, ['code']],
     ['non-digit code', { firstName: 'Jan', lastName: 'Allen', code: '12a456' }, ['code']],
+    ['non-text municipality', { firstName: 'Jan', lastName: 'Allen', municipality: 5 }, ['municipality']],
     ['numeric code', { firstName: 'Jan', lastName: 'Allen', code: 123456 }, ['code']],
   ];
   for (const [label, body, fields] of invalid) {
@@ -89,29 +92,113 @@ describe('admin creates a vrijwilliger account', () => {
   });
 });
 
+describe('vrijwilliger profile', () => {
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
+  const upload = (id, agent = admin) =>
+    agent.post(`/api/volunteers/${id}/photo`).attach('image', png, { filename: 'a.png', contentType: 'image/png' });
+  const fileOf = (url) => path.join(process.env.UPLOAD_DIR, path.basename(url));
+  const uploads = () => fs.readdirSync(process.env.UPLOAD_DIR);
+  const gone = async (file) => {
+    for (let i = 0; i < 50 && fs.existsSync(file); i++) await new Promise((r) => setTimeout(r, 10));
+    return !fs.existsSync(file);
+  };
+
+  test('municipality is trimmed, kept when omitted, and can be changed or cleared', async () => {
+    const { body } = await create({ firstName: 'Lot', lastName: 'Wouters', municipality: ' Molenbeek ' });
+    assert.equal(body.municipality, 'Molenbeek');
+    const put = (extra) => admin.put(`/api/volunteers/${body.id}`).send({ firstName: 'Lot', lastName: 'Wouters', ...extra });
+    assert.equal((await put({})).body.municipality, 'Molenbeek');
+    assert.equal((await put({ municipality: 'Jette' })).body.municipality, 'Jette');
+    assert.equal((await put({ municipality: '' })).body.municipality, '');
+  });
+
+  test('photo is stored, replaced and deleted with the account', async () => {
+    const { body } = await create({ firstName: 'Bo', lastName: 'Foto' });
+    assert.equal(body.photo, null);
+    const first = await upload(body.id);
+    assert.equal(first.status, 200);
+    assert.match(first.body.photo, /^\/api\/uploads\/.+\.png$/);
+    assert.ok(fs.existsSync(fileOf(first.body.photo)));
+
+    const second = await upload(body.id);
+    assert.ok(await gone(fileOf(first.body.photo)));
+    assert.ok(fs.existsSync(fileOf(second.body.photo)));
+
+    assert.equal((await admin.delete(`/api/volunteers/${body.id}`)).status, 204);
+    assert.ok(await gone(fileOf(second.body.photo)));
+  });
+
+  test('photo upload is refused for other roles, unknown ids and wrong types', async () => {
+    const { body } = await create({ firstName: 'Bo', lastName: 'Foto' });
+    const before = uploads();
+    assert.equal((await volunteer.post(`/api/volunteers/${body.id}/photo`)).status, 403);
+    const wrong = await admin.post(`/api/volunteers/${body.id}/photo`)
+      .attach('image', Buffer.from('x'), { filename: 'a.txt', contentType: 'text/plain' });
+    assert.equal(wrong.status, 400);
+    assert.ok(wrong.body.error.fields.image);
+    assert.deepEqual(uploads(), before);
+
+    assert.equal((await upload(99999)).status, 404);
+    for (let i = 0; i < 50 && uploads().length > before.length; i++) await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(uploads(), before);
+  });
+});
+
 describe('admin creates an admin account', () => {
-  const insertAdmin = (name, hash) =>
-    db.prepare(`
-      INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', 'Kiara', 'Test', ?, ?)
-    `).run(name, hash);
+  const input = { firstName: ' Kiara ', lastName: 'Test', name: ' Kiara ', password: 'geheim123' };
+  const createAdmin = (body, agent = admin) => agent.post('/api/admins').send(body);
 
-  // The schema is ready for more than one admin, the API is not (see todos)
-  test('a second admin in the database can log in', async () => {
-    insertAdmin('Kiara', await bcrypt.hash('geheim', 4));
-    const res = await request(app).post('/api/login').send({ role: 'admin', name: 'Kiara', password: 'geheim' });
-    assert.equal(res.status, 200);
-    assert.equal(res.body.role, 'admin');
-    assert.equal(res.body.firstName, 'Kiara');
+  test('the new admin can log in and the password never leaves the server', async () => {
+    const res = await createAdmin(input);
+    assert.equal(res.status, 201);
+    assert.deepEqual(res.body, { id: res.body.id, firstName: 'Kiara', lastName: 'Test', name: 'Kiara' });
+
+    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(res.body.id);
+    assert.equal(row.role, 'admin');
+    assert.equal(row.code, null);
+    assert.ok(await bcrypt.compare(input.password, row.password_hash));
+
+    const agent = request.agent(app);
+    const login = await agent.post('/api/login').send({ role: 'admin', name: 'Kiara', password: input.password });
+    assert.equal(login.status, 200);
+    assert.equal((await agent.get('/api/volunteers')).status, 200);
   });
 
-  test('the database rejects a duplicate login name', () => {
-    assert.throws(() => insertAdmin('Gwen', 'hash'), { code: 'SQLITE_CONSTRAINT_UNIQUE' });
+  test('admins are not listed as vrijwilligers', async () => {
+    const list = await admin.get('/api/volunteers');
+    assert.ok(!list.body.some((v) => v.firstName === 'Kiara'));
   });
 
-  // No endpoint, contract or screen exists yet
-  test.todo('with firstName, lastName, name and password; the new admin can log in');
-  test.todo('rejects missing fields with VALIDATION_ERROR');
-  test.todo('rejects a login name that is already in use with CONFLICT');
-  test.todo('is forbidden for vrijwilligers and anonymous visitors');
-  test.todo('stores a bcrypt hash and never returns the password or hash');
+  const invalid = [
+    ['empty body', {}, ['firstName', 'lastName', 'name', 'password']],
+    ['blank login name', { ...input, name: ' ' }, ['name']],
+    ['short password', { ...input, password: 'kort' }, ['password']],
+    ['password over 72 bytes', { ...input, password: 'é'.repeat(40) }, ['password']],
+    ['non-text password', { ...input, password: 12345678 }, ['password']],
+  ];
+  for (const [label, body, fields] of invalid) {
+    test(`rejects ${label}`, async () => {
+      const total = countUsers();
+      const res = await createAdmin(body);
+      assert.equal(res.status, 400);
+      assert.deepEqual(Object.keys(res.body.error.fields).sort(), fields);
+      assert.equal(countUsers(), total);
+    });
+  }
+
+  test('rejects a login name that is already in use', async () => {
+    const total = countUsers();
+    const res = await createAdmin({ ...input, name: 'Gwen' });
+    assert.equal(res.status, 409);
+    assert.equal(res.body.error.code, 'CONFLICT');
+    assert.equal(countUsers(), total);
+  });
+
+  test('only admins may create admins', async () => {
+    const total = countUsers();
+    const body = { ...input, name: 'Indringer' };
+    assert.equal((await createAdmin(body, request(app))).status, 401);
+    assert.equal((await createAdmin(body, volunteer)).status, 403);
+    assert.equal(countUsers(), total);
+  });
 });

@@ -70,8 +70,18 @@ interface Volunteer {
   firstName: string;
   lastName: string;
   code: string;               // 6-digit login code, e.g. "075647" (string! leading zeros)
+  municipality: string;       // "Gemeente", "" = not filled in
+  photo: string | null;       // absolute-path URL, e.g. "/api/uploads/abc.jpg"
 }
-type VolunteerInput = { firstName: string; lastName: string; code?: string }; // code omitted => backend generates
+type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
+
+interface Admin {
+  id: number;
+  firstName: string;
+  lastName: string;
+  name: string;               // unique login name
+}
+type AdminInput = Omit<Admin, "id"> & { password: string }; // min 8 characters, max 72 bytes (bcrypt)
 
 interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
@@ -138,6 +148,8 @@ interface RentalRequest {
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
+| POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
+| POST | `/api/admins` | admin | `AdminInput` | `201` `Admin`; `CONFLICT` if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
@@ -193,7 +205,9 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
-- [x] Deleting a volunteer also deletes their sessions.
+- [x] Deleting a volunteer also deletes their sessions and photo.
+- [x] Gemeente + photo (`07-add-volunteer-profile`).
+- [x] `POST /api/admins`: create another admin (bcrypt, unique `name`).
 
 ### 7. Admin dashboard / settings / theme
 - [x] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"** (now: has a session or a rental); total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).

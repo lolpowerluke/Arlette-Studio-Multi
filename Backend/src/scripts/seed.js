@@ -12,9 +12,9 @@ if (!env.admin.password) {
 await migrate();
 
 const volunteers = [
-  ['Jan', 'Allen', '075647'],
-  ['Sofie', 'Peeters', '381920'],
-  ['Mohamed', 'El Amrani', '552013'],
+  ['Jan', 'Allen', '075647', 'Molenbeek'],
+  ['Sofie', 'Peeters', '381920', 'Schaarbeek'],
+  ['Mohamed', 'El Amrani', '552013', 'Anderlecht'],
 ];
 
 const buggies = [
@@ -57,7 +57,7 @@ const seed = db.transaction((passwordHash) => {
   `).run(passwordHash);
 
   const insertVolunteer = db.prepare(`
-    INSERT INTO users (role, first_name, last_name, code) VALUES ('vrijwilliger', ?, ?, ?)
+    INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
   `);
   for (const v of volunteers) insertVolunteer.run(...v);
 

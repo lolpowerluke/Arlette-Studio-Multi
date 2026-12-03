@@ -1,0 +1,30 @@
+/* Measured from Figma frame "Account aanmaken" (208:15108) at 1280 wide. */
+.modal {
+  box-sizing: border-box;
+  width: 733px;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  overflow-y: auto;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--bg-light);
+  color: var(--txt-dark);
+
+  h1 {
+    margin-bottom: 1.5rem;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+}
+
+.modal::backdrop {
+  background-color: rgb(0 0 0 / 30%);
+}
+
+@media (max-width: 800px) {
+  .modal h1 {
+    font-size: 1.75rem;
+  }
+}

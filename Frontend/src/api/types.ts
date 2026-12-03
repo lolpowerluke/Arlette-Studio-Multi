@@ -43,8 +43,18 @@ export interface Volunteer {
   firstName: string;
   lastName: string;
   code: string;               // 6-digit login code, e.g. "075647" (string! leading zeros)
+  municipality: string;       // "Gemeente", "" = not filled in
+  photo: string | null;       // absolute-path URL, e.g. "/api/uploads/abc.jpg"
 }
-export type VolunteerInput = { firstName: string; lastName: string; code?: string }; // code omitted => backend generates
+export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
+
+export interface Admin {
+  id: number;
+  firstName: string;
+  lastName: string;
+  name: string;               // unique login name
+}
+export type AdminInput = Omit<Admin, "id"> & { password: string }; // min 8 characters, max 72 bytes (bcrypt)
 
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"

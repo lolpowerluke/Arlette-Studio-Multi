@@ -16,3 +16,9 @@ export function updateVolunteer(id: number, input: VolunteerInput): Promise<Volu
 export function deleteVolunteer(id: number): Promise<void> {
   return api<void>(`/api/volunteers/${id}`, { method: "DELETE" });
 }
+
+export function uploadVolunteerPhoto(id: number, file: File): Promise<Volunteer> {
+  const form = new FormData();
+  form.append("image", file);
+  return api<Volunteer>(`/api/volunteers/${id}/photo`, { method: "POST", body: form });
+}
