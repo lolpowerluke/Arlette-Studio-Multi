@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { getBuggy, getRelatedBuggies, getSettings } from "@/api";
 import BuggyCard from "@/components/BuggyCard";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
 import RentalForm from "./RentalForm";
 import { useApi } from "@/hooks/useApi";
@@ -28,11 +29,13 @@ export default function ProductPage() {
 
   if (loading || !buggy) {
     return (
-      <main className={s.main}>
-        <BackButton to="/catalogus" label="Terug naar overzicht" />
-        <p className={s.message} role={error ? "alert" : undefined}>
-          {error ?? "Buggy laden…"}
-        </p>
+      <main>
+        <Container>
+          <BackButton to="/catalogus" label="Terug naar overzicht" />
+          <p className={s.message} role={error ? "alert" : undefined}>
+            {error ?? "Buggy laden…"}
+          </p>
+        </Container>
       </main>
     );
   }
@@ -40,64 +43,66 @@ export default function ProductPage() {
   const bufferDays = settings?.bufferDays ?? 0;
 
   return (
-    <main className={s.main}>
-      <BackButton to="/catalogus" label="Terug naar overzicht" />
+    <main>
+      <Container>
+        <BackButton to="/catalogus" label="Terug naar overzicht" />
 
-      <div className={s.layout}>
-        <section className={s.details} aria-label={`${buggy.name} details`}>
-          <ImageAlbum images={buggy.images} alt={buggy.name} />
-          <header className={s.titleRow}>
-            <h1>{buggy.name}</h1>
-            <span className={`chip ${statusChipClass[buggy.status]}`}>
-              {statusLabels[buggy.status]}
-            </span>
-          </header>
-          <p className={s.brand}>{buggy.brand}</p>
+        <div className={s.layout}>
+          <section className={s.details} aria-label={`${buggy.name} details`}>
+            <ImageAlbum images={buggy.images} alt={buggy.name} />
+            <header className={s.titleRow}>
+              <h1>{buggy.name}</h1>
+              <span className={`chip ${statusChipClass[buggy.status]}`}>
+                {statusLabels[buggy.status]}
+              </span>
+            </header>
+            <p className={s.brand}>{buggy.brand}</p>
 
-          <dl className={s.specs}>
-            <div>
-              <dt>Zone</dt>
-              <dd>{buggy.zone}</dd>
+            <dl className={s.specs}>
+              <div>
+                <dt>Zone</dt>
+                <dd>{buggy.zone}</dd>
+              </div>
+              <div>
+                <dt>Max. Gewicht</dt>
+                <dd>{buggy.maxWeightKg} kg</dd>
+              </div>
+              <div>
+                <dt>Max. Huurtijd</dt>
+                <dd>{formatRentalMonths(buggy.maxRentalMonths)}</dd>
+              </div>
+            </dl>
+
+            {buggy.features.length > 0 && (
+              <div className={s.features}>
+                <h2>Kenmerken</h2>
+                <ul>
+                  {buggy.features.map((feature) => (
+                    <li key={feature}>{featureLabels[feature]}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          <aside className={s.rental} aria-label="Huur deze buggy">
+            {settings ? (
+              <RentalForm buggyId={buggy.id} buggyName={buggy.name} bufferDays={bufferDays} />
+            ) : (
+              <p className={s.message}>Instellingen laden…</p>
+            )}
+          </aside>
+        </div>
+
+        {related && related.length > 0 && (
+          <section className={s.related} aria-label="Zie ook">
+            <h2>Zie ook</h2>
+            <div className="cardGrid">
+              {related.map((other) => <BuggyCard key={other.id} buggy={other} />)}
             </div>
-            <div>
-              <dt>Max. Gewicht</dt>
-              <dd>{buggy.maxWeightKg} kg</dd>
-            </div>
-            <div>
-              <dt>Max. Huurtijd</dt>
-              <dd>{formatRentalMonths(buggy.maxRentalMonths)}</dd>
-            </div>
-          </dl>
-
-          {buggy.features.length > 0 && (
-            <div className={s.features}>
-              <h2>Kenmerken</h2>
-              <ul>
-                {buggy.features.map((feature) => (
-                  <li key={feature}>{featureLabels[feature]}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-
-        <aside className={s.rental} aria-label="Huur deze buggy">
-          {settings ? (
-            <RentalForm buggyId={buggy.id} buggyName={buggy.name} bufferDays={bufferDays} />
-          ) : (
-            <p className={s.message}>Instellingen laden…</p>
-          )}
-        </aside>
-      </div>
-
-      {related && related.length > 0 && (
-        <section className={s.related} aria-label="Zie ook">
-          <h2>Zie ook</h2>
-          <div className="cardGrid">
-            {related.map((other) => <BuggyCard key={other.id} buggy={other} />)}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+      </Container>
     </main>
   );
 }

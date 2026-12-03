@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { getBuggies, getBuggy } from "@/api";
 import BackButton from "@/components/BackButton";
 import BuggyForm from "@/components/BuggyForm";
+import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import s from "./style.module.css";
 
@@ -18,11 +19,13 @@ export default function BuggyEdit() {
 
   if (loading || !buggy) {
     return (
-      <main className={s.main}>
-        <BackButton to="/admin/buggies" label="Terug naar overzicht" />
-        <p className={s.message} role={error ? "alert" : undefined}>
-          {error ?? "Buggy laden…"}
-        </p>
+      <main>
+        <Container>
+          <BackButton to="/admin/buggies" label="Terug naar overzicht" />
+          <p className={s.message} role={error ? "alert" : undefined}>
+            {error ?? "Buggy laden…"}
+          </p>
+        </Container>
       </main>
     );
   }

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { createVolunteer, deleteVolunteer, updateVolunteer } from "@/api";
 import type { Volunteer } from "@/api/types";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -82,25 +83,28 @@ export default function VolunteerForm({ mode, volunteer }: Props) {
 
   if (generatedCode) {
     return (
-      <main className={s.main}>
-        <h1>Account aangemaakt</h1>
-        <p>
-          Geef de vrijwilliger deze code om in te loggen:
-          <strong className={s.code}>{generatedCode}</strong>
-        </p>
-        <button className="btn" type="button" onClick={() => navigate("/admin/vrijwilligers")}>
-          Terug naar overzicht
-        </button>
+      <main>
+        <Container>
+          <h1>Account aangemaakt</h1>
+          <p>
+            Geef de vrijwilliger deze code om in te loggen:
+            <strong className={s.code}>{generatedCode}</strong>
+          </p>
+          <button className="btn" type="button" onClick={() => navigate("/admin/vrijwilligers")}>
+            Terug naar overzicht
+          </button>
+        </Container>
       </main>
     );
   }
 
   return (
-    <main className={s.main}>
-      <BackButton label="Terug naar overzicht" to="/admin/vrijwilligers" />
-      <h1>{mode === "add" ? "Account aanmaken" : "Account aanpassen"}</h1>
+    <main>
+      <Container>
+        <BackButton label="Terug naar overzicht" to="/admin/vrijwilligers" />
+        <h1>{mode === "add" ? "Account aanmaken" : "Account aanpassen"}</h1>
 
-      <form className={s.form} onSubmit={(e) => void submit(e)}>
+        <form className={s.form} onSubmit={(e) => void submit(e)}>
         <FormField
           label="Naam"
           required
@@ -145,6 +149,7 @@ export default function VolunteerForm({ mode, volunteer }: Props) {
           )}
         </div>
       </form>
+      </Container>
     </main>
   );
 }

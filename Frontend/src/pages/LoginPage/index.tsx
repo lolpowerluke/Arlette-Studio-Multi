@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <div className={s.loginMain}>
       <div className={s.fixedLogo}>
-        <img src="/assets/ArletteLogo.svg" />
+        <img src="/assets/ArletteLogo.svg" alt="" />
       </div>
       <form onSubmit={handleSubmit}>
         <SegmentedControl
@@ -53,12 +53,12 @@ export default function LoginPage() {
           <h1>Log in</h1>
         </div>
         <div className={s.textInputs}>
-          {role == "admin" &&
+          {role == "admin" ? (
             <>
               <FormField label="Naam" name="name" value={name} onChange={(e) => setName(e.target.value)} />
               <FormField label="Wachtwoord" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
-            ||
+          ) : (
             <FormField
               label="Code"
               name="code"
@@ -69,7 +69,7 @@ export default function LoginPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
-          }
+          )}
         </div>
         <button className={`btn ${s.loginBtn}`} type="submit">Inloggen</button>
         {error && <p role="alert">{error}</p>}
@@ -81,7 +81,7 @@ export default function LoginPage() {
         )}
       </form>
       <div>
-        <img src="/assets/loginBuggy.svg" />
+        <img src="/assets/loginBuggy.svg" alt="" />
       </div>
     </div>
   );

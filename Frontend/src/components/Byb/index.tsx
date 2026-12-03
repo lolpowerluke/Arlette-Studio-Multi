@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import Container from '@/components/Container';
 import styles from './style.module.css';
 
 export default function Byb() {
@@ -19,24 +20,28 @@ export default function Byb() {
             style={expanded ? { top, height: `calc(100vh - ${top}px)` } : undefined}
         >
             {expanded && (
-                <button
-                    type="button"
-                    className={`btn ${styles.backBtn}`}
-                    onClick={() => setExpanded(false)}
-                >
-                    ← Terug
-                </button>
+                <Container>
+                    <button
+                        type="button"
+                        className={`btn ${styles.backBtn}`}
+                        onClick={() => setExpanded(false)}
+                    >
+                        ← Terug
+                    </button>
+                </Container>
             )}
-            <div className={styles.byb} id="byb">
-                <button
-                    type="button"
-                    className={styles.buggy}
-                    onClick={handleExpand}
-                >
-                    <img src="https://placehold.co/200" alt="buggy placeholder"/>
-                    <span>Klik hier</span>
-                </button>
-            </div>
+            <Container>
+                <div className={styles.byb} id="byb">
+                    <button
+                        type="button"
+                        className={styles.buggy}
+                        onClick={handleExpand}
+                    >
+                        <img src="https://placehold.co/200" alt="buggy placeholder"/>
+                        <span>Klik hier</span>
+                    </button>
+                </div>
+            </Container>
         </div>
     )
 }

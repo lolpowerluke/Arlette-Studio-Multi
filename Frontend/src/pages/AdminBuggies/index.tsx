@@ -5,6 +5,7 @@ import type { Settings } from "@/api/types";
 import BuggyCardAdmin from "@/components/BuggyCardAdmin";
 import FilterPanel from "@/components/FilterPanel";
 import FormField from "@/components/FormField";
+import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
 import { errorMessage } from "@/lib/errors";
@@ -46,70 +47,72 @@ export default function AdminBuggies() {
   };
 
   return (
-    <main className={s.main}>
-      <header className={s.header}>
-        <h1>Overzicht Buggy&rsquo;s</h1>
-        <Link className="btn" to="/admin/buggies/nieuw">
-          Nieuwe buggy toevoegen
-        </Link>
-      </header>
+    <main>
+      <Container>
+        <header className={s.header}>
+          <h1>Overzicht Buggy&rsquo;s</h1>
+          <Link className="btn" to="/admin/buggies/nieuw">
+            Nieuwe buggy toevoegen
+          </Link>
+        </header>
 
-      <div className={s.layout}>
-        <aside className={s.panel}>
-          <FilterPanel
-            filters={filters}
-            onChange={setFilters}
-            onToggleValue={toggleValue}
-            onReset={resetFilters}
-          />
+        <div className={s.layout}>
+          <aside className={s.panel}>
+            <FilterPanel
+              filters={filters}
+              onChange={setFilters}
+              onToggleValue={toggleValue}
+              onReset={resetFilters}
+            />
 
-          {loadedSettings && (
-            <form className={`card ${s.settings}`} onSubmit={(e) => void saveBuffer(e)}>
-              <h2>Globale Instellingen</h2>
-              <FormField
-                label="Algemene Buffer Tijd (dagen)"
-                type="number"
-                min={0}
-                required
-                value={bufferDays}
-                onChange={(e) => {
-                  setBufferDays(Number(e.target.value));
-                  setBufferDirty(true);
-                  setBufferSaved(false);
-                }}
-              />
-              {bufferError && (
-                <p className={s.message} role="alert">
-                  {bufferError}
-                </p>
-              )}
-              {bufferSaved && !bufferError && <p className={s.saved}>Opgeslagen.</p>}
-              <button className="btn" type="submit" disabled={!bufferDirty}>
-                Opslaan
-              </button>
-            </form>
-          )}
-        </aside>
+            {loadedSettings && (
+              <form className={`card ${s.settings}`} onSubmit={(e) => void saveBuffer(e)}>
+                <h2>Globale Instellingen</h2>
+                <FormField
+                  label="Algemene Buffer Tijd (dagen)"
+                  type="number"
+                  min={0}
+                  required
+                  value={bufferDays}
+                  onChange={(e) => {
+                    setBufferDays(Number(e.target.value));
+                    setBufferDirty(true);
+                    setBufferSaved(false);
+                  }}
+                />
+                {bufferError && (
+                  <p className={s.message} role="alert">
+                    {bufferError}
+                  </p>
+                )}
+                {bufferSaved && !bufferError && <p className={s.saved}>Opgeslagen.</p>}
+                <button className="btn" type="submit" disabled={!bufferDirty}>
+                  Opslaan
+                </button>
+              </form>
+            )}
+          </aside>
 
-        <section className={s.results}>
-          {loading && <p className={s.message}>Laden…</p>}
-          {error && (
-            <p className={s.message} role="alert">
-              {error}
-            </p>
-          )}
-          {buggies && buggies.length === 0 && (
-            <p className={s.message}>Nog geen buggy&rsquo;s.</p>
-          )}
-          {buggies && buggies.length > 0 && (
-            <div className="cardGrid">
-              {buggies.map((buggy) => (
-                <BuggyCardAdmin key={buggy.id} buggy={buggy} />
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+          <section className={s.results}>
+            {loading && <p className={s.message}>Laden…</p>}
+            {error && (
+              <p className={s.message} role="alert">
+                {error}
+              </p>
+            )}
+            {buggies && buggies.length === 0 && (
+              <p className={s.message}>Nog geen buggy&rsquo;s.</p>
+            )}
+            {buggies && buggies.length > 0 && (
+              <div className="cardGrid">
+                {buggies.map((buggy) => (
+                  <BuggyCardAdmin key={buggy.id} buggy={buggy} />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </Container>
     </main>
   );
 }

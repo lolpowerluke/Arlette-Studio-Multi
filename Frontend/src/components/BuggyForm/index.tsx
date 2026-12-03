@@ -10,6 +10,7 @@ import {
 } from "@/api";
 import type { Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "@/api/types";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
@@ -144,25 +145,26 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   };
 
   return (
-    <main className={s.main}>
-      <BackButton label="Terug naar overzicht" to="/admin/buggies" />
+    <main>
+      <Container>
+        <BackButton label="Terug naar overzicht" to="/admin/buggies" />
 
-      {mode === "edit" && buggy && (
-        <div className={s.editHead}>
-          <h1>{buggy.name}</h1>
-          <span>Buggy ID: {buggy.code}</span>
-          <button
-            className="btn btnOutline"
-            type="button"
-            onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}
-          >
-            Paspoort Printen
-          </button>
-        </div>
-      )}
-      {mode === "add" && <h1>Nieuwe buggy toevoegen</h1>}
+        {mode === "edit" && buggy && (
+          <div className={s.editHead}>
+            <h1>{buggy.name}</h1>
+            <span>Buggy ID: {buggy.code}</span>
+            <button
+              className="btn btnOutline"
+              type="button"
+              onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}
+            >
+              Paspoort Printen
+            </button>
+          </div>
+        )}
+        {mode === "add" && <h1>Nieuwe buggy toevoegen</h1>}
 
-      <form className={s.form} onSubmit={(e) => void submit(e)}>
+        <form className={s.form} onSubmit={(e) => void submit(e)}>
         <div className={s.row}>
           <FormField
             label="Naam"
@@ -348,6 +350,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
           )}
         </div>
       </form>
+      </Container>
     </main>
   );
 }
