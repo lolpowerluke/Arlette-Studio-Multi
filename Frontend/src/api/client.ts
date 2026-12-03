@@ -29,13 +29,6 @@ export interface ApiOptions extends RequestInit {
   json?: unknown;
 }
 
-/** Prefixes backend paths with VITE_API_URL. */
-export function apiUrl(path: string): string {
-  if (!path.startsWith("/")) return path;
-  const base = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
-  return `${base}${path}`;
-}
-
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const { json, headers, ...rest } = options;
 
@@ -49,7 +42,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   };
   if (json !== undefined) init.body = JSON.stringify(json);
 
-  const res = await fetch(apiUrl(path), init);
+  const res = await fetch(path, init);
 
   if (res.status === 204) return undefined as T;
 

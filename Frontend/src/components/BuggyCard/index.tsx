@@ -1,4 +1,3 @@
-import { apiUrl } from "@/api/client";
 import { Link } from "react-router-dom";
 import type { Buggy } from "@/api/types";
 import s from "./style.module.css";
@@ -18,7 +17,7 @@ export default function BuggyCard({ buggy }: Props) {
     <article className="card">
       <div className={s.imageFrame}>
         {image ? (
-          <img className={s.image} src={apiUrl(image)} alt={buggy.name} />
+          <img className={s.image} src={image} alt={buggy.name} />
         ) : (
           <span className={s.imagePlaceholder} aria-hidden="true" />
         )}
