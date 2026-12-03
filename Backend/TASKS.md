@@ -73,6 +73,8 @@ interface Volunteer {
 }
 type VolunteerInput = { firstName: string; lastName: string; code?: string }; // code omitted => backend generates
 
+type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
+
 interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
   minimumPrice: number;       // "Minimum prijs 15,60"
@@ -138,6 +140,7 @@ interface RentalRequest {
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
+| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.

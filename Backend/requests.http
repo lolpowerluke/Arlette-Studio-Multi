@@ -147,3 +147,9 @@ Content-Type: application/json
 
 ### Delete volunteer
 DELETE {{api}}/volunteers/2
+
+### Create admin
+POST {{api}}/admins
+Content-Type: application/json
+
+{ "firstName": "Kim", "lastName": "Maes", "name": "Kim", "password": "changeme" }
