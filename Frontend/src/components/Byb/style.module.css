@@ -5,6 +5,7 @@
     box-sizing: border-box;
     height: calc(25vh + 2rem);
     transition: height 300ms ease;
+    width: 100%;
 }
 
 .expanded{
@@ -22,9 +23,7 @@
 }
 
 .backBtn{
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
+    margin-top: 1rem;
     z-index: 1;
 }
 

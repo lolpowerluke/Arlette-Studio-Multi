@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { getVolunteers } from "@/api";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import VolunteerForm from "@/components/VolunteerForm";
 import { useApi } from "@/hooks/useApi";
 import s from "./style.module.css";
@@ -15,11 +16,13 @@ export default function VolunteerEdit() {
 
   if (loading || !volunteer) {
     return (
-      <main className={s.main}>
-        <BackButton to="/admin/vrijwilligers" label="Terug naar overzicht" />
-        <p className={s.message} role={error ? "alert" : undefined}>
-          {error ?? "Vrijwilliger laden…"}
-        </p>
+      <main>
+        <Container>
+          <BackButton to="/admin/vrijwilligers" label="Terug naar overzicht" />
+          <p className={s.message} role={error ? "alert" : undefined}>
+            {error ?? "Vrijwilliger laden…"}
+          </p>
+        </Container>
       </main>
     );
   }

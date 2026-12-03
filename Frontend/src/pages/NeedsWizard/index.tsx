@@ -4,6 +4,7 @@ import { getNeeds } from "@/api";
 import type { NeedOption } from "@/api/types";
 import WizardBuggy, { type WizardHotspot } from "@/components/WizardBuggy";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { categoryLabel } from "@/lib/labels";
 import s from "./style.module.css";
@@ -66,76 +67,78 @@ export default function NeedsWizard() {
   }
 
   return (
-    <main className={s.main}>
-      <BackButton to="/catalogus" label="Terug naar overzicht" />
-      <h1>Wat zijn uw noden?</h1>
-      <p className={s.intro}>
-        Klik op een deel van de buggy en vink aan wat u graag wilt.
-      </p>
+    <main>
+      <Container>
+        <BackButton to="/catalogus" label="Terug naar overzicht" />
+        <h1>Wat zijn uw noden?</h1>
+        <p className={s.intro}>
+          Klik op een deel van de buggy en vink aan wat u graag wilt.
+        </p>
 
-      {error && <p role="alert">{error}</p>}
-      {loading && <p>Noden laden…</p>}
+        {error && <p role="alert">{error}</p>}
+        {loading && <p>Noden laden…</p>}
 
-      {needs && needs.length > 0 && (
-        <div className={s.layout}>
-          <div className={s.stage}>
-            <WizardBuggy
-              hotspots={hotspots}
-              activeCategory={active}
-              selectedCategories={selectedCategories}
-              onSelect={setActiveCategory}
-            />
-            <div className={s.categoryTabs} aria-label="Delen van de buggy">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={category === active}
-                  className={`${s.tab} ${category === active ? s.tabActive : ""}`}
-                  onClick={() => setActiveCategory(category)}
-                >
-                  {categoryLabel(category)}
-                </button>
-              ))}
+        {needs && needs.length > 0 && (
+          <div className={s.layout}>
+            <div className={s.stage}>
+              <WizardBuggy
+                hotspots={hotspots}
+                activeCategory={active}
+                selectedCategories={selectedCategories}
+                onSelect={setActiveCategory}
+              />
+              <div className={s.categoryTabs} aria-label="Delen van de buggy">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={category === active}
+                    className={`${s.tab} ${category === active ? s.tabActive : ""}`}
+                    onClick={() => setActiveCategory(category)}
+                  >
+                    {categoryLabel(category)}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <aside className={s.panel} aria-label="Ik wil graag…">
-            {active && (
-              <>
-                <h2>{categoryLabel(active)}</h2>
-                <p className={s.info}>{needsForCategory[0]?.info}</p>
+            <aside className={s.panel} aria-label="Ik wil graag…">
+              {active && (
+                <>
+                  <h2>{categoryLabel(active)}</h2>
+                  <p className={s.info}>{needsForCategory[0]?.info}</p>
 
-                <ul className={s.options}>
-                  {needsForCategory.map((need: NeedOption) => (
-                    <li key={need.id}>
-                      <label className={s.option}>
-                        <input
-                          type="checkbox"
-                          checked={selected.includes(need.id)}
-                          onChange={() => toggleNeed(need.id)}
-                        />
-                        <span>Ik wil graag… {need.label}</span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            <div className={s.summary}>
-              {selected.length > 0 ? (
-                <p>{selected.length} wens(en) gekozen</p>
-              ) : (
-                <p>Nog geen wensen gekozen.</p>
+                  <ul className={s.options}>
+                    {needsForCategory.map((need: NeedOption) => (
+                      <li key={need.id}>
+                        <label className={s.option}>
+                          <input
+                            type="checkbox"
+                            checked={selected.includes(need.id)}
+                            onChange={() => toggleNeed(need.id)}
+                          />
+                          <span>Ik wil graag… {need.label}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
-              <button className="btn" type="button" onClick={handleSubmit}>
-                Klik hier
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
+
+              <div className={s.summary}>
+                {selected.length > 0 ? (
+                  <p>{selected.length} wens(en) gekozen</p>
+                ) : (
+                  <p>Nog geen wensen gekozen.</p>
+                )}
+                <button className="btn" type="button" onClick={handleSubmit}>
+                  Klik hier
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+      </Container>
     </main>
   );
 }

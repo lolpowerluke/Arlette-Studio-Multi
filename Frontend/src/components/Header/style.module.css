@@ -1,20 +1,24 @@
 .header {
-    width: 100vw;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    width: 100%;
     background-color: var(--accent-yellow);
-    padding-inline: 1rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
     box-sizing: border-box;
+}
+
+.content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 .searchForm {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 30%;
+    flex: 1;
+    max-width: 400px;
     background-color: var(--light);
     border-radius: 999px;
     height: fit-content;
@@ -22,7 +26,8 @@
         border: none;
         border-radius: 999px;
         padding: 0.8rem;
-        width: 150%;
+        width: 100%;
+        min-width: 0;
     }
 }
 
@@ -30,9 +35,33 @@
     display: flex;
     justify-content: end;
     align-items: center;
-    width: 20rem;
+    gap: 1rem;
+    flex-shrink: 0;
     span {
-        padding-right: 2rem;
+        padding-right: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .content {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .searchForm {
+        order: 3;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .userProfile {
+        width: 100%;
+        justify-content: space-between;
+        order: 2;
+    }
+    
+    .userProfile span {
+        padding-right: 0;
     }
 }
 

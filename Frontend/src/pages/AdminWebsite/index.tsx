@@ -8,6 +8,7 @@ import {
 } from "@/api";
 import type { Settings, Theme } from "@/api/types";
 import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
@@ -106,72 +107,74 @@ export default function AdminWebsite() {
   };
 
   return (
-    <main className={s.main}>
-      <BackButton label="Terug naar overzicht" to="/admin" />
-      <h1>Overzicht Website</h1>
+    <main>
+      <Container>
+        <BackButton label="Terug naar overzicht" to="/admin" />
+        <h1>Overzicht Website</h1>
 
-      {(settingsError || themeError) && (
-        <p className={s.message} role="alert">
-          {settingsError ?? themeError}
-        </p>
-      )}
-      {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
-
-      <form className={s.form} onSubmit={(e) => void save(e)}>
-        <fieldset className={`card ${s.section}`}>
-          <legend>Globale instellingen</legend>
-          <FormField
-            label="Algemene Buffer Tijd (dagen)"
-            type="number"
-            min={0}
-            required
-            value={settings.bufferDays}
-            onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
-          />
-          <FormField
-            label="Minimum prijs (€)"
-            type="number"
-            min={0}
-            step="0.01"
-            required
-            value={settings.minimumPrice}
-            onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
-          />
-        </fieldset>
-
-        <fieldset className={`card ${s.section}`}>
-          <legend>Website-Kleuren</legend>
-          <div className={s.colours}>
-            {THEME_FIELDS.map(([key, label]) => (
-              <div className={s.colour} key={key}>
-                <label htmlFor={`colour-${key}`}>{label}</label>
-                <input
-                  id={`colour-${key}`}
-                  type="color"
-                  value={theme[key]}
-                  onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
-                />
-              </div>
-            ))}
-          </div>
-        </fieldset>
-
-        {generalError && (
+        {(settingsError || themeError) && (
           <p className={s.message} role="alert">
-            {generalError}
+            {settingsError ?? themeError}
           </p>
         )}
-        {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+        {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
-        <div className={s.actions}>
-          <button className="btn" type="submit" disabled={saving || !dirty}>
-            {saving ? "Bezig…" : "Opslaan"}
-          </button>
-          <button className="btn btnOutline" type="button" onClick={cancel}>
-            Annuleren
-          </button>
-        </div>
-      </form>
+        <form className={s.form} onSubmit={(e) => void save(e)}>
+          <fieldset className={`card ${s.section}`}>
+            <legend>Globale instellingen</legend>
+            <FormField
+              label="Algemene Buffer Tijd (dagen)"
+              type="number"
+              min={0}
+              required
+              value={settings.bufferDays}
+              onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
+            />
+            <FormField
+              label="Minimum prijs (€)"
+              type="number"
+              min={0}
+              step="0.01"
+              required
+              value={settings.minimumPrice}
+              onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+            />
+          </fieldset>
+
+          <fieldset className={`card ${s.section}`}>
+            <legend>Website-Kleuren</legend>
+            <div className={s.colours}>
+              {THEME_FIELDS.map(([key, label]) => (
+                <div className={s.colour} key={key}>
+                  <label htmlFor={`colour-${key}`}>{label}</label>
+                  <input
+                    id={`colour-${key}`}
+                    type="color"
+                    value={theme[key]}
+                    onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+
+          {generalError && (
+            <p className={s.message} role="alert">
+              {generalError}
+            </p>
+          )}
+          {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+
+          <div className={s.actions}>
+            <button className="btn" type="submit" disabled={saving || !dirty}>
+              {saving ? "Bezig…" : "Opslaan"}
+            </button>
+            <button className="btn btnOutline" type="button" onClick={cancel}>
+              Annuleren
+            </button>
+          </div>
+        </form>
+      </Container>
     </main>
   );
 }
