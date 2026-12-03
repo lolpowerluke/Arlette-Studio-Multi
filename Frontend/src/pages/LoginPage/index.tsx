@@ -6,11 +6,6 @@ import FormField from "@/components/FormField";
 import SegmentedControl from "@/components/SegmentedControl";
 import s from "./style.module.css";
 
-// Test credentials from the backend seed script (Backend/TASKS.md). Admin
-// password comes from ADMIN_PASSWORD in Backend/.env. import.meta.env.DEV is
-// statically false in production builds, so this block is dead-code-eliminated.
-const DEV_HINT = import.meta.env.DEV;
-
 export default function LoginPage() {
   const { user, login } = useAuth();
   const [name, setName] = useState("");
@@ -37,11 +32,10 @@ export default function LoginPage() {
 
   return (
     <div className={s.loginMain}>
-      <div className={s.fixedLogo}>
-        <img src="/assets/ArletteLogo.svg" alt="" />
-      </div>
-      <form onSubmit={handleSubmit}>
+      <img className={s.logo} src="/assets/ArletteLogo.svg" alt="" />
+      <form className={s.card} onSubmit={handleSubmit}>
         <SegmentedControl
+          aria-label="Inloggen als"
           value={role}
           onChange={setRole}
           options={[
@@ -73,17 +67,9 @@ export default function LoginPage() {
           )}
         </div>
         <button className={`btn ${s.loginBtn}`} type="submit">Inloggen</button>
-        {error && <p role="alert">{error}</p>}
-        {DEV_HINT && (
-          <p className={s.devHint}>
-            Dev-testaccounts (seed): admin — <code>Gwen</code> + ADMIN_PASSWORD (Backend/.env);
-            vrijwilliger — code <code>075647</code>
-          </p>
-        )}
+        {error && <p className={s.error} role="alert">{error}</p>}
       </form>
-      <div>
-        <img src="/assets/loginBuggy.svg" alt="" />
-      </div>
+      <img className={s.illustration} src="/assets/loginBuggy.svg" alt="" />
     </div>
   );
 }

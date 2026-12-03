@@ -1,54 +1,125 @@
+/* Measured from Figma frame "LoginPage (Admin)" at 1280x720. */
 .loginMain {
-  background-color: var(--accent-yellow);
-  width: 100%;
+  position: relative;
+  box-sizing: border-box;
   min-height: 100vh;
+  padding: 43px 0 75px;
+  background-color: var(--accent-yellow);
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  /* 176px left margin / 611px card / illustration fills the rest */
+  grid-template-columns: 13.75vw minmax(0, 611px) minmax(0, 1fr);
   align-items: center;
-  justify-items: center;
-  overflow-x: hidden;
+}
 
-  form {
-    background-color: var(--bg-light);
-    display: flex;
-    flex-direction: column;
-    height: fit-content;
-    width: fit-content;
-    padding: 48px;
-    gap: 40px;
-    border-radius: 20px;
+.logo {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+}
 
-    .marketingText {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
+.card {
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 100%;
+  /* fixed minimum so the card keeps its size when switching tabs */
+  min-height: 602px;
+  padding: 62px 50px 48px;
+  border-radius: 16px;
+  background-color: var(--bg-light);
+  color: var(--txt-dark);
+  display: flex;
+  flex-direction: column;
+}
 
-    .textInputs {
-      width: 50%;
-      display: flex;
-      flex-direction: column;
-      align-self: center;
-      gap: 16px;
+.marketingText {
+  margin-top: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
 
-      div {
-        display: flex;
-        flex-direction: column;
-      }
-    }
+  h1 {
+    font-size: 2.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  span {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+}
+
+.textInputs {
+  width: 100%;
+  max-width: 261px;
+  margin: 42px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  label {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 38px;
+    font: inherit;
   }
 }
 
 .loginBtn {
-  width: 50%;
-  margin: 0 auto;
-  font-weight: 600;
-  font-size: 1.2rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 261px;
+  margin: 41px auto 0;
+  font-size: 1.15rem;
+  color: var(--button-txt);
+  /* the design shows the button at full size, not .btn's resting .94 */
+  scale: 1;
 }
 
-.fixedLogo {
-  position: fixed;
-  top: 0.5rem;
-  left: 1rem;
+.error {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.illustration {
+  grid-column: 3;
+  justify-self: center;
+  width: 88%;
+  max-width: 560px;
+  height: auto;
+  max-height: 85vh;
+}
+
+@media (max-width: 900px) {
+  .loginMain {
+    grid-template-columns: minmax(0, 611px);
+    justify-content: center;
+    align-content: start;
+    gap: 2rem;
+    padding: 96px 1.5rem 2rem;
+  }
+
+  .card,
+  .illustration {
+    grid-column: 1;
+  }
+
+  .illustration {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    min-height: 0;
+    padding: 32px 24px;
+  }
 }

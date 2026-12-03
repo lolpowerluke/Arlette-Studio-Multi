@@ -1,8 +1,9 @@
 :root {
   --dark: #2F3130;
   --light: #F8F2E6;
+  --teal: #95CBBD;
   --accent-pink: #E6496F;
-  --accent-greenblue: #95CBBD;
+  --accent-greenblue: var(--teal);
   --accent-yellow: #EDB74B;
   --cream: #F4EFD7;
 
@@ -28,7 +29,7 @@
 
   /* inputs */
   --input-bg: var(--light);
-  --input-border: var(--accent-greenblue);
+  --input-border: var(--teal);
 
   /* computed colours */
 }
