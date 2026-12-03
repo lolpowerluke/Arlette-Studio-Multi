@@ -24,6 +24,25 @@ export class ApiError extends Error {
   }
 }
 
+/** VITE_API_URL as typed by a person -> clean origin: no trailing slash or /api. */
+export function normalizeApiUrl(url: string | undefined): string {
+  return (url ?? "").trim().replace(/\/+$/, "").replace(/\/api$/, "").replace(/\/+$/, "");
+}
+
+// Dev requests stay same-origin: vite.config.ts proxies /api to VITE_API_URL.
+// Builds call VITE_API_URL directly; empty means "same origin as this site".
+const API_BASE = import.meta.env.DEV ? "" : normalizeApiUrl(import.meta.env.VITE_API_URL);
+
+/** Absolute-path backend URL ("/api/…") -> URL on the configured backend. */
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
+/** Image URL from the backend; full URLs (e.g. a CDN) are left alone. */
+export function assetUrl(src: string): string {
+  return src.startsWith("/api/") ? apiUrl(src) : src;
+}
+
 export interface ApiOptions extends RequestInit {
   /** JSON-serializable request body. Sets Content-Type; mutually exclusive with `body`. */
   json?: unknown;
@@ -42,7 +61,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   };
   if (json !== undefined) init.body = JSON.stringify(json);
 
-  const res = await fetch(path, init);
+  const res = await fetch(apiUrl(path), init);
 
   if (res.status === 204) return undefined as T;
 

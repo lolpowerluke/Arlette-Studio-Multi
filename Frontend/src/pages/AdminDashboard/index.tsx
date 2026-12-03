@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getDashboard } from "@/api";
 import type { BuggyStatus, DashboardStats } from "@/api/types";
 import { useAuth } from "@/context/AuthContext";
+import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { statusLabels } from "@/lib/labels";
@@ -22,9 +23,13 @@ export default function AdminDashboard() {
   return (
     <main>
       <Container>
-        <h1>
-          Welkom{user ? `, ${user.firstName}` : ""}
-        </h1>
+        <PageHeading title={`Welkom${user ? `, ${user.firstName}` : ""}`}>
+          <p>
+            Hieronder vind je een overzicht van
+            <br />
+            alles wat je moet weten als admin.
+          </p>
+        </PageHeading>
 
         {loading && <p className={s.message}>Laden…</p>}
         {error && (
@@ -35,39 +40,40 @@ export default function AdminDashboard() {
 
         {data && (
           <div className={s.cards}>
-            <section className={`card ${s.card}`}>
+            <section className={s.card}>
               <h2>Vrijwilligers</h2>
-              <p className={s.stat}>
-                Gebruikte accounts: {data.volunteers.used}
-                <span className={s.statTotal}> / Totaal aantal: {data.volunteers.total}</span>
+              <p>
+                Gebruikte Accounts: {data.volunteers.used}
+                <br />
+                Totaal aantal: {data.volunteers.total}
               </p>
-              <Link className="btn" to="/admin/vrijwilligers">
-                Bekijken
+              <Link className={`btn ${s.button}`} to="/admin/vrijwilligers">
+                Bekijk Overzicht
               </Link>
             </section>
 
-            <section className={`card ${s.card}`}>
+            <section className={s.card}>
               <h2>Buggy&rsquo;s</h2>
               <dl className={s.statusList}>
                 {BUGGY_STATUS_ORDER.map((status) => (
                   <div key={status}>
-                    <dt>{statusLabels[status]}</dt>
+                    <dt>{statusLabels[status]}:</dt>
                     <dd>{data.buggies[status]}</dd>
                   </div>
                 ))}
               </dl>
-              <Link className="btn" to="/admin/buggies">
-                Bekijken
+              <Link className={`btn ${s.button}`} to="/admin/buggies">
+                Bekijk Overzicht
               </Link>
             </section>
 
-            <section className={`card ${s.card}`}>
+            <section className={s.card}>
               <h2>Website</h2>
-              <p className={s.websiteText}>
-                Buffer tijd, minimum prijs en website-kleuren beheer je op de website-pagina.
+              <p>
+                Hier kunt u de parameters van de website aanpassen
               </p>
-              <Link className="btn" to="/admin/website">
-                Bekijken
+              <Link className={`btn ${s.button}`} to="/admin/website">
+                Bekijk Overzicht
               </Link>
             </section>
           </div>

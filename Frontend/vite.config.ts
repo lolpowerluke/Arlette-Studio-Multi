@@ -1,11 +1,15 @@
 /// <reference types="vitest/config" />
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import path from "path";
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // One setting for dev and live, see .env
+  const backend = loadEnv(mode, import.meta.dirname, "VITE_").VITE_API_URL?.trim() || "http://localhost:3000";
+
+  return {
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
@@ -15,12 +19,12 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Backend dev server (Backend/TASKS.md -> .env.example: PORT=3000).
       // Same-origin /api requests keep the `sid` session cookie working.
-      "/api": "http://localhost:3000",
+      "/api": { target: new URL(backend).origin, changeOrigin: true },
     },
   },
   test: {
     environment: "node",
   },
+  };
 });

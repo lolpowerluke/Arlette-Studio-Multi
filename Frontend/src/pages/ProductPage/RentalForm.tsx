@@ -61,12 +61,6 @@ export default function RentalForm({ buggyId, buggyName, bufferDays }: Props) {
 
   return (
     <form className={s.rentalForm} onSubmit={handleSubmit}>
-      <h3>Buggy huren</h3>
-      <p className={s.bufferInfo}>Huidige Buffer: {bufferDays} dagen</p>
-      <p className={s.bufferWarning} role="note">
-        Opgelet: een buggy kan pas {bufferDays} dagen na je aanvraag opgehaald worden.
-      </p>
-
       <FormField
         label="Contactnaam"
         name="contactName"
@@ -104,10 +98,12 @@ export default function RentalForm({ buggyId, buggyName, bufferDays }: Props) {
         onChange={(e) => setStartDate(e.target.value)}
       />
 
+      <p className={s.bufferInfo}>Huidige Buffer: {bufferDays} dagen</p>
+
       {generalError && <p className={s.formError} role="alert">{generalError}</p>}
 
-      <button className="btn" type="submit" disabled={submitting}>
-        {submitting ? "Versturen…" : "Aanvragen"}
+      <button className={`btn ${s.submit}`} type="submit" disabled={submitting}>
+        {submitting ? "Versturen…" : "Reserveer Nu"}
       </button>
     </form>
   );

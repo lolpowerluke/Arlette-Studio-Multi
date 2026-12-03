@@ -1,0 +1,13 @@
+# Apache hosting only: send page URLs such as /catalogus to the React app.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Existing files are served as they are.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # A missing API route or asset must stay a 404, not turn into index.html.
+  RewriteRule ^(api|assets)(/|$) - [L]
+
+  RewriteRule ^ /index.html [L]
+</IfModule>

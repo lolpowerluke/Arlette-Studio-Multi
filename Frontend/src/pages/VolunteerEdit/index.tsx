@@ -20,7 +20,7 @@ export default function VolunteerEdit() {
         <Container>
           <BackButton to="/admin/vrijwilligers" label="Terug naar overzicht" />
           <p className={s.message} role={error ? "alert" : undefined}>
-            {error ?? "Vrijwilliger laden…"}
+            {error ?? (loading ? "Vrijwilliger laden…" : "Vrijwilliger niet gevonden.")}
           </p>
         </Container>
       </main>

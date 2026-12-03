@@ -4,5 +4,12 @@
   margin: 0 auto;
   padding-inline: 1.5rem;
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* desktop: content is at most (width - 100px) */
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: 50px;
+  }
 }

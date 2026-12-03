@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api } from "./client";
+import { ApiError, api, assetUrl, normalizeApiUrl } from "./client";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -78,5 +78,20 @@ describe("api()", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(500);
     expect(err.code).toBe("INTERNAL");
+  });
+});
+
+describe("backend url", () => {
+  it("normalizes what people type into VITE_API_URL", () => {
+    expect(normalizeApiUrl(undefined)).toBe("");
+    expect(normalizeApiUrl("  ")).toBe("");
+    expect(normalizeApiUrl("https://api.example.test")).toBe("https://api.example.test");
+    expect(normalizeApiUrl("https://api.example.test/")).toBe("https://api.example.test");
+    expect(normalizeApiUrl("https://api.example.test/api/")).toBe("https://api.example.test");
+  });
+
+  it("leaves full image urls alone", () => {
+    expect(assetUrl("https://cdn.example.test/a.jpg")).toBe("https://cdn.example.test/a.jpg");
+    expect(assetUrl("/api/uploads/a.jpg")).toBe("/api/uploads/a.jpg");
   });
 });

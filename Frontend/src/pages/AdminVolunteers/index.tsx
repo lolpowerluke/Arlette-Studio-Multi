@@ -1,40 +1,54 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { getVolunteers } from "@/api";
+import { deleteVolunteer, getVolunteers } from "@/api";
+import type { Volunteer } from "@/api/types";
 import VolunteerCard from "@/components/VolunteerCard";
 import Container from "@/components/Container";
+import PageHeading from "@/components/PageHeading";
 import { useApi } from "@/hooks/useApi";
+import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
-/** "Overzicht Vrijwilligers": VolunteerCard grid. */
+/** "Overzicht Vrijwilligers": list of VolunteerCards. */
 export default function AdminVolunteers() {
-  const { data: volunteers, error, loading } = useApi(() => getVolunteers(), []);
+  const { data: volunteers, error, loading, retry } = useApi(() => getVolunteers(), []);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const remove = async (volunteer: Volunteer): Promise<void> => {
+    if (!window.confirm(`Account van ${volunteer.firstName} ${volunteer.lastName} verwijderen?`)) return;
+    setDeleteError(null);
+    try {
+      await deleteVolunteer(volunteer.id);
+      retry();
+    } catch (err) {
+      setDeleteError(errorMessage(err));
+    }
+  };
 
   return (
     <main>
       <Container>
-        <header className={s.header}>
-          <h1>Overzicht Vrijwilligers</h1>
-          <Link className="btn" to="/admin/vrijwilligers/nieuw">
-            Account aanmaken
-          </Link>
-        </header>
+        <PageHeading title="Overzicht Vrijwilligers" backTo="/admin" />
 
-        {loading && <p className={s.message}>Laden…</p>}
-        {error && (
-          <p className={s.message} role="alert">
-            {error}
-          </p>
-        )}
-        {volunteers && volunteers.length === 0 && (
-          <p className={s.message}>Nog geen vrijwilligers.</p>
-        )}
-        {volunteers && volunteers.length > 0 && (
-          <div className="cardGrid">
-            {volunteers.map((volunteer) => (
-              <VolunteerCard key={volunteer.id} volunteer={volunteer} />
+        <section className={s.list}>
+          <h2>Bestaande Accounts</h2>
+          <div className="rowList">
+            <Link className="addTile" to="/admin/vrijwilligers/nieuw" aria-label="Account aanmaken">
+              +
+            </Link>
+
+            {loading && <p>Laden…</p>}
+            {(error ?? deleteError) && <p role="alert">{error ?? deleteError}</p>}
+            {volunteers && volunteers.length === 0 && <p>Nog geen vrijwilligers.</p>}
+            {volunteers?.map((volunteer) => (
+              <VolunteerCard
+                key={volunteer.id}
+                volunteer={volunteer}
+                onDelete={() => void remove(volunteer)}
+              />
             ))}
           </div>
-        )}
+        </section>
       </Container>
     </main>
   );

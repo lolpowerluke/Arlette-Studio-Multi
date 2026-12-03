@@ -25,13 +25,13 @@ export default function Header() {
             <Container>
                 <div className={styles.content}>
                     <Link to="/" aria-label="Arlette — naar start">
-                        <img src="/assets/ArletteLogo.svg" alt="Arlette Logo" />
+                        <img src="/assets/ArletteLogoPink.svg" alt="Arlette Logo" />
                     </Link>
                     <form className={styles.searchForm} onSubmit={handleSearch} role="search">
                         <input
                             type="text"
                             aria-label="Zoeken"
-                            placeholder="Zoeken"
+                            placeholder="Zoeken in Catalogus"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                         />
@@ -43,7 +43,7 @@ export default function Header() {
                     <div className={styles.userProfile}>
                         {user && <span>{user.firstName}</span>}
                         <button className="btnSmall" type="button" onClick={handleLogout}>
-                            Logout
+                            Log out
                         </button>
                     </div>
                 </div>

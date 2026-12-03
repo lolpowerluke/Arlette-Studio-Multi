@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { assetUrl } from "@/api/client";
 import s from "./style.module.css";
 
 interface Props {
@@ -23,7 +24,7 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
     <div className={s.album} aria-label={editable ? "Afbeeldingen beheren" : "Afbeeldingen"}>
       {images.map((src, index) => (
         <figure className={s.frame} key={`${index}-${src}`}>
-          <img className={s.image} src={src} alt={`${alt} ${index + 1}`} />
+          <img className={s.image} src={assetUrl(src)} alt={`${alt} ${index + 1}`} />
           {onDelete && (
             <button
               type="button"

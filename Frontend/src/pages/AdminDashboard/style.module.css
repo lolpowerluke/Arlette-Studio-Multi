@@ -1,60 +1,43 @@
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.25rem;
-  max-width: 60rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 270px));
+  justify-content: space-evenly;
+  gap: 2rem;
+  padding: 1rem 0 3rem;
 }
 
-.main h1 {
-  padding: 0.5rem 0 1.5rem;
-}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  min-height: 340px;
+  padding: 2.5rem 1.75rem 1.5rem;
+  border-radius: 16px;
+  background-color: var(--accent-yellow);
+  font-size: 1.1rem;
+  line-height: 1.5;
 
-.message {
-  padding: 0.5rem 0;
-}
-
-.card h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.stat {
-  margin: 0;
-  font-weight: 600;
-}
-
-.statTotal {
-  font-weight: 400;
-  opacity: 0.7;
+  h2 {
+    font-size: 1.9rem;
+  }
 }
 
 .statusList {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
 
   div {
     display: flex;
-    justify-content: space-between;
-  }
-
-  dt {
-    opacity: 0.7;
+    gap: 0.4rem;
   }
 
   dd {
     margin: 0;
-    font-weight: 600;
   }
 }
 
-.websiteText {
-  margin: 0;
-  flex: 1;
-}
-
-.card .btn {
+.button {
+  align-self: center;
   margin-top: auto;
 }
 

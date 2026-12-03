@@ -3,7 +3,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  background-color: var(--accent-greenblue);
+  background-color: var(--teal);
   border-radius: 20px;
   padding: 1.25rem 1.5rem;
 }

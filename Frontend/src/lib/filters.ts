@@ -48,6 +48,17 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   return filters;
 }
 
+/** How many filters are set in the panel (the search text is not one of them). */
+export function countActiveFilters(filters: BuggyFilters): number {
+  return (
+    (filters.status?.length ?? 0) +
+    (filters.features?.length ?? 0) +
+    (filters.zone ? 1 : 0) +
+    (filters.includeLent ? 1 : 0) +
+    (filters.isNew !== undefined ? 1 : 0)
+  );
+}
+
 /** Filters -> URL params. Defaults are omitted to keep URLs short. */
 export function encodeFilters(filters: BuggyFilters): URLSearchParams {
   const params = new URLSearchParams();

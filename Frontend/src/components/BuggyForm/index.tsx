@@ -10,12 +10,13 @@ import {
 } from "@/api";
 import type { Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "@/api/types";
 import BackButton from "@/components/BackButton";
+import BuggyFrame from "@/components/BuggyFrame";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
 import { errorFields, errorMessage } from "@/lib/errors";
-import { featureLabels, formatRentalMonths, statusLabels } from "@/lib/labels";
+import { featureLabels, statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 const STATUSES: BuggyStatus[] = [
@@ -42,7 +43,7 @@ interface Props {
   mode: "add" | "edit";
   /** Edit mode only: the buggy being edited (prefill + album + paspoort). */
   buggy?: Buggy;
-  /** Edit mode only: all buggies, to derive the brand dropdown options. */
+  /** All buggies, to derive the brand dropdown options. */
   allBuggies?: Buggy[];
 }
 
@@ -147,34 +148,59 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   return (
     <main>
       <Container>
-        <BackButton label="Terug naar overzicht" to="/admin/buggies" />
-
-        {mode === "edit" && buggy && (
-          <div className={s.editHead}>
-            <h1>{buggy.name}</h1>
-            <span>Buggy ID: {buggy.code}</span>
-            <button
-              className="btn btnOutline"
-              type="button"
-              onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}
-            >
-              Paspoort Printen
-            </button>
-          </div>
-        )}
-        {mode === "add" && <h1>Nieuwe buggy toevoegen</h1>}
+        <div className={s.back}>
+          <BackButton label="Terug naar overzicht" to="/admin/buggies" />
+        </div>
+        {mode === "add" ? <h1>Nieuwe buggy toevoegen</h1> : <h1>Buggy ID: {buggy?.code}</h1>}
 
         <form className={s.form} onSubmit={(e) => void submit(e)}>
-        <div className={s.row}>
+        <div className={s.column}>
+          <BuggyFrame src={images[0]} alt={input.name || "Buggy"} />
+          {mode === "edit" && buggy ? (
+            <ImageAlbum
+              images={images}
+              alt={input.name || "Buggy"}
+              onUpload={(file) => void uploadImage(file)}
+              onDelete={(index) => void removeImage(index)}
+            />
+          ) : (
+            <p className={s.albumNote}>
+              Afbeeldingen kun je toevoegen zodra de buggy is opgeslagen.
+            </p>
+          )}
+          <fieldset className={s.section}>
+            <legend>Max. Huurtijd</legend>
+            <div className={s.pills}>
+              {RENTAL_MONTHS.map((months) => (
+                <label key={months} className={s.pill}>
+                  <input
+                    type="radio"
+                    name="rentalMonths"
+                    checked={input.maxRentalMonths === months}
+                    onChange={() => set({ maxRentalMonths: months })}
+                  />
+                  <span>{months === 12 ? "1 jr." : `${months} ma.`}</span>
+                </label>
+              ))}
+            </div>
+            {fieldErrors.maxRentalMonths && (
+              <p className={s.fieldError} role="alert">
+                {fieldErrors.maxRentalMonths}
+              </p>
+            )}
+          </fieldset>
+        </div>
+
+        <div className={s.column}>
           <FormField
-            label="Naam"
+            label="Buggy Naam"
             required
             value={input.name}
             error={fieldErrors.name}
             onChange={(e) => set({ name: e.target.value })}
           />
           <div className={s.field}>
-            <label htmlFor="brand">Merk</label>
+            <label htmlFor="brand">Buggy Merk</label>
             {customBrand ? (
               <input
                 id="brand"
@@ -214,9 +240,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               </p>
             )}
           </div>
-        </div>
-
-        <div className={s.row}>
           <div className={s.field}>
             <label htmlFor="status">Status</label>
             <select
@@ -244,9 +267,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             error={fieldErrors.zone}
             onChange={(e) => set({ zone: e.target.value })}
           />
-        </div>
-
-        <div className={s.row}>
           <FormField
             label="Max. Gewicht (kg)"
             type="number"
@@ -256,41 +276,26 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             error={fieldErrors.maxWeightKg}
             onChange={(e) => set({ maxWeightKg: Number(e.target.value) })}
           />
-          <div className={s.field}>
-            <label htmlFor="rentalMonths">Max. Huurtijd</label>
-            <select
-              id="rentalMonths"
-              value={input.maxRentalMonths}
-              onChange={(e) => set({ maxRentalMonths: Number(e.target.value) })}
-            >
-              {RENTAL_MONTHS.map((months) => (
-                <option key={months} value={months}>
-                  {formatRentalMonths(months)}
-                </option>
-              ))}
-            </select>
-            {fieldErrors.maxRentalMonths && (
-              <p className={s.fieldError} role="alert">
-                {fieldErrors.maxRentalMonths}
-              </p>
-            )}
-          </div>
         </div>
 
-        <fieldset className={`card ${s.section}`}>
-          <legend>Kenmerken</legend>
-          {ALL_FEATURES.map((feature) => (
-            <FeatureCheckbox
-              key={feature}
-              feature={feature}
-              checked={input.features.includes(feature)}
-              onChange={(checked) => toggleFeature(feature, checked)}
-            />
-          ))}
-        </fieldset>
+        <div className={s.column}>
+          <fieldset className={s.section}>
+            <legend>Kenmerken Buggy</legend>
+            <div className={s.pills}>
+              {ALL_FEATURES.map((feature) => (
+                <FeatureCheckbox
+                  key={feature}
+                  chip
+                  feature={feature}
+                  checked={input.features.includes(feature)}
+                  onChange={(checked) => toggleFeature(feature, checked)}
+                />
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className={`card ${s.section}`}>
-          <legend>Badge</legend>
+          <fieldset className={s.section}>
+            <legend>Badge</legend>
           <div className={s.badgeRow} role="radiogroup" aria-label="Badge">
             <label>
               <input
@@ -311,45 +316,39 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               Nieuw!
             </label>
           </div>
-        </fieldset>
+          </fieldset>
 
-        <fieldset className={`card ${s.section}`}>
-          <legend>Afbeeldingen</legend>
-          {mode === "edit" && buggy ? (
-            <ImageAlbum
-              images={images}
-              alt={input.name || "Buggy"}
-              onUpload={(file) => void uploadImage(file)}
-              onDelete={(index) => void removeImage(index)}
-            />
-          ) : (
-            <p className={s.albumNote}>
-              Afbeeldingen kun je toevoegen zodra de buggy is opgeslagen.
+          {generalError && (
+            <p className={s.message} role="alert">
+              {generalError}
             </p>
           )}
-        </fieldset>
+          {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
 
-        {generalError && (
-          <p className={s.message} role="alert">
-            {generalError}
-          </p>
-        )}
-        {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
-
-        <div className={s.actions}>
-          <button className="btn" type="submit" disabled={saving}>
-            {saving ? "Bezig…" : mode === "add" ? "Toevoegen" : "Opslaan"}
-          </button>
-          <button className="btn btnOutline" type="button" onClick={cancel}>
-            Annuleren
-          </button>
-          {mode === "edit" && buggy && (
-            <button className={s.delete} type="button" onClick={() => void remove()}>
-              Verwijderen
+          <div className={s.actions}>
+            <button className={`btn ${s.action}`} type="submit" disabled={saving}>
+              {saving ? "Bezig…" : mode === "add" ? "Buggy Toevoegen" : "Update Buggy"}
             </button>
-          )}
+            {mode === "edit" && buggy && (
+              <button
+                className={`btn btnOutline ${s.action}`}
+                type="button"
+                onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}
+              >
+                Paspoort Printen
+              </button>
+            )}
+            <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
+              Annuleren
+            </button>
+            {mode === "edit" && buggy && (
+              <button className={s.delete} type="button" onClick={() => void remove()}>
+                Verwijderen
+              </button>
+            )}
+          </div>
         </div>
-      </form>
+        </form>
       </Container>
     </main>
   );

@@ -7,7 +7,7 @@ import {
   updateTheme,
 } from "@/api";
 import type { Settings, Theme } from "@/api/types";
-import BackButton from "@/components/BackButton";
+import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { useTheme } from "@/context/ThemeProvider";
@@ -26,17 +26,6 @@ const THEME_FIELDS: [keyof Theme, string][] = [
   ["accent2", "Accent 2"],
 ];
 
-const DEFAULT_SETTINGS: Settings = { bufferDays: 15, minimumPrice: 15.6 };
-const DEFAULT_THEME: Theme = {
-  background1: "#fdf6ec",
-  background2: "#26408b",
-  textOnBackground1: "#26408b",
-  textOnBackground2: "#fdf6ec",
-  textOnButton: "#fdf6ec",
-  accent1: "#f4a9b8",
-  accent2: "#8fd0c6",
-};
-
 /** "Overzicht Website": buffer periode, minimum prijs, 7 kleuren. */
 export default function AdminWebsite() {
   const navigate = useNavigate();
@@ -53,8 +42,8 @@ export default function AdminWebsite() {
     loading: themeLoading,
   } = useApi<Theme>(() => getTheme(), []);
 
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [theme, setTheme] = useState<Theme | null>(null);
   const [saving, setSaving] = useState(false);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -75,13 +64,17 @@ export default function AdminWebsite() {
   }
 
   const dirty =
-    (loadedSettings !== null &&
+    (settings !== null &&
+      loadedSettings !== null &&
       (settings.bufferDays !== loadedSettings.bufferDays ||
         settings.minimumPrice !== loadedSettings.minimumPrice)) ||
-    (loadedTheme !== null && JSON.stringify(theme) !== JSON.stringify(loadedTheme));
+    (theme !== null &&
+      loadedTheme !== null &&
+      JSON.stringify(theme) !== JSON.stringify(loadedTheme));
 
   const save = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
+    if (!settings || !theme) return;
     setSaving(true);
     setGeneralError(null);
     setSaved(false);
@@ -109,8 +102,7 @@ export default function AdminWebsite() {
   return (
     <main>
       <Container>
-        <BackButton label="Terug naar overzicht" to="/admin" />
-        <h1>Overzicht Website</h1>
+        <PageHeading title="Overzicht Website" backTo="/admin" />
 
         {(settingsError || themeError) && (
           <p className={s.message} role="alert">
@@ -119,11 +111,12 @@ export default function AdminWebsite() {
         )}
         {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
+        {settings && theme && (
         <form className={s.form} onSubmit={(e) => void save(e)}>
-          <fieldset className={`card ${s.section}`}>
-            <legend>Globale instellingen</legend>
+          <fieldset className={s.section}>
+            <legend>Instellingen</legend>
             <FormField
-              label="Algemene Buffer Tijd (dagen)"
+              label="Buffer periode (dagen)"
               type="number"
               min={0}
               required
@@ -141,8 +134,8 @@ export default function AdminWebsite() {
             />
           </fieldset>
 
-          <fieldset className={`card ${s.section}`}>
-            <legend>Website-Kleuren</legend>
+          <fieldset className={s.section}>
+            <legend>Kleuren</legend>
             <div className={s.colours}>
               {THEME_FIELDS.map(([key, label]) => (
                 <div className={s.colour} key={key}>
@@ -174,6 +167,7 @@ export default function AdminWebsite() {
             </button>
           </div>
         </form>
+        )}
       </Container>
     </main>
   );

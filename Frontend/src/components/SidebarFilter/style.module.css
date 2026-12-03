@@ -1,11 +1,11 @@
 .filter {
-  background-color: color-mix(in srgb, grey, white);
-  padding: 10px;
+  background-color: var(--bg-light);
+  padding: 14px;
   padding-bottom: 0;
-  border-radius: 20px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   transition: padding-bottom 0.5s;
 
   &:has(.controller:checked) {
@@ -32,12 +32,14 @@
     justify-content: space-between;
     align-items: center;
     position: relative;
+    font-weight: 600;
+    cursor: pointer;
 
     &::before {
       content: '';
       position: absolute;
-      inset: -10px;
-      border-radius: 20px;
+      inset: -14px;
+      border-radius: 12px;
     }
 
     &::after {
@@ -102,13 +104,13 @@
         .box {
           width: 12px;
           height: 12px;
-          border: 1px solid black;
+          border: 2px solid var(--accent-pink);
           border-radius: 3px;
-          background-color: white;
+          background-color: var(--light);
         }
 
         &.checked .box {
-          background-color: black;
+          background-color: var(--accent-pink);
         }
 
         .optionName {}

@@ -10,7 +10,7 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip; /* not hidden: that breaks the sticky header */
 }
 
 body {

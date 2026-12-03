@@ -14,3 +14,32 @@
     cursor: pointer;
   }
 }
+
+.chip {
+  position: relative;
+
+  input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  label {
+    padding: 0.35rem 0.8rem;
+    border: 2px solid var(--teal);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  input:checked + label {
+    background-color: var(--teal);
+  }
+
+  input:focus-visible + label {
+    outline: 2px solid var(--txt-dark);
+    outline-offset: 2px;
+  }
+}

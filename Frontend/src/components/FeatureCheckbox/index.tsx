@@ -7,14 +7,16 @@ interface Props {
   feature: BuggyFeature;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  /** Pill look (buggy form) instead of a plain checkbox row. */
+  chip?: boolean;
 }
 
 /** Labeled checkbox for one BuggyFeature — used by FilterPanel and BuggyForm. */
-export default function FeatureCheckbox({ feature, checked, onChange }: Props) {
+export default function FeatureCheckbox({ feature, checked, onChange, chip = false }: Props) {
   const id = useId();
 
   return (
-    <div className={s.row}>
+    <div className={`${s.row} ${chip ? s.chip : ""}`}>
       <input
         type="checkbox"
         id={id}

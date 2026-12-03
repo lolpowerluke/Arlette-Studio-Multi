@@ -1,5 +1,7 @@
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
+import { useId, useState } from "react";
+import type { Buggy, BuggyFeature, BuggyStatus, Role } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
+import { countActiveFilters } from "@/lib/filters";
 import { featureLabels, statusLabels } from "@/lib/labels";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import SidebarFilter from "@/components/SidebarFilter";
@@ -10,89 +12,144 @@ interface Props {
   onChange: (update: Partial<BuggyFilters>) => void;
   onToggleValue: (key: "status" | "features", value: string) => void;
   onReset: () => void;
+  /** Every buggy this user may see, unfiltered: source of the options and counts. */
+  buggies: Buggy[] | null;
+  role: Role;
+  title?: string;
 }
 
-const STATUSES: BuggyStatus[] = [
-  "beschikbaar",
-  "uitgeleend",
-  "te_herstellen",
-  "in_reparatie",
-];
+// Backend never returns the repair statuses to a volunteer (HIDDEN_FOR_VOLUNTEER).
+const STATUSES: Record<Role, BuggyStatus[]> = {
+  admin: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
+  vrijwilliger: ["beschikbaar", "uitgeleend"],
+};
 
 const FEATURES = Object.keys(featureLabels) as BuggyFeature[];
 
+const CONDITIONS = [
+  { name: "Nieuw", isNew: true },
+  { name: "Pre-Loved", isNew: false },
+];
+
 /**
- * Catalogue filters ("filters" in Figma). Only contract-supported filters are
- * interactive; the Figma-only trio stays disabled until the data model exists
- * (contract TODO).
+ * Catalogue filters ("filters" in Figma), filled from live data. Can be
+ * minimised on mobile. The Figma filters "Aantal kinderen", "Leeftijd van het
+ * kind" and "Onderdeel" are left out: the backend has no data for them.
  */
-export default function FilterPanel({ filters, onChange, onToggleValue, onReset }: Props) {
+export default function FilterPanel({
+  filters,
+  onChange,
+  onToggleValue,
+  onReset,
+  buggies,
+  role,
+  title = "Filters",
+}: Props) {
+  const bodyId = useId();
+  const [open, setOpen] = useState(false);
+
+  const statuses = STATUSES[role];
+  const activeCount = countActiveFilters(filters);
+  const count = (test: (buggy: Buggy) => boolean) => buggies?.filter(test).length;
+  // Keep the selected zone listed, also when no buggy is in it any more.
+  const zones = [
+    ...new Set([...(buggies ?? []).map((b) => b.zone), ...(filters.zone ? [filters.zone] : [])]),
+  ].sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
+
+  const heading = (
+    <>
+      {title}
+      {activeCount > 0 && <span className={s.count}>{activeCount}</span>}
+    </>
+  );
+
   return (
     <form className={s.panel} aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
       <div className={s.header}>
-        <h2>Filters</h2>
+        <h2>
+          <span className={s.staticTitle}>{heading}</span>
+          <button
+            type="button"
+            className={s.toggle}
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen(!open)}
+          >
+            {heading}
+            <span className={`${s.chevron} ${open ? s.chevronOpen : ""}`} aria-hidden="true" />
+          </button>
+        </h2>
         <button type="button" className={s.reset} onClick={onReset} aria-label="Filters wissen">
-          ✕
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 4h18l-7 9v7l-4-2v-5z" />
+            <path d="m17 15 5 5m0-5-5 5" />
+          </svg>
         </button>
       </div>
 
-      <SidebarFilter
-        title="Beschikbaarheid"
-        filters={STATUSES.map((status) => ({ name: statusLabels[status] }))}
-        selected={(filters.status ?? []).map((status) => statusLabels[status])}
-        onToggle={(label) => {
-          const status = STATUSES.find((st) => statusLabels[st] === label);
-          if (status) onToggleValue("status", status);
-        }}
-      />
-
-      <div className={s.toggleRow}>
-        <input
-          type="checkbox"
-          id="includeLent"
-          checked={filters.includeLent === true}
-          onChange={(e) => onChange({ includeLent: e.target.checked || undefined })}
+      <div id={bodyId} className={`${s.body} ${open ? s.bodyOpen : ""}`}>
+        <SidebarFilter
+          title="Beschikbaarheid"
+          filters={statuses.map((status) => ({
+            name: statusLabels[status],
+            amount: count((b) => b.status === status),
+          }))}
+          selected={(filters.status ?? []).map((status) => statusLabels[status])}
+          onToggle={(label) => {
+            const status = statuses.find((st) => statusLabels[st] === label);
+            if (status) onToggleValue("status", status);
+          }}
         />
-        <label htmlFor="includeLent">Uitgeleende buggy's tonen?</label>
-      </div>
 
-      <details className={s.more}>
-        <summary>Meer filters</summary>
+        <SidebarFilter
+          title="Conditie"
+          filters={CONDITIONS.map(({ name, isNew }) => ({
+            name,
+            amount: count((b) => b.isNew === isNew),
+          }))}
+          selected={CONDITIONS.filter((c) => c.isNew === filters.isNew).map((c) => c.name)}
+          onToggle={(name) => {
+            const isNew = name === "Nieuw";
+            onChange({ isNew: filters.isNew === isNew ? undefined : isNew });
+          }}
+        />
 
-        <fieldset className={s.group}>
-          <legend>Kenmerken</legend>
-          {FEATURES.map((feature) => (
-            <FeatureCheckbox
-              key={feature}
-              feature={feature}
-              checked={(filters.features ?? []).includes(feature)}
-              onChange={(checked) => {
-                const current = filters.features ?? [];
-                onChange({
-                  features: checked ? [...current, feature] : current.filter((f) => f !== feature),
-                });
-              }}
+        {zones.length > 0 && (
+          <SidebarFilter
+            title="Zone"
+            filters={zones.map((zone) => ({ name: zone, amount: count((b) => b.zone === zone) }))}
+            selected={filters.zone ? [filters.zone] : []}
+            onToggle={(zone) => onChange({ zone: filters.zone === zone ? undefined : zone })}
+          />
+        )}
+
+        {/* The backend always shows an admin every buggy. */}
+        {role === "vrijwilliger" && (
+          <label className={s.toggleRow}>
+            Uitgeleende buggy's tonen?
+            <input
+              type="checkbox"
+              checked={filters.includeLent === true}
+              onChange={(e) => onChange({ includeLent: e.target.checked || undefined })}
             />
-          ))}
-        </fieldset>
+          </label>
+        )}
 
-        {/* Contract TODO: no data model yet — shown disabled until decided with designers. */}
-        <fieldset className={s.group} disabled>
-          <legend>Nog niet beschikbaar</legend>
-          <label className={s.disabled}>
-            Aantal kinderen
-            <select disabled><option>—</option></select>
-          </label>
-          <label className={s.disabled}>
-            Leeftijd van het kind
-            <select disabled><option>—</option></select>
-          </label>
-          <label className={s.disabled}>
-            Onderdeel
-            <select disabled><option>—</option></select>
-          </label>
-        </fieldset>
-      </details>
+        <details className={s.more}>
+          <summary>Meer filters</summary>
+
+          <fieldset className={s.group} aria-label="Kenmerken">
+            {FEATURES.map((feature) => (
+              <FeatureCheckbox
+                key={feature}
+                feature={feature}
+                checked={(filters.features ?? []).includes(feature)}
+                onChange={() => onToggleValue("features", feature)}
+              />
+            ))}
+          </fieldset>
+        </details>
+      </div>
     </form>
   );
 }

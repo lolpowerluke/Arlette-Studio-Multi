@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BuggyFilters } from "@/api/buggies";
-import { encodeFilters, parseFilters } from "./filters";
+import { countActiveFilters, encodeFilters, parseFilters } from "./filters";
 
 describe("filters codec", () => {
   it("round-trips a full filter set", () => {
@@ -45,5 +45,14 @@ describe("filters codec", () => {
     params.append("status", "uitgeleend");
     params.append("status", "te_herstellen");
     expect(parseFilters(params).status).toEqual(["uitgeleend", "te_herstellen"]);
+  });
+});
+
+describe("countActiveFilters", () => {
+  it("counts panel filters but not the search text", () => {
+    expect(countActiveFilters({ q: "belino" })).toBe(0);
+    expect(
+      countActiveFilters({ status: ["beschikbaar", "uitgeleend"], zone: "1A", isNew: false }),
+    ).toBe(4);
   });
 });

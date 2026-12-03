@@ -1,19 +1,17 @@
-.main h1 {
-  margin: 0;
-}
-
 .form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   max-width: 28rem;
-  padding-top: 1rem;
-}
+  margin: 0 auto;
+  padding-bottom: 3rem;
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  input {
+    box-sizing: border-box;
+    height: 38px;
+    border-color: var(--accent-pink);
+    font: inherit;
+  }
 }
 
 .actions {

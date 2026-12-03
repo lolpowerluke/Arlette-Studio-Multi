@@ -2,7 +2,7 @@ import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { createVolunteer, deleteVolunteer, updateVolunteer } from "@/api";
 import type { Volunteer } from "@/api/types";
-import BackButton from "@/components/BackButton";
+import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { errorFields, errorMessage } from "@/lib/errors";
@@ -101,8 +101,10 @@ export default function VolunteerForm({ mode, volunteer }: Props) {
   return (
     <main>
       <Container>
-        <BackButton label="Terug naar overzicht" to="/admin/vrijwilligers" />
-        <h1>{mode === "add" ? "Account aanmaken" : "Account aanpassen"}</h1>
+        <PageHeading
+          title={mode === "add" ? "Vrijwilliger Account Aanmaken" : "Vrijwilliger Account Aanpassen"}
+          backTo="/admin/vrijwilligers"
+        />
 
         <form className={s.form} onSubmit={(e) => void submit(e)}>
         <FormField
