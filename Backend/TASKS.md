@@ -39,14 +39,7 @@ interface User {
 
 type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
 
-type BuggyFeature =
-  | "zandstrand_geschikt"
-  | "uitneembare_veiligheidsbeugel"
-  | "trap_stoeprandvriendelijk"
-  | "opvouwbaar"
-  | "kan_in_auto"
-  | "extra_opbergruimte"
-  | "afneembare_wasbare_bekleding";
+type FeatureId = number;      // id from GET /api/features
 
 type BuggyTypeName = string;  // must be in GET /api/buggy-types; defaults "plooibuggy" | "onderstel" | "draagmand" | "zitje"
 type BuggyColor = "beige" | "blauw" | "bruin" | "grijs" | "groen" | "oranje" | "multi";
@@ -66,7 +59,7 @@ interface Buggy {
   zone: string;               // "1A"
   maxWeightKg: number;        // 15
   maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
-  features: BuggyFeature[];
+  features: FeatureId[];      // sorted ids
   compatibleWith: number[];   // "past met" buggy ids; mutual (saving A updates B's list too)
   pricePerDay: number;        // euro per dag, >= 0
   description: string;        // "" = none
@@ -112,12 +105,14 @@ interface DashboardStats {
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
-interface NeedOption {        // the "Wat zijn uw noden?" wizard
-  id: string;                 // "ruimte"
-  label: string;              // "veel ruimte"
-  category: string;           // "draagmand" | "wielen" | ...
+interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...
+interface Feature {           // a buggy feature = an option in the "Wat zijn uw noden?" wizard
+  id: number;
+  label: string;              // "Geschikt voor zandstrand"
   info: string;               // explanation text shown in the panel
-  features: BuggyFeature[];   // features this need maps to (used for matching)
+  categoryId: number;
+  category: string;           // "wielen"
+  buggyCount: number;
 }
 
 interface RentalRequest {
@@ -159,8 +154,13 @@ interface RentalRequest {
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
 | GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
-| GET | `/api/needs` | any | – | `NeedOption[]` |
-| POST | `/api/match` | any | `{ "needs": string[] }` (NeedOption ids) | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
+| GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
+| POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
+| DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
+| GET | `/api/features` | any | – | `Feature[]` (by category, then id) |
+| POST/PUT | `/api/features(/:id)` | admin | `{ categoryId, label, info? }` | `Feature` (400 if label taken in that category) |
+| DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
+| POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
@@ -170,7 +170,7 @@ interface RentalRequest {
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
-`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
+`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
 
 > Filter labels "Aantal kinderen", "Leeftijd van het kind", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
@@ -236,8 +236,9 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Buggy code = type prefix + brand short + per-brand counter (`09-buggy-codes`). Old 10-digit codes are kept. Changing a buggy's type or brand keeps its code. Frontend still needs a short field in the brand manager and a type manager.
 
 ### 4. Needs wizard / matching
-- [x] `GET /api/needs`.
-- [x] `POST /api/match`: collect features from selected needs, score available buggies by number of matching features, return best as `match`, next 4 as `alsoSee`.
+- [x] Features and needs merged (`10-features-table`): `feature_categories` → `features` (label, info) → `buggy_features` link table. The old `needs` table and hardcoded feature list are gone. Admins tick features on a buggy; the wizard shows the same features grouped by category.
+- [x] `POST /api/match`: score available buggies by number of chosen features they have, return best as `match`, next 4 as `alsoSee`.
+- [ ] Frontend: BuggyForm, FilterPanel and the wizard still use the old feature keys / `/api/needs`; an admin screen for categories and features is still missing.
 
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
