@@ -1,4 +1,7 @@
 .back {
+  /* Fixed height: .details subtracts it to end above the fold. */
+  box-sizing: border-box;
+  height: 6.5rem;
   padding: 2rem 0 1rem;
 }
 
@@ -14,6 +17,43 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  container-type: inline-size;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+/* The main photo gives up height so the whole column fits the screen. */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 0;
+
+  > :first-child {
+    flex: 0 1 calc(100cqw * 165 / 250);
+    width: auto;
+    max-width: 100%;
+    min-height: 0;
+  }
+
+  > :not(:first-child) {
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+}
+
+.details > .gallery {
+  flex-shrink: 1;
+}
+
+@media (min-width: 701px) {
+  .details {
+    /* Viewport minus header, back row and a little breathing room. */
+    max-height: calc(100svh - var(--header-h, 0px) - 6.5rem - 1.5rem);
+  }
 }
 
 .notice {

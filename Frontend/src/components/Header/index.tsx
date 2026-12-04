@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import Container from '@/components/Container';
@@ -8,6 +8,22 @@ export default function Header() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [query, setQuery] = useState("");
+    const headerRef = useRef<HTMLElement>(null);
+
+    // Publish the header height so pages can fit content above the fold.
+    useEffect(() => {
+        const el = headerRef.current;
+        if (!el) return;
+        const root = document.documentElement;
+        const observer = new ResizeObserver(() => {
+            root.style.setProperty("--header-h", `${el.offsetHeight}px`);
+        });
+        observer.observe(el);
+        return () => {
+            observer.disconnect();
+            root.style.removeProperty("--header-h");
+        };
+    }, []);
 
     function handleSearch(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -21,7 +37,7 @@ export default function Header() {
     }
 
     return (
-        <header className={styles.header}>
+        <header ref={headerRef} className={styles.header}>
             <Container>
                 <div className={styles.content}>
                     <Link to="/" aria-label="Arlette — naar start">
