@@ -70,7 +70,7 @@ interface Buggy {
 
 type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt">;
 
-interface Brand { id: number; name: string; short: string; buggyCount: number }   // short = 1-3 chars, used in codes
+interface Brand { id: number; name: string; short: string; buggyCount: number }   // short = exactly 3 chars, used in codes
 interface BuggyType { id: number; name: string; prefix: string; buggyCount: number } // prefix = first 2 letters, derived
 
 interface Volunteer {
