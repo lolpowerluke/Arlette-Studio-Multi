@@ -20,9 +20,9 @@ const letters = (name) => name.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toU
 // First 2 letters, accents stripped
 export const typePrefix = (name) => letters(name).replace(/[0-9]/g, '').slice(0, 2);
 
-// First 3 letters, digit suffix if taken
+// Always 3 chars: padded with X, digit suffix if taken
 export function defaultShort(name, isTaken) {
-  const base = letters(name).slice(0, 3) || 'X';
+  const base = letters(name).slice(0, 3).padEnd(3, 'X');
   if (!isTaken(base)) return base;
   for (let i = 1; ; i++) {
     const short = base.slice(0, 3 - String(i).length) + i;
