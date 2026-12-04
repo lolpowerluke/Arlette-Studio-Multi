@@ -355,3 +355,10 @@ Good already: no analytics or tracking, no third-party fonts or CDNs, and the on
 - [ ] Register of processing activities (art. 30) and the legal basis for rentals (probably legitimate interest, or performing the loan agreement).
 - [ ] Retention period for rentals, e.g. delete N months after the buggy is returned.
 - [ ] Procedure for a data breach (art. 33).
+
+### Open issues (TODOs in the code)
+Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick here and remove the comment when done.
+- [ ] **Designer:** confirm the Dutch labels against the Figma frames (`Frontend/src/lib/labels.ts:50`).
+- [ ] **Designer:** max rental time labels. Only 12 months ("Tot 1 jaar") is confirmed; the others are a guess (`Frontend/src/lib/labels.ts:81`).
+- [ ] **Backend, team decision:** set the buggy to `uitgeleend` when a rental is created (`Backend/src/controllers/rentals.js:34`). Until then a buggy stays "beschikbaar" and can be reserved again.
+- [ ] **Backend:** replace the needs wizard info texts with the Figma copy (`Backend/src/scripts/seed.js:33`).
