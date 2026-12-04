@@ -319,3 +319,39 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 
 **Tests**
 - [ ] No component tests for `BuggyForm`, `BrandManager` or the "In herstel" grouping in `FilterPanel`. Only the labels are unit-tested.
+
+### Open issues (GDPR / AVG)
+Code review from December 2026. Some items need backend work; they are listed here so everything is in one place.
+
+**What the app stores about people**
+| Who | Data | Where |
+|---|---|---|
+| Families (rental) | name, email, phone, start date, buggy | `rentals` table |
+| Volunteers | first and last name, municipality, photo, 6-digit login code | `users` table + uploads folder |
+| Admins | first and last name, login name, password hash | `users` table |
+| Everyone who logs in | session id + expiry | `sessions` table, `sid` cookie |
+
+Good already: no analytics or tracking, no third-party fonts or CDNs, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). No cookie banner is needed.
+
+**High priority**
+- [ ] **No privacy notice.** `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
+- [ ] **Rental data is kept forever and can't be managed.** Nothing deletes rows from `rentals`. There is no endpoint to view, export, correct or delete them, so we can't answer an access or deletion request (art. 15–17) or apply a retention period (art. 5(1)(e)). Deleting a buggy also cascade-deletes its rentals, without anyone noticing.
+- [ ] **Volunteer photos are public.** `/api/uploads` is mounted before `loadUser` in `Backend/src/routes/index.js`, so anyone with the URL can open a photo without logging in. Put it behind a login.
+- [ ] **Weak volunteer login.** A 6-digit code is the only credential (1 million possibilities). The rate limit is 10 attempts per IP per 15 minutes, and `trust proxy` is not set, so behind a reverse proxy everyone shares one IP: legitimate users all get locked out together, while an attacker with many IPs isn't stopped (art. 32).
+
+**Medium priority**
+- [ ] Admins see every volunteer's login code in plain text (`serializeVolunteer`, volunteer list). The code works like a password, so it should not be readable afterwards.
+- [ ] Expired sessions are never deleted. The dashboard's "used" count reads them, so it is effectively a permanent log of who ever logged in. Add a cleanup step and track "used" another way.
+- [ ] No security headers (helmet, HSTS, CSP).
+- [ ] No data export for volunteers (art. 15/20). Deleting a volunteer works correctly: user, sessions and photo are removed, and their rentals keep `volunteer_id = NULL`.
+
+**Minor**
+- [ ] `Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).
+- [ ] `Frontend/.env` and `.env.production` are committed. They are fine now (only the public API URL), but never put secrets in them.
+- [ ] The database and uploads are not encrypted. Check that the hosting disk is.
+
+**Ask the client (not code)**
+- [ ] Roles: Arlette is most likely the controller and the host (`arch-box.net`) a processor, so a data processing agreement is needed (art. 28).
+- [ ] Register of processing activities (art. 30) and the legal basis for rentals (probably legitimate interest, or performing the loan agreement).
+- [ ] Retention period for rentals, e.g. delete N months after the buggy is returned.
+- [ ] Procedure for a data breach (art. 33).
