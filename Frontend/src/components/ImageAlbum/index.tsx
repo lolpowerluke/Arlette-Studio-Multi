@@ -38,9 +38,9 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
         </figure>
       ))}
 
-      {images.length === 0 && (
-        <div className={`${s.frame} ${s.empty}`} aria-hidden="true" />
-      )}
+      {/*{images.length === 0 && (*/}
+      {/*  <div className={`${s.frame} ${s.empty}`} aria-hidden="true" />*/}
+      {/*)}*/}
 
       {onUpload && (
         <>
@@ -57,10 +57,10 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
           />
           <button
             type="button"
-            className="btn btnOutline"
+            className="addImgBtn"
             onClick={() => fileInput.current?.click()}
           >
-            Afbeelding toevoegen
+            <img src="/assets/plus_icon.svg"/>
           </button>
         </>
       )}

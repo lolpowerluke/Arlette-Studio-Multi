@@ -83,3 +83,10 @@
     color: var(--button-bg);
     border-color: var(--button-bg);
 }
+
+.addImgBtn{
+    outline: none;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}

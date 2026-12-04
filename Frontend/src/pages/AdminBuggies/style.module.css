@@ -14,20 +14,6 @@
   flex-shrink: 0;
 }
 
-.settings {
-  padding: 1.5rem;
-  border-radius: 24px;
-  background-color: var(--accent-yellow);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  h2 {
-    margin: 0;
-    font-size: 1.1rem;
-  }
-}
-
 .results {
   flex: 1;
   min-width: 0;
@@ -59,12 +45,6 @@
 
 .message {
   padding: 1rem 0;
-}
-
-.saved {
-  color: var(--dark);
-  font-weight: 600;
-  margin: 0;
 }
 
 @media (max-width: 900px) {
