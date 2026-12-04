@@ -1,0 +1,91 @@
+import { before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import request from 'supertest';
+import { app } from './setup.js';
+
+const admin = request.agent(app);
+const volunteer = request.agent(app);
+
+const input = (overrides = {}) => ({
+  intakeId: 'INT-001',
+  name: 'Fox 5',
+  type: 'onderstel',
+  brand: 'bugaboo',
+  model: 'Fox 5',
+  color: 'grijs',
+  seatType: 'omkeerbaar',
+  status: 'beschikbaar',
+  zone: '1A',
+  maxWeightKg: 22,
+  maxRentalMonths: 12,
+  features: ['opvouwbaar'],
+  compatibleWith: [],
+  pricePerDay: 0.5,
+  description: 'Mooi exemplaar',
+  isNew: false,
+  ...overrides,
+});
+
+before(async () => {
+  assert.equal((await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' })).status, 200);
+  assert.equal((await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' })).status, 200);
+});
+
+describe('product fiche', () => {
+  test('stores every fiche field, brand in its canonical spelling', async () => {
+    const res = await admin.post('/api/buggies').send(input());
+    assert.equal(res.status, 201);
+    assert.equal(res.body.brand, 'Bugaboo');
+    assert.equal(res.body.intakeId, 'INT-001');
+    assert.equal(res.body.type, 'onderstel');
+    assert.equal(res.body.seatType, 'omkeerbaar');
+    assert.equal(res.body.pricePerDay, 0.5);
+    assert.match(res.body.code, /^\d{10}$/);
+  });
+
+  test('rejects unknown brand, type and colour', async () => {
+    const res = await admin.post('/api/buggies').send(input({ brand: 'Nope', type: 'fiets', color: 'paars' }));
+    assert.equal(res.status, 400);
+    assert.deepEqual(Object.keys(res.body.error.fields).sort(), ['brand', 'color', 'type']);
+  });
+
+  test('"past met" is mutual and cleaned up on delete', async () => {
+    const a = (await admin.post('/api/buggies').send(input({ type: 'onderstel' }))).body;
+    const b = (await admin.post('/api/buggies').send(input({ type: 'draagmand', compatibleWith: [a.id] }))).body;
+    assert.deepEqual(b.compatibleWith, [a.id]);
+    assert.deepEqual((await admin.get(`/api/buggies/${a.id}`)).body.compatibleWith, [b.id]);
+
+    const list = await volunteer.get(`/api/buggies/${a.id}/compatible`);
+    assert.deepEqual(list.body.map((x) => x.id), [b.id]);
+
+    const self = await admin.put(`/api/buggies/${a.id}`).send(input({ compatibleWith: [a.id] }));
+    assert.equal(self.status, 400);
+
+    assert.equal((await admin.delete(`/api/buggies/${b.id}`)).status, 204);
+    assert.deepEqual((await admin.get(`/api/buggies/${a.id}`)).body.compatibleWith, []);
+  });
+});
+
+describe('brands', () => {
+  test('seeded with the default list, admin-only changes', async () => {
+    const res = await volunteer.get('/api/brands');
+    assert.ok(res.body.some((b) => b.name === 'Bébéconfort'));
+    assert.equal((await volunteer.post('/api/brands').send({ name: 'X' })).status, 403);
+  });
+
+  test('add, reject duplicate, rename carries over to buggies, delete only when unused', async () => {
+    const brand = (await admin.post('/api/brands').send({ name: ' Joie ' })).body;
+    assert.equal(brand.name, 'Joie');
+    assert.equal((await admin.post('/api/brands').send({ name: 'joie' })).status, 400);
+
+    const buggy = (await admin.post('/api/buggies').send(input({ brand: 'Joie' }))).body;
+    assert.equal((await admin.delete(`/api/brands/${brand.id}`)).status, 409);
+
+    const renamed = await admin.put(`/api/brands/${brand.id}`).send({ name: 'Joie Baby' });
+    assert.equal(renamed.body.buggyCount, 1);
+    assert.equal((await admin.get(`/api/buggies/${buggy.id}`)).body.brand, 'Joie Baby');
+
+    await admin.delete(`/api/buggies/${buggy.id}`);
+    assert.equal((await admin.delete(`/api/brands/${brand.id}`)).status, 204);
+  });
+});

@@ -1,5 +1,5 @@
 import { api, apiUrl } from "./client";
-import type { Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "./types";
+import type { Brand, Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
@@ -29,6 +29,27 @@ export function getBuggy(id: number): Promise<Buggy> {
 
 export function getRelatedBuggies(id: number): Promise<Buggy[]> {
   return api<Buggy[]>(`/api/buggies/${id}/related`);
+}
+
+/** "Past met": the buggies this one fits with (visible to the current user). */
+export function getCompatibleBuggies(id: number): Promise<Buggy[]> {
+  return api<Buggy[]>(`/api/buggies/${id}/compatible`);
+}
+
+export function getBrands(): Promise<Brand[]> {
+  return api<Brand[]>("/api/brands");
+}
+
+export function createBrand(name: string): Promise<Brand> {
+  return api<Brand>("/api/brands", { method: "POST", json: { name } });
+}
+
+export function renameBrand(id: number, name: string): Promise<Brand> {
+  return api<Brand>(`/api/brands/${id}`, { method: "PUT", json: { name } });
+}
+
+export function deleteBrand(id: number): Promise<void> {
+  return api<void>(`/api/brands/${id}`, { method: "DELETE" });
 }
 
 export function createBuggy(input: BuggyInput): Promise<Buggy> {

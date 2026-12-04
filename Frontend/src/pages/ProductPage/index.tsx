@@ -1,5 +1,5 @@
-import { useParams } from "react-router-dom";
-import { getBuggy, getRelatedBuggies, getSettings } from "@/api";
+import { Link, useParams } from "react-router-dom";
+import { getBuggy, getCompatibleBuggies, getRelatedBuggies, getSettings } from "@/api";
 import BuggyCard from "@/components/BuggyCard";
 import BuggyFrame from "@/components/BuggyFrame";
 import BackButton from "@/components/BackButton";
@@ -7,7 +7,17 @@ import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
 import RentalForm from "./RentalForm";
 import { useApi } from "@/hooks/useApi";
-import { featureLabels, formatRentalMonths, statusChipClass, statusLabels } from "@/lib/labels";
+import { formatEuros } from "@/lib/format";
+import {
+  colorLabels,
+  featureLabels,
+  formatRentalMonths,
+  formatWeight,
+  publicStatusLabels,
+  seatTypeLabels,
+  statusChipClass,
+  typeLabels,
+} from "@/lib/labels";
 import s from "./style.module.css";
 
 export default function ProductPage() {
@@ -24,6 +34,10 @@ export default function ProductPage() {
   );
   const { data: related } = useApi(
     () => (valid ? getRelatedBuggies(buggyId) : Promise.resolve([])),
+    [buggyId, valid],
+  );
+  const { data: compatible } = useApi(
+    () => (valid ? getCompatibleBuggies(buggyId) : Promise.resolve([])),
     [buggyId, valid],
   );
   const { data: settings } = useApi(getSettings, []);
@@ -62,8 +76,34 @@ export default function ProductPage() {
             )}
             <dl className={s.specs}>
               <div>
-                <dt>Max Gewicht:</dt>
-                <dd>{buggy.maxWeightKg}kg</dd>
+                <dt>Type:</dt>
+                <dd>{typeLabels[buggy.type]}</dd>
+              </div>
+              <div>
+                <dt>Merk:</dt>
+                <dd>{buggy.brand}</dd>
+              </div>
+              {buggy.model && (
+                <div>
+                  <dt>Model:</dt>
+                  <dd>{buggy.model}</dd>
+                </div>
+              )}
+              {buggy.color && (
+                <div>
+                  <dt>Kleur:</dt>
+                  <dd>{colorLabels[buggy.color]}</dd>
+                </div>
+              )}
+              {buggy.seatType && (
+                <div>
+                  <dt>Zitje:</dt>
+                  <dd>{seatTypeLabels[buggy.seatType]}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Draagt:</dt>
+                <dd>{formatWeight(buggy.maxWeightKg)}</dd>
               </div>
               <div>
                 <dt>Max Huurtijd:</dt>
@@ -79,13 +119,20 @@ export default function ProductPage() {
           <section className={s.rental} aria-label="Reserveer deze buggy">
             <header className={s.title}>
               <h1>{buggy.name}</h1>
-              <p>{buggy.brand}</p>
+              <p>{[buggy.brand, buggy.model].filter(Boolean).join(" ")}</p>
               {buggy.status !== "beschikbaar" && (
                 <span className={`chip ${statusChipClass[buggy.status]}`}>
-                  {statusLabels[buggy.status]}
+                  {publicStatusLabels[buggy.status]}
                 </span>
               )}
+              {buggy.pricePerDay > 0 && (
+                <p className={s.price}>€ {formatEuros(buggy.pricePerDay)} per dag</p>
+              )}
             </header>
+            {buggy.description && <p className={s.description}>{buggy.description}</p>}
+            <p className={s.excluded} role="note">
+              <strong>Niet inbegrepen:</strong> accessoires en adapters
+            </p>
             {settings ? (
               <RentalForm buggyId={buggy.id} buggyName={buggy.name} bufferDays={bufferDays} />
             ) : (
@@ -99,6 +146,21 @@ export default function ProductPage() {
               <ul>
                 {buggy.features.map((feature) => (
                   <li key={feature}>{featureLabels[feature]}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {compatible && compatible.length > 0 && (
+            <section className={s.features}>
+              <h2>Past met</h2>
+              <ul>
+                {compatible.map((other) => (
+                  <li key={other.id}>
+                    <Link to={`/buggy/${other.id}`}>
+                      {other.name} ({typeLabels[other.type].toLowerCase()})
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </section>

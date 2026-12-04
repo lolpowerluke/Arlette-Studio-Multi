@@ -12,8 +12,8 @@ export function listBuggies({ q, statuses, features, zone, isNew } = {}) {
   const params = [];
 
   if (q) {
-    where.push('(name LIKE ? OR brand LIKE ?)');
-    params.push(`%${q}%`, `%${q}%`);
+    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ?)');
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
   }
   if (statuses?.length) {
     where.push(`status IN (${statuses.map(() => '?').join(', ')})`);
@@ -38,23 +38,54 @@ export function listBuggies({ q, statuses, features, zone, isNew } = {}) {
     .map(serializeBuggy);
 }
 
-export function createBuggy(input) {
-  const code = uniqueCode(db, 'buggies', 'code', 10);
-  const { lastInsertRowid } = db.prepare(`
-    INSERT INTO buggies (code, name, brand, status, zone, max_weight_kg, max_rental_months, features, is_new)
-    VALUES (@code, @name, @brand, @status, @zone, @maxWeightKg, @maxRentalMonths, @features, @isNew)
-  `).run({ ...toRow(input), code });
-  return findBuggy(lastInsertRowid);
+/** Buggies listed in `ids`, in id order. */
+export function findBuggies(ids) {
+  if (!ids.length) return [];
+  return db.prepare(`SELECT * FROM buggies WHERE id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`)
+    .all(...ids)
+    .map(serializeBuggy);
 }
 
-export function updateBuggy(id, input) {
+export function existingIds(ids) {
+  return findBuggies(ids).map((b) => b.id);
+}
+
+export const createBuggy = db.transaction((input) => {
+  const code = uniqueCode(db, 'buggies', 'code', 10);
+  const { lastInsertRowid } = db.prepare(`
+    INSERT INTO buggies (code, intake_id, name, type, brand, model, color, seat_type, status, zone,
+      max_weight_kg, max_rental_months, features, compatible_with, price_per_day, description, is_new)
+    VALUES (@code, @intakeId, @name, @type, @brand, @model, @color, @seatType, @status, @zone,
+      @maxWeightKg, @maxRentalMonths, @features, @compatibleWith, @pricePerDay, @description, @isNew)
+  `).run({ ...toRow(input), code });
+  const id = Number(lastInsertRowid);
+  syncCompatible(id, input.compatibleWith);
+  return findBuggy(id);
+});
+
+export const updateBuggy = db.transaction((id, input) => {
   db.prepare(`
-    UPDATE buggies SET name = @name, brand = @brand, status = @status, zone = @zone,
-      max_weight_kg = @maxWeightKg, max_rental_months = @maxRentalMonths,
-      features = @features, is_new = @isNew
+    UPDATE buggies SET intake_id = @intakeId, name = @name, type = @type, brand = @brand,
+      model = @model, color = @color, seat_type = @seatType, status = @status, zone = @zone,
+      max_weight_kg = @maxWeightKg, max_rental_months = @maxRentalMonths, features = @features,
+      compatible_with = @compatibleWith, price_per_day = @pricePerDay, description = @description,
+      is_new = @isNew
     WHERE id = @id
   `).run({ ...toRow(input), id });
+  syncCompatible(id, input.compatibleWith);
   return findBuggy(id);
+});
+
+// "Past met" is mutual: keep every other buggy's list in step with this one's.
+function syncCompatible(id, ids) {
+  const wanted = new Set(ids);
+  const setList = db.prepare('UPDATE buggies SET compatible_with = ? WHERE id = ?');
+  for (const other of db.prepare('SELECT id, compatible_with FROM buggies WHERE id != ?').all(id)) {
+    const list = JSON.parse(other.compatible_with).filter((x) => x !== id);
+    if (wanted.has(other.id)) list.push(id);
+    const next = JSON.stringify(list.sort((a, b) => a - b));
+    if (next !== other.compatible_with) setList.run(next, other.id);
+  }
 }
 
 export function setBuggyStatus(id, status) {
@@ -66,19 +97,28 @@ export function setBuggyImages(id, images) {
   return findBuggy(id);
 }
 
-export function deleteBuggy(id) {
+export const deleteBuggy = db.transaction((id) => {
+  syncCompatible(id, []);
   db.prepare('DELETE FROM buggies WHERE id = ?').run(id);
-}
+});
 
 function toRow(input) {
   return {
+    intakeId: (input.intakeId ?? '').trim(),
     name: input.name.trim(),
+    type: input.type,
     brand: input.brand.trim(),
+    model: (input.model ?? '').trim(),
+    color: input.color ?? null,
+    seatType: input.seatType ?? null,
     status: input.status,
     zone: input.zone.trim(),
     maxWeightKg: input.maxWeightKg,
     maxRentalMonths: input.maxRentalMonths,
     features: JSON.stringify([...new Set(input.features)]),
+    compatibleWith: JSON.stringify([...new Set(input.compatibleWith)].sort((a, b) => a - b)),
+    pricePerDay: Math.round(input.pricePerDay * 100) / 100,
+    description: (input.description ?? '').trim(),
     isNew: input.isNew ? 1 : 0,
   };
 }

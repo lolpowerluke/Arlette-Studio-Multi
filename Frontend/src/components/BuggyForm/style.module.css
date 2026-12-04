@@ -42,6 +42,65 @@
   }
 }
 
+.field textarea {
+  padding: 5px;
+  border: 2px solid var(--input-border);
+  border-radius: 5px;
+  background: var(--input-bg);
+  color: var(--txt-dark);
+  font: inherit;
+  resize: vertical;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 2px solid var(--input-border);
+  border-radius: 5px;
+
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  small {
+    opacity: 0.6;
+  }
+}
+
 .fieldError {
   color: #b3261e;
   font-size: 0.85rem;

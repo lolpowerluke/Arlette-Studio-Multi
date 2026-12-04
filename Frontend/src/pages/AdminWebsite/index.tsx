@@ -13,6 +13,7 @@ import FormField from "@/components/FormField";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
+import BrandManager from "./BrandManager";
 import s from "./style.module.css";
 
 // Dutch labels for the seven "Website-Kleuren" (order = Figma order).
@@ -26,7 +27,7 @@ const THEME_FIELDS: [keyof Theme, string][] = [
   ["accent2", "Accent 2"],
 ];
 
-/** "Overzicht Website": buffer periode, minimum prijs, 7 kleuren. */
+/** "Overzicht Website": buffer periode, minimum prijs, 7 kleuren, merkenlijst. */
 export default function AdminWebsite() {
   const navigate = useNavigate();
   const { refresh: refreshTheme } = useTheme();
@@ -168,6 +169,8 @@ export default function AdminWebsite() {
           </div>
         </form>
         )}
+
+        <BrandManager />
       </Container>
     </main>
   );
