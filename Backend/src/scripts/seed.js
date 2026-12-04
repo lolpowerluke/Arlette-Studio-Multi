@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import env from '../utils/env.js';
 import db, { migrate } from '../config/db.js';
 import { setSetting } from '../models/settings.js';
-import { uniqueCode } from '../utils/codes.js';
+import { createBuggy } from '../models/buggies.js';
 
 if (!env.admin.password) {
   console.error('Set ADMIN_PASSWORD in .env before seeding');
@@ -18,16 +18,16 @@ const volunteers = [
 ];
 
 const buggies = [
-  ['Belino Prima', 'AroTeam', 'beschikbaar', '1A', 15, 12, ['opvouwbaar', 'kan_in_auto', 'extra_opbergruimte'], 1],
-  ['Oxford Cabin Lightweight Travel Stroller', 'Maxi-Cosi', 'beschikbaar', '1B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'trap_stoeprandvriendelijk'], 0],
-  ['Lara 2', 'Maxi-Cosi', 'uitgeleend', '1A', 22, 6, ['opvouwbaar', 'kan_in_auto'], 0],
-  ['Fame', 'Joie', 'beschikbaar', '2A', 15, 12, ['uitneembare_veiligheidsbeugel', 'afneembare_wasbare_bekleding'], 1],
-  ['Mytrax', 'Joie', 'beschikbaar', '2A', 22, 12, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte'], 0],
-  ['Fox 5', 'Bugaboo', 'beschikbaar', '2B', 22, 24, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte', 'afneembare_wasbare_bekleding'], 0],
-  ['Butterfly', 'Bugaboo', 'te_herstellen', '3A', 22, 12, ['opvouwbaar', 'kan_in_auto', 'uitneembare_veiligheidsbeugel'], 0],
-  ['Balios S Lux', 'Cybex', 'beschikbaar', '3A', 22, 12, ['trap_stoeprandvriendelijk', 'afneembare_wasbare_bekleding', 'extra_opbergruimte'], 1],
-  ['Eezy S Twist+ 2', 'Cybex', 'in_reparatie', '3B', 22, 6, ['opvouwbaar', 'uitneembare_veiligheidsbeugel'], 0],
-  ['Breeze', 'Thule', 'beschikbaar', '3B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'afneembare_wasbare_bekleding'], 0],
+  ['Mood', 'plooibuggy', 'Mutsy', 'beschikbaar', '1A', 15, 12, ['opvouwbaar', 'kan_in_auto', 'extra_opbergruimte'], 1],
+  ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'beschikbaar', '1B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'trap_stoeprandvriendelijk'], 0],
+  ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'uitgeleend', '1A', 22, 6, ['opvouwbaar', 'kan_in_auto'], 0],
+  ['Geo3', 'onderstel', 'Joolz', 'beschikbaar', '2A', 15, 12, ['uitneembare_veiligheidsbeugel', 'afneembare_wasbare_bekleding'], 1],
+  ['Aer2', 'onderstel', 'Joolz', 'beschikbaar', '2A', 22, 12, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte'], 0],
+  ['Fox 5', 'onderstel', 'Bugaboo', 'beschikbaar', '2B', 22, 24, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte', 'afneembare_wasbare_bekleding'], 0],
+  ['Butterfly', 'plooibuggy', 'Bugaboo', 'te_herstellen', '3A', 22, 12, ['opvouwbaar', 'kan_in_auto', 'uitneembare_veiligheidsbeugel'], 0],
+  ['Balios S Lux', 'zitje', 'Cybex', 'beschikbaar', '3A', 22, 12, ['trap_stoeprandvriendelijk', 'afneembare_wasbare_bekleding', 'extra_opbergruimte'], 1],
+  ['Eezy S Twist+ 2', 'zitje', 'Cybex', 'in_reparatie', '3B', 22, 6, ['opvouwbaar', 'uitneembare_veiligheidsbeugel'], 0],
+  ['Sleek Bassinet', 'draagmand', 'Thule', 'beschikbaar', '3B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'afneembare_wasbare_bekleding'], 0],
 ];
 
 // TODO: replace info texts with the Figma copy
@@ -61,15 +61,12 @@ const seed = db.transaction((passwordHash) => {
   `);
   for (const v of volunteers) insertVolunteer.run(...v);
 
-  const insertBuggy = db.prepare(`
-    INSERT INTO buggies (code, name, brand, status, zone, max_weight_kg, max_rental_months, features, is_new)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertBrand = db.prepare('INSERT OR IGNORE INTO brands (name) VALUES (?)');
-  for (const [name, brand, status, zone, weight, months, features, isNew] of buggies) {
-    insertBrand.run(brand);
-    const code = uniqueCode(db, 'buggies', 'code', 10);
-    insertBuggy.run(code, name, brand, status, zone, weight, months, JSON.stringify(features), isNew);
+  db.exec('UPDATE brands SET last_number = 0');
+  for (const [name, type, brand, status, zone, maxWeightKg, maxRentalMonths, features, isNew] of buggies) {
+    createBuggy({
+      name, type, brand, status, zone, maxWeightKg, maxRentalMonths, features, isNew,
+      compatibleWith: [], pricePerDay: 0,
+    });
   }
 
   const insertNeed = db.prepare('INSERT INTO needs (id, label, category, info, features) VALUES (?, ?, ?, ?, ?)');
