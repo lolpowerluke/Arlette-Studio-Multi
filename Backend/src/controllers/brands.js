@@ -1,10 +1,24 @@
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString } from '../utils/validate.js';
 import * as Brands from '../models/brands.js';
+import { defaultShort } from '../utils/codes.js';
 
-function readName(body) {
-  validate(body, { name: (v) => !isNonEmptyString(v) && 'Naam is verplicht' });
-  return body.name.trim();
+// Short is optional; derived from the name when missing
+function readInput(body, id) {
+  validate(body, {
+    name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
+    short: (v) =>
+      v !== undefined && !(typeof v === 'string' && /^[a-zA-Z0-9]{1,3}$/.test(v.trim())) &&
+      'Afkorting moet 1 tot 3 letters of cijfers zijn',
+  });
+  const name = body.name.trim();
+  if (body.short === undefined) {
+    const current = id && Brands.findBrand(id).short;
+    return { name, short: current ?? defaultShort(name, (s) => Brands.shortTaken(s, id)) };
+  }
+  const short = body.short.trim().toUpperCase();
+  if (Brands.shortTaken(short, id)) throw ApiError.validation({ short: 'Deze afkorting is al in gebruik' });
+  return { name, short };
 }
 
 function assertUnique(name, id) {
@@ -25,16 +39,16 @@ export function list(req, res) {
 }
 
 export function create(req, res) {
-  const name = readName(req.body);
+  const { name, short } = readInput(req.body);
   assertUnique(name);
-  res.status(201).json(Brands.createBrand(name));
+  res.status(201).json(Brands.createBrand(name, short));
 }
 
 export function update(req, res) {
   const brand = getBrand(req);
-  const name = readName(req.body);
+  const { name, short } = readInput(req.body, brand.id);
   assertUnique(name, brand.id);
-  res.json(Brands.renameBrand(brand.id, name));
+  res.json(Brands.updateBrand(brand.id, name, short));
 }
 
 export function remove(req, res) {

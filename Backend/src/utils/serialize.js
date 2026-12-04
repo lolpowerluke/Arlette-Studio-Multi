@@ -44,7 +44,3 @@ export function serializeBuggy(row) {
     createdAt: row.created_at,
   };
 }
-
-export function serializeNeed(row) {
-  return { ...toCamel(row), features: JSON.parse(row.features) };
-}

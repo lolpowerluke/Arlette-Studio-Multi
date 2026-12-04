@@ -1,11 +1,13 @@
-import { FEATURE_LABELS, TYPE_LABELS } from '../constants/buggy.js';
+import { TYPE_LABELS } from '../constants/buggy.js';
+import { listFeatures } from '../models/features.js';
 
 const escape = (value) =>
   String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function renderPassport(buggy) {
-  const features = buggy.features
-    .map((f) => `<li>${escape(FEATURE_LABELS[f] ?? f)}</li>`)
+  const features = listFeatures()
+    .filter((f) => buggy.features.includes(f.id))
+    .map((f) => `<li>${escape(f.label)}</li>`)
     .join('');
 
   return `<!DOCTYPE html>

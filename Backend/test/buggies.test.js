@@ -18,7 +18,7 @@ const input = (overrides = {}) => ({
   zone: '1A',
   maxWeightKg: 22,
   maxRentalMonths: 12,
-  features: ['opvouwbaar'],
+  features: [],
   compatibleWith: [],
   pricePerDay: 0.5,
   description: 'Mooi exemplaar',
@@ -40,7 +40,7 @@ describe('product fiche', () => {
     assert.equal(res.body.type, 'onderstel');
     assert.equal(res.body.seatType, 'omkeerbaar');
     assert.equal(res.body.pricePerDay, 0.5);
-    assert.match(res.body.code, /^\d{10}$/);
+    assert.match(res.body.code, /^ONBUG\d{3}$/);
   });
 
   test('rejects unknown brand, type and colour', async () => {

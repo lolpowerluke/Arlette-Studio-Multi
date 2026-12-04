@@ -1,9 +1,11 @@
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isPositiveNumber } from '../utils/validate.js';
 import {
-  BUGGY_STATUSES, BUGGY_FEATURES, BUGGY_TYPES, BUGGY_COLORS, SEAT_TYPES, HIDDEN_FOR_VOLUNTEER,
+  BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, HIDDEN_FOR_VOLUNTEER,
 } from '../constants/buggy.js';
 import { findBrandByName } from '../models/brands.js';
+import { findTypeByName } from '../models/types.js';
+import { isFeatureIdList } from '../models/features.js';
 import * as Buggies from '../models/buggies.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
 import { renderPassport } from '../views/passport.js';
@@ -28,12 +30,12 @@ function getVisibleBuggy(req) {
 const isOptionalString = (v) => v === undefined || typeof v === 'string';
 const isOptionalOneOf = (list) => (v) => v === undefined || v === null || list.includes(v);
 
-// Returns the input with the brand in its canonical spelling.
+// Returns the input with brand and type in canonical spelling.
 function validateInput(body, id) {
   validate(body, {
     intakeId: (v) => !isOptionalString(v) && 'Ongeldige intake ID',
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
-    type: (v) => !BUGGY_TYPES.includes(v) && 'Ongeldig buggy type',
+    type: (v) => !(isNonEmptyString(v) && findTypeByName(v)) && 'Ongeldig buggy type',
     brand: (v) =>
       (!isNonEmptyString(v) && 'Merk is verplicht') ||
       (!findBrandByName(v) && 'Onbekend merk, voeg het eerst toe aan de merkenlijst'),
@@ -49,11 +51,10 @@ function validateInput(body, id) {
     zone: (v) => !isNonEmptyString(v) && 'Zone is verplicht',
     maxWeightKg: (v) => !isPositiveNumber(v) && 'Max gewicht moet een positief getal zijn',
     maxRentalMonths: (v) => !(Number.isInteger(v) && v > 0) && 'Max uitleentijd moet een positief geheel getal zijn',
-    features: (v) =>
-      !(Array.isArray(v) && v.every((f) => BUGGY_FEATURES.includes(f))) && 'Ongeldige kenmerken',
+    features: (v) => !isFeatureIdList(v) && 'Ongeldige kenmerken',
     isNew: (v) => typeof v !== 'boolean' && 'Nieuw moet true of false zijn',
   });
-  return { ...body, brand: findBrandByName(body.brand).name };
+  return { ...body, brand: findBrandByName(body.brand).name, type: findTypeByName(body.type).name };
 }
 
 export function list(req, res) {
@@ -72,7 +73,7 @@ export function list(req, res) {
     q: q?.trim(),
     zone: zone?.trim(),
     statuses,
-    features: toList(req.query.features).filter((f) => BUGGY_FEATURES.includes(f)),
+    features: toList(req.query.features).map(Number).filter(Number.isInteger),
     isNew: parseBool(req.query.isNew),
   }));
 }

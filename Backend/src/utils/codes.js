@@ -14,3 +14,21 @@ export function uniqueCode(db, table, column, length) {
   while (exists.get(code));
   return code;
 }
+
+const letters = (name) => name.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+
+// First 2 letters, accents stripped
+export const typePrefix = (name) => letters(name).replace(/[0-9]/g, '').slice(0, 2);
+
+// First 3 letters, digit suffix if taken
+export function defaultShort(name, isTaken) {
+  const base = letters(name).slice(0, 3) || 'X';
+  if (!isTaken(base)) return base;
+  for (let i = 1; ; i++) {
+    const short = base.slice(0, 3 - String(i).length) + i;
+    if (!isTaken(short)) return short;
+  }
+}
+
+// e.g. PL + BUG + 001
+export const buggyCode = (prefix, short, number) => `${prefix}${short}${String(number).padStart(3, '0')}`;
