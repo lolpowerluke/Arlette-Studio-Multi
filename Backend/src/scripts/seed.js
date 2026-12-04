@@ -18,25 +18,36 @@ const volunteers = [
 ];
 
 const buggies = [
-  ['Mood', 'plooibuggy', 'Mutsy', 'beschikbaar', '1A', 15, 12, ['opvouwbaar', 'kan_in_auto', 'extra_opbergruimte'], 1],
-  ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'beschikbaar', '1B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'trap_stoeprandvriendelijk'], 0],
-  ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'uitgeleend', '1A', 22, 6, ['opvouwbaar', 'kan_in_auto'], 0],
-  ['Geo3', 'onderstel', 'Joolz', 'beschikbaar', '2A', 15, 12, ['uitneembare_veiligheidsbeugel', 'afneembare_wasbare_bekleding'], 1],
-  ['Aer2', 'onderstel', 'Joolz', 'beschikbaar', '2A', 22, 12, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte'], 0],
-  ['Fox 5', 'onderstel', 'Bugaboo', 'beschikbaar', '2B', 22, 24, ['zandstrand_geschikt', 'trap_stoeprandvriendelijk', 'extra_opbergruimte', 'afneembare_wasbare_bekleding'], 0],
-  ['Butterfly', 'plooibuggy', 'Bugaboo', 'te_herstellen', '3A', 22, 12, ['opvouwbaar', 'kan_in_auto', 'uitneembare_veiligheidsbeugel'], 0],
-  ['Balios S Lux', 'zitje', 'Cybex', 'beschikbaar', '3A', 22, 12, ['trap_stoeprandvriendelijk', 'afneembare_wasbare_bekleding', 'extra_opbergruimte'], 1],
-  ['Eezy S Twist+ 2', 'zitje', 'Cybex', 'in_reparatie', '3B', 22, 6, ['opvouwbaar', 'uitneembare_veiligheidsbeugel'], 0],
-  ['Sleek Bassinet', 'draagmand', 'Thule', 'beschikbaar', '3B', 22, 12, ['opvouwbaar', 'kan_in_auto', 'afneembare_wasbare_bekleding'], 0],
+  ['Mood', 'plooibuggy', 'Mutsy', 'beschikbaar', '1A', 15, 12, ['Opvouwbaar', 'Past in de auto', 'Extra opbergruimte'], 1],
+  ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'beschikbaar', '1B', 22, 12, ['Opvouwbaar', 'Past in de auto', 'Trap- en stoeprandvriendelijk'], 0],
+  ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'uitgeleend', '1A', 22, 6, ['Opvouwbaar', 'Past in de auto'], 0],
+  ['Geo3', 'onderstel', 'Joolz', 'beschikbaar', '2A', 15, 12, ['Uitneembare veiligheidsbeugel', 'Afneembare, wasbare bekleding'], 1],
+  ['Aer2', 'onderstel', 'Joolz', 'beschikbaar', '2A', 22, 12, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte'], 0],
+  ['Fox 5', 'onderstel', 'Bugaboo', 'beschikbaar', '2B', 22, 24, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte', 'Afneembare, wasbare bekleding'], 0],
+  ['Butterfly', 'plooibuggy', 'Bugaboo', 'te_herstellen', '3A', 22, 12, ['Opvouwbaar', 'Past in de auto', 'Uitneembare veiligheidsbeugel'], 0],
+  ['Balios S Lux', 'zitje', 'Cybex', 'beschikbaar', '3A', 22, 12, ['Trap- en stoeprandvriendelijk', 'Afneembare, wasbare bekleding', 'Extra opbergruimte'], 1],
+  ['Eezy S Twist+ 2', 'zitje', 'Cybex', 'in_reparatie', '3B', 22, 6, ['Opvouwbaar', 'Uitneembare veiligheidsbeugel'], 0],
+  ['Sleek Bassinet', 'draagmand', 'Thule', 'beschikbaar', '3B', 22, 12, ['Opvouwbaar', 'Past in de auto', 'Afneembare, wasbare bekleding'], 0],
 ];
 
-// TODO: replace info texts with the Figma copy
-const needs = [
-  ['ruimte', 'veel ruimte', 'draagmand', 'Een ruime zitting en extra opbergruimte voor alles wat je onderweg nodig hebt.', ['extra_opbergruimte']],
-  ['ondersteuning', 'meer ondersteuning', 'zitje', 'Een stevige zitting met veiligheidsbeugel die je kind goed ondersteunt.', ['uitneembare_veiligheidsbeugel', 'afneembare_wasbare_bekleding']],
-  ['wandelen', 'veel wandelen', 'wielen', 'Grote, stevige wielen die overal over rijden, ook over zand en stoepranden.', ['zandstrand_geschikt', 'trap_stoeprandvriendelijk']],
-  ['kort', 'korte afstanden', 'frame', 'Een lichte buggy die snel opvouwt en makkelijk in de auto past.', ['opvouwbaar', 'kan_in_auto']],
-];
+// Category → [label, info]. TODO: info texts from Figma
+const features = {
+  draagmand: [
+    ['Extra opbergruimte', 'Een ruime zitting en extra opbergruimte voor alles wat je onderweg nodig hebt.'],
+  ],
+  zitje: [
+    ['Uitneembare veiligheidsbeugel', 'Een stevige zitting met veiligheidsbeugel die je kind goed ondersteunt.'],
+    ['Afneembare, wasbare bekleding', 'Bekleding die je eraf haalt en wast.'],
+  ],
+  wielen: [
+    ['Geschikt voor zandstrand', 'Grote, stevige wielen die ook over zand rijden.'],
+    ['Trap- en stoeprandvriendelijk', 'Wielen die makkelijk over trappen en stoepranden gaan.'],
+  ],
+  frame: [
+    ['Opvouwbaar', 'Een lichte buggy die snel opvouwt.'],
+    ['Past in de auto', 'Past opgeplooid in de koffer van de auto.'],
+  ],
+};
 
 const theme = {
   background1: '#F4EFD7',
@@ -49,7 +60,7 @@ const theme = {
 };
 
 const seed = db.transaction((passwordHash) => {
-  db.exec('DELETE FROM rentals; DELETE FROM sessions; DELETE FROM buggies; DELETE FROM users; DELETE FROM needs; DELETE FROM settings;');
+  db.exec('DELETE FROM rentals; DELETE FROM sessions; DELETE FROM buggies; DELETE FROM users; DELETE FROM features; DELETE FROM feature_categories; DELETE FROM settings;');
 
   db.prepare(`
     INSERT INTO users (role, first_name, last_name, name, password_hash)
@@ -61,17 +72,21 @@ const seed = db.transaction((passwordHash) => {
   `);
   for (const v of volunteers) insertVolunteer.run(...v);
 
-  db.exec('UPDATE brands SET last_number = 0');
-  for (const [name, type, brand, status, zone, maxWeightKg, maxRentalMonths, features, isNew] of buggies) {
-    createBuggy({
-      name, type, brand, status, zone, maxWeightKg, maxRentalMonths, features, isNew,
-      compatibleWith: [], pricePerDay: 0,
-    });
+  const featureIds = {};
+  const insertCategory = db.prepare('INSERT INTO feature_categories (name) VALUES (?)');
+  const insertFeature = db.prepare('INSERT INTO features (category_id, label, info) VALUES (?, ?, ?)');
+  for (const [category, list] of Object.entries(features)) {
+    const categoryId = insertCategory.run(category).lastInsertRowid;
+    for (const [label, info] of list) featureIds[label] = Number(insertFeature.run(categoryId, label, info).lastInsertRowid);
   }
 
-  const insertNeed = db.prepare('INSERT INTO needs (id, label, category, info, features) VALUES (?, ?, ?, ?, ?)');
-  for (const [id, label, category, info, features] of needs) {
-    insertNeed.run(id, label, category, info, JSON.stringify(features));
+  db.exec('UPDATE brands SET last_number = 0');
+  for (const [name, type, brand, status, zone, maxWeightKg, maxRentalMonths, labels, isNew] of buggies) {
+    createBuggy({
+      name, type, brand, status, zone, maxWeightKg, maxRentalMonths, isNew,
+      features: labels.map((label) => featureIds[label]),
+      compatibleWith: [], pricePerDay: 0,
+    });
   }
 
   setSetting('bufferDays', 15);
