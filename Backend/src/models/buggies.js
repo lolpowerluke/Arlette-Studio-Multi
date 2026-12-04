@@ -1,6 +1,6 @@
 import db from '../config/db.js';
 import { serializeBuggy } from '../utils/serialize.js';
-import { uniqueCode } from '../utils/codes.js';
+import { buggyCode } from '../utils/codes.js';
 
 export function findBuggy(id) {
   const row = db.prepare('SELECT * FROM buggies WHERE id = ?').get(id);
@@ -12,8 +12,8 @@ export function listBuggies({ q, statuses, features, zone, isNew } = {}) {
   const params = [];
 
   if (q) {
-    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ?)');
-    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ?)');
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
   }
   if (statuses?.length) {
     where.push(`status IN (${statuses.map(() => '?').join(', ')})`);
@@ -50,8 +50,17 @@ export function existingIds(ids) {
   return findBuggies(ids).map((b) => b.id);
 }
 
+// Numbers per brand are never reused
+function nextCode(type, brand) {
+  const { prefix } = db.prepare('SELECT prefix FROM buggy_types WHERE name = ? COLLATE NOCASE').get(type);
+  const { short, last_number: n } = db.prepare(`
+    UPDATE brands SET last_number = last_number + 1 WHERE name = ? COLLATE NOCASE RETURNING short, last_number
+  `).get(brand);
+  return buggyCode(prefix, short, n);
+}
+
 export const createBuggy = db.transaction((input) => {
-  const code = uniqueCode(db, 'buggies', 'code', 10);
+  const code = nextCode(input.type, input.brand);
   const { lastInsertRowid } = db.prepare(`
     INSERT INTO buggies (code, intake_id, name, type, brand, model, color, seat_type, status, zone,
       max_weight_kg, max_rental_months, features, compatible_with, price_per_day, description, is_new)
