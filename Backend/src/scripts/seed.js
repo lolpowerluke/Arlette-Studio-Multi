@@ -65,7 +65,9 @@ const seed = db.transaction((passwordHash) => {
     INSERT INTO buggies (code, name, brand, status, zone, max_weight_kg, max_rental_months, features, is_new)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
+  const insertBrand = db.prepare('INSERT OR IGNORE INTO brands (name) VALUES (?)');
   for (const [name, brand, status, zone, weight, months, features, isNew] of buggies) {
+    insertBrand.run(brand);
     const code = uniqueCode(db, 'buggies', 'code', 10);
     insertBuggy.run(code, name, brand, status, zone, weight, months, JSON.stringify(features), isNew);
   }

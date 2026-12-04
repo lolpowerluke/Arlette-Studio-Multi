@@ -1,6 +1,9 @@
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isPositiveNumber } from '../utils/validate.js';
-import { BUGGY_STATUSES, BUGGY_FEATURES, HIDDEN_FOR_VOLUNTEER } from '../constants/buggy.js';
+import {
+  BUGGY_STATUSES, BUGGY_FEATURES, BUGGY_TYPES, BUGGY_COLORS, SEAT_TYPES, HIDDEN_FOR_VOLUNTEER,
+} from '../constants/buggy.js';
+import { findBrandByName } from '../models/brands.js';
 import * as Buggies from '../models/buggies.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
 import { renderPassport } from '../views/passport.js';
@@ -22,10 +25,26 @@ function getVisibleBuggy(req) {
   return buggy;
 }
 
-function validateInput(body) {
+const isOptionalString = (v) => v === undefined || typeof v === 'string';
+const isOptionalOneOf = (list) => (v) => v === undefined || v === null || list.includes(v);
+
+// Returns the input with the brand in its canonical spelling.
+function validateInput(body, id) {
   validate(body, {
+    intakeId: (v) => !isOptionalString(v) && 'Ongeldige intake ID',
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
-    brand: (v) => !isNonEmptyString(v) && 'Merk is verplicht',
+    type: (v) => !BUGGY_TYPES.includes(v) && 'Ongeldig buggy type',
+    brand: (v) =>
+      (!isNonEmptyString(v) && 'Merk is verplicht') ||
+      (!findBrandByName(v) && 'Onbekend merk, voeg het eerst toe aan de merkenlijst'),
+    model: (v) => !isOptionalString(v) && 'Ongeldig model',
+    color: (v) => !isOptionalOneOf(BUGGY_COLORS)(v) && 'Ongeldige kleur',
+    seatType: (v) => !isOptionalOneOf(SEAT_TYPES)(v) && 'Ongeldig type zitje',
+    compatibleWith: (v) =>
+      !(Array.isArray(v) && v.every((x) => Number.isInteger(x) && x !== id) &&
+        Buggies.existingIds([...new Set(v)]).length === new Set(v).size) && 'Ongeldige "past met" selectie',
+    pricePerDay: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
+    description: (v) => !isOptionalString(v) && 'Ongeldige omschrijving',
     status: (v) => !BUGGY_STATUSES.includes(v) && 'Ongeldige status',
     zone: (v) => !isNonEmptyString(v) && 'Zone is verplicht',
     maxWeightKg: (v) => !isPositiveNumber(v) && 'Max gewicht moet een positief getal zijn',
@@ -34,6 +53,7 @@ function validateInput(body) {
       !(Array.isArray(v) && v.every((f) => BUGGY_FEATURES.includes(f))) && 'Ongeldige kenmerken',
     isNew: (v) => typeof v !== 'boolean' && 'Nieuw moet true of false zijn',
   });
+  return { ...body, brand: findBrandByName(body.brand).name };
 }
 
 export function list(req, res) {
@@ -78,15 +98,19 @@ export function related(req, res) {
   res.json(scored.slice(0, 4).map(({ other }) => other));
 }
 
+/** "Past met": the buggies this one fits with that the user may see. */
+export function compatible(req, res) {
+  const buggy = getVisibleBuggy(req);
+  res.json(Buggies.findBuggies(buggy.compatibleWith).filter((b) => visibleFor(req.user, b)));
+}
+
 export function create(req, res) {
-  validateInput(req.body);
-  res.status(201).json(Buggies.createBuggy(req.body));
+  res.status(201).json(Buggies.createBuggy(validateInput(req.body)));
 }
 
 export function update(req, res) {
-  getVisibleBuggy(req);
-  validateInput(req.body);
-  res.json(Buggies.updateBuggy(Number(req.params.id), req.body));
+  const buggy = getVisibleBuggy(req);
+  res.json(Buggies.updateBuggy(buggy.id, validateInput(req.body, buggy.id)));
 }
 
 export function remove(req, res) {

@@ -57,6 +57,22 @@
   }
 }
 
+.title .price {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.description {
+  padding-bottom: 1.25rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.excluded {
+  padding-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
 .rentalForm {
   display: flex;
   flex-direction: column;
@@ -117,6 +133,10 @@
     border-radius: 999px;
     font-size: 0.85rem;
     color: var(--accent-pink);
+  }
+
+  a {
+    color: inherit;
   }
 }
 

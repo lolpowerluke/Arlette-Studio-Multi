@@ -81,6 +81,7 @@ export default function AdminBuggies() {
               buggies={allBuggies}
               role="admin"
               title="Admin Panel"
+              showRepairDetail
             />
 
             {loadedSettings && (

@@ -93,3 +93,95 @@
     grid-column: 1;
   }
 }
+
+.brands {
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 0 0 3rem;
+
+  h2 {
+    padding-bottom: 0.75rem;
+    font-size: 1.9rem;
+    font-weight: 600;
+  }
+
+  input {
+    box-sizing: border-box;
+    height: 38px;
+    font: inherit;
+  }
+}
+
+.hint {
+  padding-bottom: 1rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.brandAdd {
+  display: flex;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+
+  input {
+    flex: 1;
+    max-width: 320px;
+  }
+}
+
+.brandList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.5rem 2rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 38px;
+  }
+
+  li input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.brandName {
+  flex: 1;
+  font-weight: 600;
+
+  small {
+    padding-left: 0.4rem;
+    font-weight: 400;
+    opacity: 0.6;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

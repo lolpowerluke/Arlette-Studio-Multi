@@ -1,22 +1,41 @@
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  createBrand,
   createBuggy,
   deleteBuggy,
   deleteBuggyImage,
+  getBrands,
   getBuggyPassportUrl,
   updateBuggy,
   uploadBuggyImage,
 } from "@/api";
-import type { Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "@/api/types";
+import type {
+  Buggy,
+  BuggyColor,
+  BuggyFeature,
+  BuggyInput,
+  BuggyStatus,
+  BuggyType,
+  SeatType,
+} from "@/api/types";
 import BackButton from "@/components/BackButton";
 import BuggyFrame from "@/components/BuggyFrame";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
+import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
-import { featureLabels, statusLabels } from "@/lib/labels";
+import {
+  colorLabels,
+  featureLabels,
+  formatWeight,
+  seatTypeLabels,
+  statusLabels,
+  typeLabels,
+  WEIGHT_OPTIONS,
+} from "@/lib/labels";
 import s from "./style.module.css";
 
 const STATUSES: BuggyStatus[] = [
@@ -27,23 +46,44 @@ const STATUSES: BuggyStatus[] = [
 ];
 const RENTAL_MONTHS = [1, 3, 6, 12];
 const ALL_FEATURES = Object.keys(featureLabels) as BuggyFeature[];
+const TYPES = Object.keys(typeLabels) as BuggyType[];
+const COLORS = Object.keys(colorLabels) as BuggyColor[];
+const SEAT_TYPES = Object.keys(seatTypeLabels) as SeatType[];
 
 const EMPTY_INPUT: BuggyInput = {
+  intakeId: "",
   name: "",
+  type: "plooibuggy",
   brand: "",
+  model: "",
+  color: null,
+  seatType: null,
   status: "beschikbaar",
   zone: "",
   maxWeightKg: 15,
   maxRentalMonths: 12,
   features: [],
+  compatibleWith: [],
+  pricePerDay: 0,
+  description: "",
   isNew: false,
 };
+
+/** The editable part of a buggy, in EMPTY_INPUT's key order (so dirty-checking is stable). */
+function toInput(buggy: Buggy): BuggyInput {
+  return Object.fromEntries(
+    Object.keys(EMPTY_INPUT).map((key) => [key, buggy[key as keyof BuggyInput]]),
+  ) as unknown as BuggyInput;
+}
+
+const describeBuggy = (b: Buggy): string =>
+  [b.name, [b.brand, b.model].filter(Boolean).join(" "), typeLabels[b.type]].filter(Boolean).join(" · ");
 
 interface Props {
   mode: "add" | "edit";
   /** Edit mode only: the buggy being edited (prefill + album + paspoort). */
   buggy?: Buggy;
-  /** All buggies, to derive the brand dropdown options. */
+  /** All buggies, for the "Past met" checklist. */
   allBuggies?: Buggy[];
 }
 
@@ -55,8 +95,12 @@ interface Props {
 export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const navigate = useNavigate();
   const [input, setInput] = useState<BuggyInput>(
-    buggy ? { ...buggy } : EMPTY_INPUT,
+    buggy ? toInput(buggy) : EMPTY_INPUT,
   );
+  const { data: brandList } = useApi(getBrands, []);
+  const [addedBrands, setAddedBrands] = useState<string[]>([]);
+  const [newBrand, setNewBrand] = useState("");
+  const [brandError, setBrandError] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>(buggy?.images ?? []);
   const [customBrand, setCustomBrand] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -64,7 +108,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
 
-  const initialKey = buggy ? JSON.stringify({ ...buggy }) : JSON.stringify(EMPTY_INPUT);
+  const initialKey = JSON.stringify(buggy ? toInput(buggy) : EMPTY_INPUT);
   const dirty = JSON.stringify(input) !== initialKey;
 
   const set = (update: Partial<BuggyInput>): void => {
@@ -80,9 +124,39 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
     });
   };
 
-  // Brand dropdown options: known brands from the data + current value.
-  const brands = [...new Set(allBuggies.map((b) => b.brand))].sort();
-  if (buggy && !brands.includes(buggy.brand)) brands.unshift(buggy.brand);
+  const toggleCompatible = (id: number, checked: boolean): void => {
+    set({
+      compatibleWith: checked
+        ? [...input.compatibleWith, id]
+        : input.compatibleWith.filter((other) => other !== id),
+    });
+  };
+
+  // Brand dropdown: the admin-managed list (+ brands added here, + the current value).
+  const brands = [...new Set([...(brandList ?? []).map((b) => b.name), ...addedBrands])].sort(
+    (a, b) => a.localeCompare(b, "nl"),
+  );
+  if (input.brand && !brands.includes(input.brand)) brands.unshift(input.brand);
+
+  const addBrand = async (): Promise<void> => {
+    setBrandError(null);
+    try {
+      const created = await createBrand(newBrand);
+      setAddedBrands((prev) => [...prev, created.name]);
+      set({ brand: created.name });
+      setNewBrand("");
+      setCustomBrand(false);
+    } catch (err) {
+      setBrandError(errorFields(err)?.name ?? errorMessage(err));
+    }
+  };
+
+  const weights = WEIGHT_OPTIONS.includes(input.maxWeightKg)
+    ? WEIGHT_OPTIONS
+    : [...WEIGHT_OPTIONS, input.maxWeightKg].sort((a, b) => a - b);
+  const others = allBuggies
+    .filter((b) => b.id !== buggy?.id)
+    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 
   const submit = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
@@ -98,7 +172,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
         return;
       }
       const updated = await updateBuggy(buggy!.id, payload);
-      setInput({ ...updated });
+      setInput(toInput(updated));
       setSaved(true);
     } catch (err) {
       setGeneralError(errorMessage(err));
@@ -189,9 +263,26 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               </p>
             )}
           </fieldset>
+          <FormField
+            label="Prijs per dag (€)"
+            type="number"
+            min={0}
+            step="0.01"
+            required
+            value={input.pricePerDay}
+            error={fieldErrors.pricePerDay}
+            onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
+          />
         </div>
 
         <div className={s.column}>
+          <FormField
+            label="Intake ID"
+            placeholder="Code gekregen bij de donatie"
+            value={input.intakeId}
+            error={fieldErrors.intakeId}
+            onChange={(e) => set({ intakeId: e.target.value })}
+          />
           <FormField
             label="Buggy Naam"
             required
@@ -199,28 +290,57 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             error={fieldErrors.name}
             onChange={(e) => set({ name: e.target.value })}
           />
+          <SelectField
+            id="type"
+            label="Buggy type"
+            value={input.type}
+            error={fieldErrors.type}
+            options={TYPES.map((type) => [type, typeLabels[type]])}
+            onChange={(type) => set({ type: type as BuggyType })}
+          />
           <div className={s.field}>
-            <label htmlFor="brand">Buggy Merk</label>
+            <label htmlFor="brand">Merk</label>
             {customBrand ? (
-              <input
-                id="brand"
-                required
-                placeholder="Eigen merk"
-                value={input.brand}
-                onChange={(e) => set({ brand: e.target.value })}
-              />
+              <div className={s.inline}>
+                <input
+                  id="brand"
+                  placeholder="Nieuw merk"
+                  value={newBrand}
+                  onChange={(e) => setNewBrand(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void addBrand();
+                    }
+                  }}
+                />
+                <button
+                  className={s.linkButton}
+                  type="button"
+                  disabled={!newBrand.trim()}
+                  onClick={() => void addBrand()}
+                >
+                  Toevoegen
+                </button>
+                <button
+                  className={s.linkButton}
+                  type="button"
+                  onClick={() => {
+                    setCustomBrand(false);
+                    setBrandError(null);
+                  }}
+                >
+                  Annuleren
+                </button>
+              </div>
             ) : (
               <select
                 id="brand"
                 required
                 value={input.brand}
                 onChange={(e) => {
-                  if (e.target.value === "__custom__") {
-                    setCustomBrand(true);
-                    set({ brand: "" });
-                  } else {
-                    set({ brand: e.target.value });
-                  }
+                  if (e.target.value === "__custom__") setCustomBrand(true);
+                  else set({ brand: e.target.value });
                 }}
               >
                 <option value="" disabled>
@@ -231,34 +351,55 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
                     {brand}
                   </option>
                 ))}
-                <option value="__custom__">Anders…</option>
+                <option value="__custom__">+ Nieuw merk toevoegen…</option>
               </select>
             )}
-            {fieldErrors.brand && (
+            {(brandError ?? fieldErrors.brand) && (
               <p className={s.fieldError} role="alert">
-                {fieldErrors.brand}
+                {brandError ?? fieldErrors.brand}
               </p>
             )}
           </div>
-          <div className={s.field}>
-            <label htmlFor="status">Status</label>
-            <select
-              id="status"
-              value={input.status}
-              onChange={(e) => set({ status: e.target.value as BuggyStatus })}
-            >
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {statusLabels[status]}
-                </option>
-              ))}
-            </select>
-            {fieldErrors.status && (
-              <p className={s.fieldError} role="alert">
-                {fieldErrors.status}
-              </p>
-            )}
-          </div>
+          <FormField
+            label="Model"
+            value={input.model}
+            error={fieldErrors.model}
+            onChange={(e) => set({ model: e.target.value })}
+          />
+          <SelectField
+            id="color"
+            label="Kleur"
+            value={input.color ?? ""}
+            error={fieldErrors.color}
+            empty="Kies een kleur…"
+            options={COLORS.map((color) => [color, colorLabels[color]])}
+            onChange={(color) => set({ color: (color || null) as BuggyColor | null })}
+          />
+          <SelectField
+            id="seatType"
+            label="Type zitje"
+            value={input.seatType ?? ""}
+            error={fieldErrors.seatType}
+            empty="Niet van toepassing"
+            options={SEAT_TYPES.map((seat) => [seat, seatTypeLabels[seat]])}
+            onChange={(seat) => set({ seatType: (seat || null) as SeatType | null })}
+          />
+          <SelectField
+            id="weight"
+            label="Gewicht (draagt tot)"
+            value={String(input.maxWeightKg)}
+            error={fieldErrors.maxWeightKg}
+            options={weights.map((kg) => [String(kg), formatWeight(kg)])}
+            onChange={(kg) => set({ maxWeightKg: Number(kg) })}
+          />
+          <SelectField
+            id="status"
+            label="Beschikbaarheid"
+            value={input.status}
+            error={fieldErrors.status}
+            options={STATUSES.map((status) => [status, statusLabels[status]])}
+            onChange={(status) => set({ status: status as BuggyStatus })}
+          />
           <FormField
             label="Zone"
             required
@@ -266,15 +407,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             value={input.zone}
             error={fieldErrors.zone}
             onChange={(e) => set({ zone: e.target.value })}
-          />
-          <FormField
-            label="Max. Gewicht (kg)"
-            type="number"
-            min={1}
-            required
-            value={input.maxWeightKg}
-            error={fieldErrors.maxWeightKg}
-            onChange={(e) => set({ maxWeightKg: Number(e.target.value) })}
           />
         </div>
 
@@ -293,6 +425,48 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               ))}
             </div>
           </fieldset>
+
+          <fieldset className={s.section}>
+            <legend>Past met</legend>
+            {others.length === 0 ? (
+              <p className={s.albumNote}>Nog geen andere buggy's.</p>
+            ) : (
+              <div className={s.checklist}>
+                {others.map((other) => (
+                  <label key={other.id}>
+                    <input
+                      type="checkbox"
+                      checked={input.compatibleWith.includes(other.id)}
+                      onChange={(e) => toggleCompatible(other.id, e.target.checked)}
+                    />
+                    <span>
+                      {describeBuggy(other)} <small>({other.code})</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {fieldErrors.compatibleWith && (
+              <p className={s.fieldError} role="alert">
+                {fieldErrors.compatibleWith}
+              </p>
+            )}
+          </fieldset>
+
+          <div className={s.field}>
+            <label htmlFor="description">Omschrijving</label>
+            <textarea
+              id="description"
+              rows={5}
+              value={input.description}
+              onChange={(e) => set({ description: e.target.value })}
+            />
+            {fieldErrors.description && (
+              <p className={s.fieldError} role="alert">
+                {fieldErrors.description}
+              </p>
+            )}
+          </div>
 
           <fieldset className={s.section}>
             <legend>Badge</legend>
@@ -351,5 +525,37 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
         </form>
       </Container>
     </main>
+  );
+}
+
+interface SelectFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  options: [value: string, label: string][];
+  onChange: (value: string) => void;
+  error?: string;
+  /** Label of an empty first option ("" = no value); omit to make a value required. */
+  empty?: string;
+}
+
+function SelectField({ id, label, value, options, onChange, error, empty }: SelectFieldProps) {
+  return (
+    <div className={s.field}>
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {empty !== undefined && <option value="">{empty}</option>}
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p className={s.fieldError} role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

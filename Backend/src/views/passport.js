@@ -1,4 +1,4 @@
-import { FEATURE_LABELS } from '../constants/buggy.js';
+import { FEATURE_LABELS, TYPE_LABELS } from '../constants/buggy.js';
 
 const escape = (value) =>
   String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -27,9 +27,11 @@ export function renderPassport(buggy) {
 <body>
   <div class="card">
     <h1>${escape(buggy.name)}</h1>
-    <p class="brand">${escape(buggy.brand)}</p>
+    <p class="brand">${escape([buggy.brand, buggy.model].filter(Boolean).join(' '))}</p>
     <p>Buggy ID: <span class="code">${escape(buggy.code)}</span></p>
     <dl>
+      <dt>Type</dt><dd>${escape(TYPE_LABELS[buggy.type] ?? buggy.type)}</dd>
+      ${buggy.intakeId ? `<dt>Intake ID</dt><dd>${escape(buggy.intakeId)}</dd>` : ''}
       <dt>Zone</dt><dd>${escape(buggy.zone)}</dd>
       <dt>Max gewicht</dt><dd>${escape(buggy.maxWeightKg)} kg</dd>
       <dt>Max uitleentijd</dt><dd>${escape(buggy.maxRentalMonths)} maanden</dd>

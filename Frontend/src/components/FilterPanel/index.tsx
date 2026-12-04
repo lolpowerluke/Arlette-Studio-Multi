@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { Buggy, BuggyFeature, BuggyStatus, Role } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
 import { countActiveFilters } from "@/lib/filters";
-import { featureLabels, statusLabels } from "@/lib/labels";
+import { featureLabels, publicStatusLabels, statusLabels } from "@/lib/labels";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import SidebarFilter from "@/components/SidebarFilter";
 import s from "./style.module.css";
@@ -16,6 +16,8 @@ interface Props {
   buggies: Buggy[] | null;
   role: Role;
   title?: string;
+  /** Admin overview: list te_herstellen / in_reparatie apart instead of one "In herstel". */
+  showRepairDetail?: boolean;
 }
 
 // Backend never returns the repair statuses to a volunteer (HIDDEN_FOR_VOLUNTEER).
@@ -44,11 +46,19 @@ export default function FilterPanel({
   buggies,
   role,
   title = "Filters",
+  showRepairDetail = false,
 }: Props) {
   const bodyId = useId();
   const [open, setOpen] = useState(false);
 
   const statuses = STATUSES[role];
+  const labels = showRepairDetail ? statusLabels : publicStatusLabels;
+  // One option per distinct label; "In herstel" stands for both repair statuses.
+  const statusOptions = [...new Set(statuses.map((st) => labels[st]))].map((label) => ({
+    label,
+    values: statuses.filter((st) => labels[st] === label),
+  }));
+  const selectedStatuses = filters.status ?? [];
   const activeCount = countActiveFilters(filters);
   const count = (test: (buggy: Buggy) => boolean) => buggies?.filter(test).length;
   // Keep the selected zone listed, also when no buggy is in it any more.
@@ -90,14 +100,21 @@ export default function FilterPanel({
       <div id={bodyId} className={`${s.body} ${open ? s.bodyOpen : ""}`}>
         <SidebarFilter
           title="Beschikbaarheid"
-          filters={statuses.map((status) => ({
-            name: statusLabels[status],
-            amount: count((b) => b.status === status),
+          filters={statusOptions.map(({ label, values }) => ({
+            name: label,
+            amount: count((b) => values.includes(b.status)),
           }))}
-          selected={(filters.status ?? []).map((status) => statusLabels[status])}
+          selected={statusOptions
+            .filter(({ values }) => values.some((v) => selectedStatuses.includes(v)))
+            .map(({ label }) => label)}
           onToggle={(label) => {
-            const status = statuses.find((st) => statusLabels[st] === label);
-            if (status) onToggleValue("status", status);
+            const option = statusOptions.find((o) => o.label === label);
+            if (!option) return;
+            // Toggle the group as a whole, in one update.
+            const on = option.values.some((v) => selectedStatuses.includes(v));
+            const rest = selectedStatuses.filter((v) => !option.values.includes(v));
+            const next = on ? rest : [...rest, ...option.values];
+            onChange({ status: next.length ? next : undefined });
           }}
         />
 
