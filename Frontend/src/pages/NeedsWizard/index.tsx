@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getNeeds } from "@/api";
-import type { NeedOption } from "@/api/types";
+import { getFeatures } from "@/api";
+import type { Feature } from "@/api/types";
 import WizardBuggy, { type WizardHotspot } from "@/components/WizardBuggy";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
@@ -9,7 +9,7 @@ import { useApi } from "@/hooks/useApi";
 import { categoryLabel } from "@/lib/labels";
 import s from "./style.module.css";
 
-/** Hotspots for the categories the API offers; positions match the drawn buggy. */
+/** Hotspots for known category names (lower case); positions match the drawn buggy. */
 const HOTSPOT_POSITIONS: Record<string, { x: number; y: number }> = {
   draagmand: { x: 98, y: 58 },
   wielen: { x: 150, y: 106 },
@@ -18,16 +18,16 @@ const HOTSPOT_POSITIONS: Record<string, { x: number; y: number }> = {
 };
 
 export default function NeedsWizard() {
-  const { data: needs, error, loading } = useApi(getNeeds, []);
+  const { data: features, error, loading } = useApi(getFeatures, []);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<number[]>([]);
   const navigate = useNavigate();
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
-    for (const need of needs ?? []) seen.add(need.category);
+    for (const feature of features ?? []) seen.add(feature.category);
     return [...seen];
-  }, [needs]);
+  }, [features]);
 
   // Derived (not effect state): defaults to the first category while loading.
   const active = activeCategory ?? categories[0] ?? null;
@@ -35,35 +35,37 @@ export default function NeedsWizard() {
   const hotspots: WizardHotspot[] = useMemo(
     () =>
       categories
-        .filter((category) => HOTSPOT_POSITIONS[category])
+        .filter((category) => HOTSPOT_POSITIONS[category.toLowerCase()])
         .map((category) => ({
           category,
           label: categoryLabel(category),
-          ...HOTSPOT_POSITIONS[category],
+          ...HOTSPOT_POSITIONS[category.toLowerCase()],
         })),
     [categories],
   );
 
-  const needsForCategory = useMemo(
-    () => (needs ?? []).filter((need) => need.category === active),
-    [needs, active],
+  const featuresForCategory = useMemo(
+    () => (features ?? []).filter((feature) => feature.category === active),
+    [features, active],
   );
 
-  const selectedCategories = useMemo(() => {
-    const byId = new Map((needs ?? []).map((need) => [need.id, need]));
-    return new Set(
-      selected.map((id) => byId.get(id)?.category).filter((c): c is string => Boolean(c)),
-    );
-  }, [needs, selected]);
+  // One paragraph per category: every distinct explanation of its features.
+  const info = [...new Set(featuresForCategory.map((f) => f.info).filter(Boolean))].join(" ");
 
-  function toggleNeed(id: string) {
+  const selectedCategories = useMemo(() => {
+    return new Set(
+      (features ?? []).filter((f) => selected.includes(f.id)).map((f) => f.category),
+    );
+  }, [features, selected]);
+
+  function toggleFeature(id: number) {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((n) => n !== id) : [...prev, id],
     );
   }
 
   function handleSubmit() {
-    navigate(`/noden/resultaat?needs=${selected.join(",")}`);
+    navigate(`/noden/resultaat?features=${selected.join(",")}`);
   }
 
   return (
@@ -76,9 +78,9 @@ export default function NeedsWizard() {
         </p>
 
         {error && <p role="alert">{error}</p>}
-        {loading && <p>Noden laden…</p>}
+        {loading && <p>Kenmerken laden…</p>}
 
-        {needs && needs.length > 0 && (
+        {features && features.length > 0 && (
           <div className={s.layout}>
             <div className={s.stage}>
               <WizardBuggy
@@ -106,18 +108,18 @@ export default function NeedsWizard() {
               {active && (
                 <>
                   <h2>{categoryLabel(active)}</h2>
-                  <p className={s.info}>{needsForCategory[0]?.info}</p>
+                  <p className={s.info}>{info}</p>
 
                   <ul className={s.options}>
-                    {needsForCategory.map((need: NeedOption) => (
-                      <li key={need.id}>
+                    {featuresForCategory.map((feature: Feature) => (
+                      <li key={feature.id}>
                         <label className={s.option}>
                           <input
                             type="checkbox"
-                            checked={selected.includes(need.id)}
-                            onChange={() => toggleNeed(need.id)}
+                            checked={selected.includes(feature.id)}
+                            onChange={() => toggleFeature(feature.id)}
                           />
-                          <span>Ik wil graag… {need.label}</span>
+                          <span>Ik wil graag… {feature.label}</span>
                         </label>
                       </li>
                     ))}

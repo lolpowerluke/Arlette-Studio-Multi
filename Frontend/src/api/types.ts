@@ -12,14 +12,7 @@ export interface User {
 
 export type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
 
-export type BuggyFeature =
-  | "zandstrand_geschikt"
-  | "uitneembare_veiligheidsbeugel"
-  | "trap_stoeprandvriendelijk"
-  | "opvouwbaar"
-  | "kan_in_auto"
-  | "extra_opbergruimte"
-  | "afneembare_wasbare_bekleding";
+export type FeatureId = number;      // id from GET /api/features
 
 export type BuggyType = "plooibuggy" | "onderstel" | "draagmand" | "zitje";
 
@@ -41,7 +34,7 @@ export interface Buggy {
   zone: string;               // "1A"
   maxWeightKg: number;        // 15
   maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
-  features: BuggyFeature[];
+  features: FeatureId[];      // sorted ids
   compatibleWith: number[];   // "past met": buggy ids, kept mutual by the backend
   pricePerDay: number;        // euro per dag
   description: string;        // free text, "" = none
@@ -90,12 +83,13 @@ export interface DashboardStats {
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
-export interface NeedOption {        // the "Wat zijn uw noden?" wizard
-  id: string;                 // "ruimte"
-  label: string;              // "veel ruimte"
-  category: string;           // "draagmand" | "wielen" | ...
-  info: string;               // explanation text shown in the panel
-  features: BuggyFeature[];   // features this need maps to (used for matching)
+export interface Feature {           // a buggy feature = an option in the "Wat zijn uw noden?" wizard
+  id: FeatureId;
+  label: string;              // "Opvouwbaar"
+  info: string;               // explanation text shown in the panel, "" = none
+  categoryId: number;
+  category: string;           // category name: "draagmand" | "wielen" | ...
+  buggyCount: number;
 }
 
 export interface RentalRequest {

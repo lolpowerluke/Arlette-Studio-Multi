@@ -5,7 +5,7 @@ export * from "./theme";
 export * from "./settings";
 export * from "./dashboard";
 export * from "./buggies";
-export * from "./needs";
+export * from "./features";
 export * from "./rentals";
 export * from "./volunteers";
 export * from "./admins";

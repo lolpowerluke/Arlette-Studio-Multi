@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
+import type { BuggyStatus } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
 import { encodeFilters, parseFilters } from "@/lib/filters";
 
@@ -9,7 +9,7 @@ export interface UseBuggyFiltersResult {
   /** Merge a partial update into the URL state. */
   setFilters: (update: Partial<BuggyFilters>) => void;
   /** Toggle one value inside an array-valued filter (status/features). */
-  toggleValue: (key: "status" | "features", value: string) => void;
+  toggleValue: (key: "status" | "features", value: string | number) => void;
   /** Clear all filters. */
   resetFilters: () => void;
 }
@@ -31,7 +31,7 @@ export function useBuggyFilters(): UseBuggyFiltersResult {
   );
 
   const toggleValue = useCallback(
-    (key: "status" | "features", value: string) => {
+    (key: "status" | "features", value: string | number) => {
       setSearchParams(
         (prev) => {
           const next = { ...parseFilters(prev) };
@@ -42,9 +42,10 @@ export function useBuggyFilters(): UseBuggyFiltersResult {
               : [...current, value as BuggyStatus];
           } else {
             const current = next.features ?? [];
-            next.features = current.includes(value as BuggyFeature)
-              ? current.filter((v) => v !== value)
-              : [...current, value as BuggyFeature];
+            const id = Number(value);
+            next.features = current.includes(id)
+              ? current.filter((v) => v !== id)
+              : [...current, id];
           }
           return encodeFilters(next);
         },

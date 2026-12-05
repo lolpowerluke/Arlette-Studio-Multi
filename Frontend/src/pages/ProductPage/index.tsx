@@ -1,5 +1,5 @@
 import {Link, useParams} from "react-router-dom";
-import {getBuggy, getCompatibleBuggies, getRelatedBuggies, getSettings} from "@/api";
+import {getBuggy, getCompatibleBuggies, getFeatures, getRelatedBuggies, getSettings} from "@/api";
 import BuggyCard from "@/components/BuggyCard";
 import BuggyFrame from "@/components/BuggyFrame";
 import BackButton from "@/components/BackButton";
@@ -10,7 +10,6 @@ import {useApi} from "@/hooks/useApi";
 import {formatEuros} from "@/lib/format";
 import {
     colorLabels,
-    featureLabels,
     formatRentalMonths,
     formatWeight,
     publicStatusLabels,
@@ -41,6 +40,7 @@ export default function ProductPage() {
         [buggyId, valid],
     );
     const {data: settings} = useApi(getSettings, []);
+    const {data: features} = useApi(getFeatures, []);
 
     if (loading || !buggy) {
         return (
@@ -56,6 +56,7 @@ export default function ProductPage() {
     }
 
     const bufferDays = settings?.bufferDays ?? 0;
+    const buggyFeatures = features?.filter((feature) => buggy.features.includes(feature.id)) ?? [];
 
     return (
         <main>
@@ -142,12 +143,12 @@ export default function ProductPage() {
                         )}
                     </section>
 
-                    {buggy.features.length > 0 && (
+                    {buggyFeatures.length > 0 && (
                         <section className={s.features}>
                             <h2>Kenmerken Buggy</h2>
                             <ul>
-                                {buggy.features.map((feature) => (
-                                    <li key={feature}>{featureLabels[feature]}</li>
+                                {buggyFeatures.map((feature) => (
+                                    <li key={feature.id}>{feature.label}</li>
                                 ))}
                             </ul>
                         </section>

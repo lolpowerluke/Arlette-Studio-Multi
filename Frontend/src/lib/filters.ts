@@ -1,5 +1,5 @@
 // URL search-param codec for the catalogue filters (FilterPanel state lives in the URL).
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
+import type { BuggyStatus } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
 
 const STATUSES: BuggyStatus[] = [
@@ -7,16 +7,6 @@ const STATUSES: BuggyStatus[] = [
   "uitgeleend",
   "te_herstellen",
   "in_reparatie",
-];
-
-const FEATURES: BuggyFeature[] = [
-  "zandstrand_geschikt",
-  "uitneembare_veiligheidsbeugel",
-  "trap_stoeprandvriendelijk",
-  "opvouwbaar",
-  "kan_in_auto",
-  "extra_opbergruimte",
-  "afneembare_wasbare_bekleding",
 ];
 
 /** URL -> filters. Unknown or invalid values are dropped silently. */
@@ -31,9 +21,9 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   );
   if (status.length) filters.status = status;
 
-  const features = (params.get("features")?.split(",") ?? []).filter((f): f is BuggyFeature =>
-    (FEATURES as string[]).includes(f),
-  );
+  const features = (params.get("features")?.split(",") ?? [])
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id > 0);
   if (features.length) filters.features = features;
 
   const zone = params.get("zone")?.trim();

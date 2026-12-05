@@ -14,7 +14,6 @@ import {
 import type {
   Buggy,
   BuggyColor,
-  BuggyFeature,
   BuggyInput,
   BuggyStatus,
   BuggyType,
@@ -23,14 +22,12 @@ import type {
 import BackButton from "@/components/BackButton";
 import BuggyFrame from "@/components/BuggyFrame";
 import Container from "@/components/Container";
-import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
 import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
 import {
   colorLabels,
-  featureLabels,
   formatWeight,
   seatTypeLabels,
   statusLabels,
@@ -46,7 +43,6 @@ const STATUSES: BuggyStatus[] = [
   "in_reparatie",
 ];
 const RENTAL_MONTHS = [1, 3, 6, 12];
-const ALL_FEATURES = Object.keys(featureLabels) as BuggyFeature[];
 const TYPES = Object.keys(typeLabels) as BuggyType[];
 const COLORS = Object.keys(colorLabels) as BuggyColor[];
 const SEAT_TYPES = Object.keys(seatTypeLabels) as SeatType[];
@@ -126,14 +122,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const set = (update: Partial<BuggyInput>): void => {
     setInput((prev) => ({ ...prev, ...update }));
     setSaved(false);
-  };
-
-  const toggleFeature = (feature: BuggyFeature, checked: boolean): void => {
-    set({
-      features: checked
-        ? [...input.features, feature]
-        : input.features.filter((f) => f !== feature),
-    });
   };
 
   const toggleCompatible = (id: number, checked: boolean): void => {

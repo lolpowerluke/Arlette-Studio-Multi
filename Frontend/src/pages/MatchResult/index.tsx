@@ -9,13 +9,13 @@ import s from "./style.module.css";
 
 export default function MatchResult() {
   const [params] = useSearchParams();
-  const needs = useMemo(
-    () => (params.get("needs")?.split(",").filter(Boolean) ?? []),
+  const features = useMemo(
+    () => (params.get("features")?.split(",").map(Number).filter((id) => id > 0) ?? []),
     [params],
   );
-  const needsKey = needs.join(",");
+  const featuresKey = features.join(",");
 
-  const { data, error, loading } = useApi(() => match(needs), [needsKey]);
+  const { data, error, loading } = useApi(() => match(features), [featuresKey]);
 
   return (
     <main>

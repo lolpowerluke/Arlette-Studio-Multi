@@ -7,7 +7,7 @@ describe("filters codec", () => {
     const filters: BuggyFilters = {
       q: "Belino",
       status: ["beschikbaar", "in_reparatie"],
-      features: ["opvouwbaar", "kan_in_auto"],
+      features: [4, 5],
       zone: "1A",
       includeLent: true,
       isNew: false,
@@ -16,7 +16,7 @@ describe("filters codec", () => {
     expect(parsed).toEqual({
       q: "Belino",
       status: ["beschikbaar", "in_reparatie"],
-      features: ["opvouwbaar", "kan_in_auto"],
+      features: [4, 5],
       zone: "1A",
       includeLent: true,
       isNew: false,

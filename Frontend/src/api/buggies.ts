@@ -1,11 +1,11 @@
 import { api, apiUrl } from "./client";
-import type { Brand, Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "./types";
+import type { Brand, Buggy, BuggyInput, BuggyStatus, FeatureId } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
   q?: string;
   status?: BuggyStatus[];      // repeatable `status` param
-  features?: BuggyFeature[];   // sent comma separated
+  features?: FeatureId[];      // sent comma separated
   zone?: string;
   includeLent?: boolean;       // default false for vrijwilliger, ignored for admin
   isNew?: boolean;

@@ -1,8 +1,10 @@
 import { useId, useState } from "react";
-import type { Buggy, BuggyFeature, BuggyStatus, Role } from "@/api/types";
+import type { Buggy, BuggyStatus, Role } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
+import { getFeatures } from "@/api";
+import { useApi } from "@/hooks/useApi";
 import { countActiveFilters } from "@/lib/filters";
-import { featureLabels, publicStatusLabels, statusLabels } from "@/lib/labels";
+import { publicStatusLabels, statusLabels } from "@/lib/labels";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import SidebarFilter from "@/components/SidebarFilter";
 import s from "./style.module.css";
@@ -10,7 +12,7 @@ import s from "./style.module.css";
 interface Props {
   filters: BuggyFilters;
   onChange: (update: Partial<BuggyFilters>) => void;
-  onToggleValue: (key: "status" | "features", value: string) => void;
+  onToggleValue: (key: "status" | "features", value: string | number) => void;
   onReset: () => void;
   /** Every buggy this user may see, unfiltered: source of the options and counts. */
   buggies: Buggy[] | null;
@@ -25,8 +27,6 @@ const STATUSES: Record<Role, BuggyStatus[]> = {
   admin: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
   vrijwilliger: ["beschikbaar", "uitgeleend"],
 };
-
-const FEATURES = Object.keys(featureLabels) as BuggyFeature[];
 
 const CONDITIONS = [
   { name: "Nieuw", isNew: true },
@@ -50,6 +50,7 @@ export default function FilterPanel({
 }: Props) {
   const bodyId = useId();
   const [open, setOpen] = useState(false);
+  const { data: features } = useApi(getFeatures, []);
 
   const statuses = STATUSES[role];
   const labels = showRepairDetail ? statusLabels : publicStatusLabels;
@@ -156,12 +157,12 @@ export default function FilterPanel({
           <summary>Meer filters</summary>
 
           <fieldset className={s.group} aria-label="Kenmerken">
-            {FEATURES.map((feature) => (
+            {features?.map((feature) => (
               <FeatureCheckbox
-                key={feature}
-                feature={feature}
-                checked={(filters.features ?? []).includes(feature)}
-                onChange={() => onToggleValue("features", feature)}
+                key={feature.id}
+                label={feature.label}
+                checked={(filters.features ?? []).includes(feature.id)}
+                onChange={() => onToggleValue("features", feature.id)}
               />
             ))}
           </fieldset>
