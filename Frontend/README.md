@@ -1,78 +1,78 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React app for Arlette Studio Multi. For the overview and quickstart, see the [root README](../README.md).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React 19, TypeScript, Vite 8 with the React Compiler (through `@rolldown/plugin-babel`), react-router-dom 7, CSS modules, Vitest and ESLint.
 
-## React Compiler
+## Scripts
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server on http://localhost:5173 |
+| `pnpm build` | Type-checks (`tsc -b`), then builds to `dist/` |
+| `pnpm preview` | Serves the built `dist/` locally |
+| `pnpm lint` | ESLint |
+| `pnpm test` / `pnpm test:watch` | Vitest (node environment) |
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Backend connection
 
-## Expanding the ESLint configuration
+`VITE_API_URL` is the only setting:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Value | Effect |
+|---|---|
+| empty (default `.env`) | Local development: `/api` goes to `http://localhost:3000` |
+| e.g. `https://api.example.com` (no `/api` at the end) | Live backend, used by `dev` (through the proxy) and by `build` |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- In development Vite **proxies `/api`** to the backend, so the browser sees same-origin requests and the `sid` session cookie keeps working.
+- `.env.production` holds the live URL for builds. To keep working locally while `.env` points to the live backend, create `.env.local` with `VITE_API_URL=http://localhost:3000`.
+- Restart the dev server, or rebuild, after you change it. The value is **not secret**: it ends up in the public bundle.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+  main.tsx, App.tsx   entry and routes
+  api/                typed fetch client (client.ts) plus one module per resource; types.ts mirrors the API contract
+  pages/              one folder per screen (index.tsx + style.module.css)
+  components/         reusable UI (BuggyCard, FilterPanel, Modal, AccountForm, …)
+  context/            AuthContext (current user), ThemeProvider (site colours)
+  hooks/              useApi, useBuggyFilters
+  lib/                pure helpers: filters, format, labels, errors, routes (with tests)
+  css/                global styles and colour variables
+public/               static assets, .htaccess
 ```
+
+The `@` import alias points to `src/`.
+
+## Routes
+
+| Path | Access | Screen |
+|---|---|---|
+| `/login` | public | Login (admin or volunteer) |
+| `/catalogus` | logged in | Catalogue with filters |
+| `/noden`, `/noden/resultaat` | logged in | Needs wizard and matches |
+| `/buggy/:id` | logged in | Product page and rental request |
+| `/admin` | admin | Dashboard |
+| `/admin/website` | admin | Settings (buffer days, minimum price), website colours, brands |
+| `/admin/buggies`, `/nieuw`, `/:id` | admin | Buggy overview, add, edit |
+| `/admin/vrijwilligers`, `/nieuw`, `/:id` | admin | Accounts (add and edit open as dialogs over the overview) |
+
+`/` redirects to the user's home page (`ROLE_HOME` in `src/lib/routes.ts`). Access is enforced by `components/RequireRole.tsx`. Every page has its own `ErrorBoundary`.
+
+## Theming
+
+`ThemeProvider` loads `GET /api/theme` (public, checked again every 60 s) and writes the colours to CSS variables (`--bg-light`, `--accent-pink`, …). Admins change them under *Website-Kleuren*.
+
+## Deployment
+
+1. Set `VITE_API_URL` in `.env.production`.
+2. Run `pnpm build` and upload `dist/`.
+3. On Apache, `public/.htaccess` (copied into `dist/`) sends page URLs like `/catalogus` to `index.html`, but keeps missing `/api` and `/assets` URLs as 404s.
+
+The backend's `FRONTEND_URL` must include the site's origin for CORS.
+
+## More
+
+[TASKS.md](TASKS.md) has the API contract, the mocking agreement, endpoint status and open issues (accounts, product fiche, GDPR/AVG).
