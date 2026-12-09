@@ -159,7 +159,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
         <div className={s.columns}>
           <div className={s.fields}>
             <FormField
-              label="Naam"
+              label="Voornaam"
               required
               value={firstName}
               error={fieldErrors.firstName}

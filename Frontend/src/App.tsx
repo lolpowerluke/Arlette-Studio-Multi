@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import ErrorBoundary from "./components/ErrorBoundary";
 import RequireRole from "@/components/RequireRole";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
@@ -8,6 +8,16 @@ import Catalog from './pages/Catalog';
 import Header from './components/Header';
 import ThemeProvider from '@/context/ThemeProvider';
 import { ROLE_HOME } from '@/lib/routes';
+
+// white body bg while on admin pages
+function AdminBg() {
+  useEffect(() => {
+    const prev = document.body.style.background;
+    document.body.style.background = "#eee";
+    return () => { document.body.style.background = prev; };
+  }, []);
+  return <Outlet />;
+}
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));
@@ -74,15 +84,17 @@ function AppRoutes() {
 
             {/* admin only */}
             <Route element={<RequireRole role="admin" />}>
-              <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
-              <Route path="/admin/website" element={page("Website", AdminWebsite)} />
-              <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
-              <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
-              <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
-              <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)}>
-                {/* dialogs over the overview */}
-                <Route path="nieuw" element={page("Account aanmaken", VolunteerAdd)} />
-                <Route path=":id" element={page("Account", VolunteerEdit)} />
+              <Route element={<AdminBg />}>
+                <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
+                <Route path="/admin/website" element={page("Website", AdminWebsite)} />
+                <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
+                <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
+                <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
+                <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)}>
+                  {/* dialogs over the overview */}
+                  <Route path="nieuw" element={page("Account aanmaken", VolunteerAdd)} />
+                  <Route path=":id" element={page("Account", VolunteerEdit)} />
+                </Route>
               </Route>
             </Route>
           </Route>
