@@ -22,7 +22,7 @@ export default function CartPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const { min: minDate, max: maxDate } = startDateRange(settings);
-  const maxRentalDays = settings?.maxRentalDays ?? 0;
+  const maxRentalDays = settings?.maxRentalDays ?? Infinity; // no limit only while loading
   // Each item's months as allowed by its start date and the admin's "Max huurtermijn" (what the user sees and orders)
   const periods = cart.items.map((item) => {
     const options = rentalMonthOptions(item.maxRentalMonths, item.startDate, maxRentalDays);

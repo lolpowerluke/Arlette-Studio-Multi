@@ -4,7 +4,7 @@ import { validate, isIsoDate } from '../utils/validate.js';
 import { findBuggy } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
 import { allowedMonths } from '../constants/rental.js';
-import { getSetting } from '../models/settings.js';
+import { readSettings } from '../models/settings.js';
 import { visibleFor } from './buggies.js';
 import { contactRules } from './rentals.js';
 
@@ -16,7 +16,7 @@ function checkItems(items, user) {
 
   const fields = {};
   const seen = new Set();
-  const maxRentalDays = getSetting('maxRentalDays') ?? 0;
+  const { maxRentalDays } = readSettings();
   const checked = items.map((item, i) => {
     const key = (field) => `items.${i}.${field}`;
     const buggy = Number.isInteger(item?.buggyId) ? findBuggy(item.buggyId) : null;

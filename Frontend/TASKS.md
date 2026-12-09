@@ -86,8 +86,8 @@ type AdminInput = { firstName: string; lastName: string; name: string; password:
 
 interface Settings {
   bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
-  maxBufferDays: number;      // "Maximum buffer": latest start date = today + maxBufferDays (>= bufferDays; 0 = no limit)
-  maxRentalDays: number;      // "Max huurtermijn": a rental period may be at most this many days (0 = 365)
+  maxBufferDays: number;      // "Maximum buffer": how far ahead a rental may start; latest start date = today + maxBufferDays (>= bufferDays). Default 112 (16 weeks)
+  maxRentalDays: number;      // "Max huurtermijn": longest rental period in days; the cart offers only month counts that fit. Default 365
   minimumPrice: number;       // "Minimum prijs 15,60"
 }
 

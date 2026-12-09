@@ -87,8 +87,8 @@ type AdminInput = { firstName: string; lastName: string; name: string; password:
 
 interface Settings {
   bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
-  maxBufferDays: number;      // "Maximum buffer": latest start date = today + maxBufferDays (>= bufferDays; 0 = no limit)
-  maxRentalDays: number;      // "Max huurtermijn": a rental period may be at most this many days (0 = 365)
+  maxBufferDays: number;      // "Maximum buffer": how far ahead a rental may start; latest start date = today + maxBufferDays (>= bufferDays). Default 112 (16 weeks)
+  maxRentalDays: number;      // "Max huurtermijn": longest rental period in days; the cart offers only month counts that fit. Default 365
   minimumPrice: number;       // "Minimum prijs 15,60"
 }
 
@@ -269,6 +269,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
+- [x] Setting defaults (`13-settings-defaults`): `maxBufferDays` 112 and `maxRentalDays` 365 are written into `settings` when missing (`constants/settings.js`, read through `readSettings()` in `models/settings.js`), so "Overzicht Website", the cart and `POST /api/orders` all use the stored values. Restart the backend after pulling.
 - [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 
 ### 6. Volunteers (admin)

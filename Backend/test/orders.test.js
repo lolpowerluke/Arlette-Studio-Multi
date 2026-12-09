@@ -17,7 +17,6 @@ before(async () => {
   await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   setSetting('bufferDays', 15);
-  setSetting('maxBufferDays', 0);
   setSetting('maxRentalDays', 365);
   for (const maxRentalMonths of [24, 3]) {
     const res = await admin.post('/api/buggies').send({
@@ -32,7 +31,7 @@ test('allowedMonths follows the buggy and maxRentalDays', () => {
   assert.deepEqual(allowedMonths('2026-01-01', 24, 365), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.deepEqual(allowedMonths('2026-01-01', 24, 356), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.deepEqual(allowedMonths('2026-01-01', 3, 365), [1, 2, 3]);
-  assert.deepEqual(allowedMonths('2026-01-01', 12, 0).length, 12, '0 = default 365 days');
+  assert.deepEqual(allowedMonths('2026-01-01', 12, 20), [], 'shorter than a month');
 });
 
 test('addMonths clamps to the end of the month', () => {
@@ -71,13 +70,22 @@ test('the period is at least 1 month and within maxRentalDays', async () => {
 });
 
 test('the start date must be within maxBufferDays', async () => {
+  assert.ok((await orderOne(1, earliestStartDate(113))).body.error.fields['items.0.startDate'], 'default 112 days');
   setSetting('maxBufferDays', 60);
   try {
     assert.ok((await orderOne(1, earliestStartDate(61))).body.error.fields['items.0.startDate']);
     assert.equal((await orderOne(1, earliestStartDate(60))).status, 201);
   } finally {
-    setSetting('maxBufferDays', 0);
+    setSetting('maxBufferDays', 112);
   }
+});
+
+test('settings defaults are stored: 16 weeks max buffer, 365 days max period', async () => {
+  const stored = (key) => JSON.parse(db.prepare('SELECT value FROM settings WHERE key = ?').get(key).value);
+  assert.equal(stored('maxBufferDays'), 112);
+  assert.equal(stored('maxRentalDays'), 365);
+  const res = await volunteer.get('/api/settings');
+  assert.equal(res.body.maxBufferDays, 112);
 });
 
 test('an invalid item rejects the whole order', async () => {

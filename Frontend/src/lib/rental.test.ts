@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, daysBetween } from "./format";
+import { addMonths, daysBetween, minStartDate } from "./format";
 import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths } from "./rental";
 
 describe("rental period helpers", () => {
@@ -48,7 +48,7 @@ describe("rentalMonthOptions", () => {
     expect(rentalMonthOptions(24, "2026-01-01", 365)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     expect(rentalMonthOptions(24, "2026-01-01", 356)).toHaveLength(11);
     expect(rentalMonthOptions(3, "2026-01-01", 365)).toEqual([1, 2, 3]);
-    expect(rentalMonthOptions(24, "2026-01-01", 0)).toHaveLength(12); // 0 = default 365 days
+    expect(rentalMonthOptions(24, "2026-01-01", Infinity)).toHaveLength(24); // settings not loaded yet
     expect(rentalMonthOptions(12, "2026-01-01", 20)).toEqual([]);
   });
 
@@ -58,9 +58,10 @@ describe("rentalMonthOptions", () => {
     expect(clampMonths(5, [])).toBe(0);
   });
 
-  it("startDateRange has no upper limit when maxBufferDays is 0", () => {
-    expect(startDateRange({ bufferDays: 15, maxBufferDays: 0 }).max).toBeUndefined();
-    const { min, max } = startDateRange({ bufferDays: 15, maxBufferDays: 60 });
-    expect(max! > min).toBe(true);
+  it("startDateRange runs from bufferDays to maxBufferDays", () => {
+    expect(startDateRange(null).max).toBeUndefined(); // settings not loaded yet
+    const { min, max } = startDateRange({ bufferDays: 15, maxBufferDays: 112 });
+    expect(max).toBe(minStartDate(112));
+    expect(min).toBe(minStartDate(15));
   });
 });

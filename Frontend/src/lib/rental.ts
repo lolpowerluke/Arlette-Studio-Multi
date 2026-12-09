@@ -15,18 +15,16 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
 // Rental period limits. Keep Backend/src/constants/rental.js in sync.
 // The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;
-/** Used when the admin setting maxRentalDays ("Max huurtermijn") is 0 / not set. */
-export const DEFAULT_MAX_RENTAL_DAYS = 365;
 
 /**
  * Month counts a buggy can be rented for from startDate: MIN_RENTAL_MONTHS up to the buggy's
- * own maxRentalMonths, as long as the period stays within maxRentalDays (admin setting).
+ * own maxRentalMonths, as long as the period stays within maxRentalDays ("Max huurtermijn" as stored
+ * in Overzicht Website). Pass Infinity while the settings are still loading.
  */
 export function rentalMonthOptions(buggyMax: number, startDate: string, maxRentalDays: number): number[] {
-  const maxDays = maxRentalDays > 0 ? maxRentalDays : DEFAULT_MAX_RENTAL_DAYS;
   const months: number[] = [];
   for (let n = MIN_RENTAL_MONTHS; n <= buggyMax; n++) {
-    if (daysBetween(startDate, addMonths(startDate, n)) > maxDays) break;
+    if (daysBetween(startDate, addMonths(startDate, n)) > maxRentalDays) break;
     months.push(n);
   }
   return months;
@@ -38,11 +36,15 @@ export function clampMonths(preferred: number, options: number[]): number {
   return Math.min(Math.max(preferred, options[0]), options[options.length - 1]);
 }
 
-/** Pickable start dates: today + bufferDays up to today + maxBufferDays (0 = no upper limit). */
+/**
+ * Pickable start dates: today + bufferDays up to today + maxBufferDays (how far ahead a rental may
+ * start, default 16 weeks). No upper limit only while the settings are still loading.
+ */
 export function startDateRange(settings: Pick<Settings, "bufferDays" | "maxBufferDays"> | null) {
-  const min = minStartDate(settings?.bufferDays ?? 0);
-  const maxBuffer = settings?.maxBufferDays ?? 0;
-  return { min, max: maxBuffer > 0 ? minStartDate(maxBuffer) : undefined };
+  return {
+    min: minStartDate(settings?.bufferDays ?? 0),
+    max: settings ? minStartDate(settings.maxBufferDays) : undefined,
+  };
 }
 
 /** Header cart badge: nothing when empty, the count up to 10, then "+10". */

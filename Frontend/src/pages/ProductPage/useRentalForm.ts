@@ -21,7 +21,7 @@ export function useRentalForm(buggy: Buggy, settings: Settings | null) {
   // The months the user asked for; shown clamped to what the chosen start date allows
   const [preferredMonths, setMonths] = useState(inCart?.months ?? buggy.maxRentalMonths);
   // Month lengths differ, so the options depend on the start date ("Max huurtermijn" is in days)
-  const monthOptions = rentalMonthOptions(buggy.maxRentalMonths, startDate || minDate, settings?.maxRentalDays ?? 0);
+  const monthOptions = rentalMonthOptions(buggy.maxRentalMonths, startDate || minDate, settings?.maxRentalDays ?? Infinity);
   const months = clampMonths(preferredMonths, monthOptions);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);

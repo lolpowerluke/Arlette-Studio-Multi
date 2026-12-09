@@ -1,4 +1,4 @@
-import { getSetting } from '../models/settings.js';
+import { readSettings } from '../models/settings.js';
 
 const toIso = (date) => date.toISOString().slice(0, 10);
 
@@ -22,15 +22,14 @@ export function daysBetween(a, b) {
 }
 
 // Returns an error message for a start date, or undefined when it is allowed.
-// Between today + bufferDays and today + maxBufferDays (admin settings; 0 = no upper limit).
+// Between today + bufferDays and today + maxBufferDays (admin settings).
 export function startDateError(value, isIsoDate) {
-  const bufferDays = getSetting('bufferDays') ?? 0;
-  const maxBufferDays = getSetting('maxBufferDays') ?? 0;
+  const { bufferDays, maxBufferDays } = readSettings();
   if (!isIsoDate(value)) return 'Ongeldige datum';
   if (value < earliestStartDate(bufferDays)) {
     return `U kunt alleen een startdatum kiezen die ${bufferDays} dagen vanaf vandaag ligt.`;
   }
-  if (maxBufferDays > 0 && value > earliestStartDate(maxBufferDays)) {
+  if (value > earliestStartDate(maxBufferDays)) {
     return `U kunt een startdatum kiezen tot ${maxBufferDays} dagen vanaf vandaag.`;
   }
 }
