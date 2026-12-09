@@ -126,7 +126,7 @@ interface RentalRequest {
 interface OrderItemRequest {
   buggyId: number;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
-  months: number;             // 1..buggy.maxRentalMonths
+  months: number;             // 1 month to 1 year, capped by buggy.maxRentalMonths. The minimum may be raised later (Backend/src/constants/rental.js + Frontend/src/lib/rental.ts)
 }
 
 interface OrderRequest {

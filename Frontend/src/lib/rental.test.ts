@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, daysBetween } from "./format";
-import { cartBadgeLabel, contactErrors, formatMonths, rentalPrice } from "./rental";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice } from "./rental";
 
 describe("rental period helpers", () => {
   it("addMonths matches the backend and clamps month ends", () => {
@@ -40,5 +40,13 @@ describe("rental form helpers", () => {
     expect(Object.keys(contactErrors({ contactName: " ", email: "x", phone: "12" }))).toEqual([
       "contactName", "email", "phone",
     ]);
+  });
+});
+
+describe("rentalMonthOptions", () => {
+  it("is 1 month to 1 year, capped by the buggy", () => {
+    expect(rentalMonthOptions(24)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(rentalMonthOptions(3)).toEqual([1, 2, 3]);
+    expect(rentalMonthOptions(0)).toEqual([1]);
   });
 });

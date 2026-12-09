@@ -16,7 +16,7 @@ before(async () => {
   await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   setSetting('bufferDays', 15);
-  for (const maxRentalMonths of [12, 3]) {
+  for (const maxRentalMonths of [24, 3]) {
     const res = await admin.post('/api/buggies').send({
       name: 'Order test', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
       maxWeightKg: 22, maxRentalMonths, features: [], compatibleWith: [], pricePerDay: 1, isNew: false,
@@ -41,6 +41,15 @@ test('an order creates one rental per item', async () => {
   assert.equal(res.body.items[1].endDate, addMonths(startDate, 2));
   const rows = db.prepare('SELECT * FROM rentals WHERE order_id = ?').all(res.body.id);
   assert.equal(rows.length, 2);
+});
+
+test('the period is 1 month to 1 year, capped by the buggy', async () => {
+  const startDate = earliestStartDate(15);
+  const order = (months, buggyId = buggyIds[0]) =>
+    volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId, startDate, months }] });
+  assert.ok((await order(13)).body.error.fields['items.0.months'], '24-month buggy still capped at 12');
+  assert.ok((await order(0)).body.error.fields['items.0.months']);
+  assert.equal((await order(12)).status, 201);
 });
 
 test('an invalid item rejects the whole order', async () => {

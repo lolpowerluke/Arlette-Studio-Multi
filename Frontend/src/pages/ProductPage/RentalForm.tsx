@@ -48,7 +48,7 @@ export function ContactFields({ form }: { form: RentalForm }) {
 /** "Huurperiode": calendar, duration and the two add buttons. */
 export function PeriodPanel({ form }: { form: RentalForm }) {
   const monthsId = useId();
-  const { startDate, months, maxMonths, minDate, errors, added } = form;
+  const { startDate, months, monthOptions, minDate, errors, added } = form;
   const endDate = startDate ? addMonths(startDate, months) : "";
 
   function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
@@ -65,7 +65,7 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
       <div className={s.months}>
         <label htmlFor={monthsId}>Aantal maanden</label>
         <select id={monthsId} value={months} onChange={(e) => form.setMonths(Number(e.target.value))}>
-          {Array.from({ length: maxMonths }, (_, i) => i + 1).map((n) => (
+          {monthOptions.map((n) => (
             <option key={n} value={n}>{formatMonths(n)}</option>
           ))}
         </select>

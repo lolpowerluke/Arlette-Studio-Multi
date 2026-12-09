@@ -3,6 +3,7 @@ import ApiError from '../utils/ApiError.js';
 import { validate, isIsoDate } from '../utils/validate.js';
 import { findBuggy } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
+import { monthRange } from '../constants/rental.js';
 import { visibleFor } from './buggies.js';
 import { contactRules } from './rentals.js';
 
@@ -28,9 +29,9 @@ function checkItems(items, user) {
     const dateError = startDateError(item?.startDate, isIsoDate);
     if (dateError) fields[key('startDate')] = dateError;
 
-    const max = buggy?.maxRentalMonths ?? 0;
-    if (!Number.isInteger(item?.months) || item.months < 1 || (buggy && item.months > max)) {
-      fields[key('months')] = `Kies een periode van 1 tot ${max} maanden`;
+    const { min, max } = monthRange(buggy?.maxRentalMonths);
+    if (!Number.isInteger(item?.months) || item.months < min || item.months > max) {
+      fields[key('months')] = `Kies een periode van ${min} tot ${max} maanden`;
     }
 
     return { buggy, startDate: item?.startDate, months: item?.months };

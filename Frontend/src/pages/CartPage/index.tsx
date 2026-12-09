@@ -10,7 +10,7 @@ import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { addMonths, formatDateNl, formatEuros, minStartDate } from "@/lib/format";
 import { formatRentalMonths } from "@/lib/labels";
-import { contactErrors, formatMonths, rentalPrice } from "@/lib/rental";
+import { contactErrors, formatMonths, rentalMonthOptions, rentalPrice } from "@/lib/rental";
 import s from "./style.module.css";
 
 /** "Winkelwagen": the volunteer's list; places one reservation for every buggy in it. */
@@ -200,7 +200,7 @@ function CartRow({ item, total, minDate, errors }: RowProps) {
                 aria-invalid={errors.months ? true : undefined}
                 onChange={(e) => updateItem(item.buggyId, { months: Number(e.target.value) })}
               >
-                {Array.from({ length: item.maxRentalMonths }, (_, n) => n + 1).map((n) => (
+                {rentalMonthOptions(item.maxRentalMonths).map((n) => (
                   <option key={n} value={n}>{formatMonths(n)}</option>
                 ))}
               </select>

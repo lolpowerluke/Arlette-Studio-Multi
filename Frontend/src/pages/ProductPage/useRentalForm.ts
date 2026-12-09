@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Buggy } from "@/api/types";
 import { useCart } from "@/context/CartContext";
 import { formatDateNl, minStartDate } from "@/lib/format";
-import { contactErrors } from "@/lib/rental";
+import { contactErrors, rentalMonthOptions } from "@/lib/rental";
 
 /**
  * State for the product page's reservation: contact details (shared by the whole cart)
@@ -15,10 +15,11 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
   const navigate = useNavigate();
   const inCart = cart.items.find((i) => i.buggyId === buggy.id);
   const minDate = minStartDate(bufferDays);
-  const maxMonths = Math.max(1, buggy.maxRentalMonths);
+  const monthOptions = rentalMonthOptions(buggy.maxRentalMonths);
+  const maxMonths = monthOptions[monthOptions.length - 1];
 
   const [startDate, setStartDate] = useState(inCart && inCart.startDate >= minDate ? inCart.startDate : "");
-  const [months, setMonths] = useState(Math.min(inCart?.months ?? maxMonths, maxMonths));
+  const [months, setMonths] = useState(inCart && monthOptions.includes(inCart.months) ? inCart.months : maxMonths);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
 
@@ -44,7 +45,7 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
   }
 
   return {
-    buggy, minDate, maxMonths, startDate, months, errors, added, inCart: !!inCart,
+    buggy, minDate, monthOptions, startDate, months, errors, added, inCart: !!inCart,
     contact: cart.contact,
     setContact: (patch: Partial<typeof cart.contact>) => {
       cart.setContact(patch);

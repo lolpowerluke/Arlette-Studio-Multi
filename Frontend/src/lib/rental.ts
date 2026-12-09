@@ -11,6 +11,16 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
   return { days, total: Math.round(pricePerDay * days * 100) / 100 };
 }
 
+// Rental period limits in months. MIN may be raised later; keep Backend/src/constants/rental.js in sync.
+export const MIN_RENTAL_MONTHS = 1;
+export const MAX_RENTAL_MONTHS = 12;
+
+/** Months a buggy can be rented for: MIN..MAX, capped by the buggy's own maxRentalMonths. */
+export function rentalMonthOptions(buggyMax: number): number[] {
+  const max = Math.max(MIN_RENTAL_MONTHS, Math.min(buggyMax, MAX_RENTAL_MONTHS));
+  return Array.from({ length: max - MIN_RENTAL_MONTHS + 1 }, (_, i) => MIN_RENTAL_MONTHS + i);
+}
+
 /** Header cart badge: nothing when empty, the count up to 10, then "+10". */
 export function cartBadgeLabel(count: number): string {
   if (count <= 0) return "";

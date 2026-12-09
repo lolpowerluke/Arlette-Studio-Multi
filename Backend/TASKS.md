@@ -127,7 +127,7 @@ interface RentalRequest {
 interface OrderItemRequest {
   buggyId: number;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
-  months: number;             // 1..buggy.maxRentalMonths
+  months: number;             // 1 month to 1 year, capped by buggy.maxRentalMonths. The minimum may be raised later (Backend/src/constants/rental.js + Frontend/src/lib/rental.ts)
 }
 
 interface OrderRequest {
@@ -267,7 +267,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
-- [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date, `1 <= months <= maxRentalMonths`, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
+- [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date, months from 1 to 12 and at most `maxRentalMonths`, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.

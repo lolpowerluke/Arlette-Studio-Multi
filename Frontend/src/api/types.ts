@@ -118,7 +118,7 @@ export interface MatchResult {
 export interface OrderItemRequest {
   buggyId: number;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
-  months: number;             // 1..buggy.maxRentalMonths
+  months: number;             // 1..min(12, buggy.maxRentalMonths); limits in lib/rental.ts
 }
 
 export interface OrderRequest {
