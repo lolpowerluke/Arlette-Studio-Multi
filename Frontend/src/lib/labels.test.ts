@@ -21,8 +21,8 @@ describe("labels", () => {
   });
 
   it("formats weight", () => {
-    expect(formatWeight(15)).toBe("Tot 15 kg (± 3 jaar)");
-    expect(formatWeight(18)).toBe("Tot 18 kg");
+    expect(formatWeight(15)).toBe("15 kg (± 3 jaar)");
+    expect(formatWeight(18)).toBe("18 kg");
   });
 
   it("formats rental months", () => {
