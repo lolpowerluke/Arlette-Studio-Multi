@@ -1,13 +1,12 @@
 :root {
-  --dark: #2F3130;
-  --light: #F8F2E6;
-  --teal: #95CBBD;
-  --accent-pink: #E6496F;
-  --accent-greenblue: var(--teal);
-  --accent-yellow: #EDB74B;
-  --cream: #F4EFD7;
+  --dark: #2f3130;
+  --light: #f8f2e6;
+  --accent-pink: #e6496f;
+  --accent-greenblue: #95cbbd;
+  --accent-yellow: #edb74b;
+  --cream: #f4efd7;
+  --blue-confetti: #3592cb;
 
-  /* semantic renaming */
   --bg-blue: var(--accent-greenblue);
   --bg-light: var(--cream);
   --bg-dark: var(--dark);
