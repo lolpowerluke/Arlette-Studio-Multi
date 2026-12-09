@@ -1,12 +1,14 @@
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createOrder, getSettings } from "@/api";
 import BackButton from "@/components/BackButton";
 import BuggyFrame from "@/components/BuggyFrame";
+import Calendar from "@/components/Calendar";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { useCart, type CartItem } from "@/context/CartContext";
 import { useApi } from "@/hooks/useApi";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { addMonths, formatDateNl, formatEuros } from "@/lib/format";
 import { formatRentalMonths } from "@/lib/labels";
@@ -107,7 +109,7 @@ export default function CartPage() {
               <ul className={s.periods}>
                 {cart.items.map((item, i) => (
                   <li key={item.buggyId}>
-                    {item.name}: €{formatEuros(item.pricePerDay)} x {prices[i].days} dagen
+                    {item.name}: €{formatEuros(item.pricePerDay)} × {prices[i].days} dagen = €{formatEuros(prices[i].total)}
                   </li>
                 ))}
               </ul>
@@ -211,16 +213,14 @@ function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRenta
           <div>
             <dt>Ophaalbaar:</dt>
             <dd>
-              <input
-                type="date"
-                aria-label={`Startdatum ${item.name}`}
-                min={minDate}
-                max={maxDate}
+              <StartDateField
+                label={`Startdatum ${item.name}`}
+                minDate={minDate}
+                maxDate={maxDate}
                 value={item.startDate}
-                aria-invalid={errors.startDate ? true : undefined}
-                onChange={(e) => {
-                  const startDate = e.target.value;
-                  if (!startDate) return;
+                rangeEnd={addMonths(item.startDate, months)}
+                invalid={!!errors.startDate}
+                onChange={(startDate) => {
                   // A new start date can change how many months fit in "Max huurtermijn"
                   const options = rentalMonthOptions(item.maxRentalMonths, startDate, maxRentalDays);
                   updateItem(item.buggyId, { startDate, months: clampMonths(item.months, options) || item.months });
@@ -249,5 +249,91 @@ function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRenta
         {errors.months && <p className={s.error} role="alert">{errors.months}</p>}
       </div>
     </li>
+  );
+}
+
+interface DateFieldProps {
+  label: string;
+  value: string;
+  minDate: string;
+  maxDate?: string;
+  rangeEnd?: string;
+  invalid: boolean;
+  onChange: (iso: string) => void;
+}
+
+/**
+ * Start date in a cart row. With a mouse: a button that opens the same Calendar as the
+ * product page. On touch screens: the native date input, which phones show anyway.
+ */
+function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, onChange }: DateFieldProps) {
+  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  if (!finePointer) {
+    return (
+      <input
+        type="date"
+        aria-label={label}
+        min={minDate}
+        max={maxDate}
+        value={value}
+        aria-invalid={invalid || undefined}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+      />
+    );
+  }
+
+  return (
+    <div className={s.dateField} ref={wrapRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={s.dateButton}
+        aria-label={`${label}: ${formatDateNl(value)}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-invalid={invalid || undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {formatDateNl(value)}
+      </button>
+      {open && (
+        <div className={s.datePopover} role="dialog" aria-label={label}>
+          <Calendar
+            label={label}
+            value={value}
+            minDate={minDate}
+            maxDate={maxDate}
+            rangeEnd={rangeEnd}
+            onChange={(iso) => {
+              onChange(iso);
+              setOpen(false);
+              buttonRef.current?.focus();
+            }}
+          />
+        </div>
+      )}
+    </div>
   );
 }
