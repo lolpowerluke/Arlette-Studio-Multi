@@ -1,24 +1,39 @@
 import { useId, useState } from "react";
 import type { Buggy, BuggyStatus, Role } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
-import { getFeatures } from "@/api";
+import { getBrands } from "@/api";
 import { useApi } from "@/hooks/useApi";
-import { countActiveFilters } from "@/lib/filters";
-import { publicStatusLabels, statusLabels } from "@/lib/labels";
-import FeatureCheckbox from "@/components/FeatureCheckbox";
+import {
+  AGE_OPTIONS,
+  CHILDREN_OPTIONS,
+  COLORS,
+  NO_COLOR,
+  countActiveFilters,
+  PART_OPTIONS,
+  TYPE_OPTIONS,
+  type FilterOption,
+  type ListFilterKey,
+} from "@/lib/filters";
+import { colorLabels, colorSwatches, publicStatusLabels, statusLabels } from "@/lib/labels";
+// "Meer filters" is switched off for now (see below).
+// import { getFeatures } from "@/api";
+// import FeatureCheckbox from "@/components/FeatureCheckbox";
 import SidebarFilter from "@/components/SidebarFilter";
 import s from "./style.module.css";
 
 interface Props {
   filters: BuggyFilters;
   onChange: (update: Partial<BuggyFilters>) => void;
-  onToggleValue: (key: "status" | "features", value: string | number) => void;
+  onToggleValue: (key: ListFilterKey, value: string | number) => void;
   onReset: () => void;
   /** Every buggy this user may see, unfiltered: source of the options and counts. */
   buggies: Buggy[] | null;
   role: Role;
   title?: string;
-  /** Admin overview: list te_herstellen / in_reparatie apart instead of one "In herstel". */
+  /**
+   * Admin overview: shows "Beschikbaarheid" and "Zone", listing te_herstellen /
+   * in_reparatie apart instead of one "In herstel".
+   */
   showRepairDetail?: boolean;
 }
 
@@ -28,15 +43,11 @@ const STATUSES: Record<Role, BuggyStatus[]> = {
   vrijwilliger: ["beschikbaar", "uitgeleend"],
 };
 
-const CONDITIONS = [
-  { name: "Nieuw", isNew: true },
-  { name: "Pre-Loved", isNew: false },
-];
-
 /**
  * Catalogue filters ("filters" in Figma), filled from live data. Can be
- * minimised on mobile. The Figma filters "Aantal kinderen", "Leeftijd van het
- * kind" and "Onderdeel" are left out: the backend has no data for them.
+ * minimised on mobile. Merk, kleur, onderdeel, type, aantal kinderen and
+ * leeftijd are applied in the browser (matchesListFilters): the backend has
+ * no query params for them.
  */
 export default function FilterPanel({
   filters,
@@ -50,7 +61,8 @@ export default function FilterPanel({
 }: Props) {
   const bodyId = useId();
   const [open, setOpen] = useState(false);
-  const { data: features } = useApi(getFeatures, []);
+  const { data: brands } = useApi(getBrands, []);
+  // const { data: features } = useApi(getFeatures, []);
 
   const statuses = STATUSES[role];
   const labels = showRepairDetail ? statusLabels : publicStatusLabels;
@@ -66,6 +78,38 @@ export default function FilterPanel({
   const zones = [
     ...new Set([...(buggies ?? []).map((b) => b.zone), ...(filters.zone ? [filters.zone] : [])]),
   ].sort((a, b) => a.localeCompare(b, "nl", { numeric: true }));
+  // Brands from GET /api/brands, plus any a buggy or the URL still names.
+  const brandNames = [
+    ...new Set([
+      ...(brands ?? []).map((b) => b.name),
+      ...(buggies ?? []).map((b) => b.brand),
+      ...(filters.brands ?? []),
+    ]),
+  ].sort((a, b) => a.localeCompare(b, "nl"));
+  // Only colours some buggy has (or that are selected), in the fixed order.
+  const colors = COLORS.filter(
+    (c) => buggies?.some((b) => b.color === c) || filters.colors?.includes(c),
+  );
+
+  /** A section of checkboxes whose values are option ids. */
+  const listSection = (
+    title: string,
+    key: Exclude<ListFilterKey, "status" | "features">,
+    options: (FilterOption & { swatch?: string })[],
+  ) => {
+    const selected = filters[key] ?? [];
+    return (
+      <SidebarFilter
+        title={title}
+        filters={options.map((o) => ({ name: o.label, amount: count(o.test), swatch: o.swatch }))}
+        selected={options.filter((o) => (selected as string[]).includes(o.id)).map((o) => o.label)}
+        onToggle={(label) => {
+          const option = options.find((o) => o.label === label);
+          if (option) onToggleValue(key, option.id);
+        }}
+      />
+    );
+  };
 
   const heading = (
     <>
@@ -99,40 +143,58 @@ export default function FilterPanel({
       </div>
 
       <div id={bodyId} className={`${s.body} ${open ? s.bodyOpen : ""}`}>
-        <SidebarFilter
-          title="Beschikbaarheid"
-          filters={statusOptions.map(({ label, values }) => ({
-            name: label,
-            amount: count((b) => values.includes(b.status)),
-          }))}
-          selected={statusOptions
-            .filter(({ values }) => values.some((v) => selectedStatuses.includes(v)))
-            .map(({ label }) => label)}
-          onToggle={(label) => {
-            const option = statusOptions.find((o) => o.label === label);
-            if (!option) return;
-            // Toggle the group as a whole, in one update.
-            const on = option.values.some((v) => selectedStatuses.includes(v));
-            const rest = selectedStatuses.filter((v) => !option.values.includes(v));
-            const next = on ? rest : [...rest, ...option.values];
-            onChange({ status: next.length ? next : undefined });
-          }}
-        />
+        {showRepairDetail && (
+          <SidebarFilter
+            title="Beschikbaarheid"
+            filters={statusOptions.map(({ label, values }) => ({
+              name: label,
+              amount: count((b) => values.includes(b.status)),
+            }))}
+            selected={statusOptions
+              .filter(({ values }) => values.some((v) => selectedStatuses.includes(v)))
+              .map(({ label }) => label)}
+            onToggle={(label) => {
+              const option = statusOptions.find((o) => o.label === label);
+              if (!option) return;
+              // Toggle the group as a whole, in one update.
+              const on = option.values.some((v) => selectedStatuses.includes(v));
+              const rest = selectedStatuses.filter((v) => !option.values.includes(v));
+              const next = on ? rest : [...rest, ...option.values];
+              onChange({ status: next.length ? next : undefined });
+            }}
+          />
+        )}
 
-        <SidebarFilter
-          title="Conditie"
-          filters={CONDITIONS.map(({ name, isNew }) => ({
-            name,
-            amount: count((b) => b.isNew === isNew),
-          }))}
-          selected={CONDITIONS.filter((c) => c.isNew === filters.isNew).map((c) => c.name)}
-          onToggle={(name) => {
-            const isNew = name === "Nieuw";
-            onChange({ isNew: filters.isNew === isNew ? undefined : isNew });
-          }}
-        />
+        {brandNames.length > 0 &&
+          listSection(
+            "Merk",
+            "brands",
+            brandNames.map((name) => ({ id: name, label: name, test: (b) => b.brand === name })),
+          )}
 
-        {zones.length > 0 && (
+        {listSection("Aantal kinderen", "children", CHILDREN_OPTIONS)}
+
+        {listSection("Onderdeel", "parts", PART_OPTIONS)}
+
+        {listSection("Type", "types", TYPE_OPTIONS)}
+
+        {listSection("Leeftijd en gewicht", "ages", AGE_OPTIONS)}
+
+        {(colors.length > 0 || showRepairDetail) &&
+          listSection("Kleur", "colors", [
+            ...colors.map((c) => ({
+              id: c,
+              label: colorLabels[c],
+              swatch: colorSwatches[c],
+              test: (b: Buggy) => b.color === c,
+            })),
+            // Admin only: find the buggies whose colour still has to be filled in.
+            ...(showRepairDetail
+              ? [{ id: NO_COLOR, label: "Geen kleur", test: (b: Buggy) => !b.color }]
+              : []),
+          ])}
+
+        {showRepairDetail && zones.length > 0 && (
           <SidebarFilter
             title="Zone"
             filters={zones.map((zone) => ({ name: zone, amount: count((b) => b.zone === zone) }))}
@@ -153,6 +215,7 @@ export default function FilterPanel({
         {/*  </label>*/}
         {/*)}*/}
 
+        {/* "Meer filters": switched off for now.
         <details className={s.more}>
           <summary>Meer filters</summary>
 
@@ -167,6 +230,7 @@ export default function FilterPanel({
             ))}
           </fieldset>
         </details>
+        */}
       </div>
     </form>
   );

@@ -22,18 +22,18 @@ h1 {
   font-size: 48px;
 }
 h2 {
-  font-weight: SemiBold;
+  font-weight: 600;
   font-size: 32px;
 }
 h3 {
-  font-weight: Medium;
+  font-weight: normal;
   font-size: 24px;
 }
 h4 {
-  font-weight: Medium;
+  font-weight: normal;
   font-size: 16px;
 }
 h5 {
-  font-weight: Regular;
+  font-weight: normal;
   font-size: 16px;
 }

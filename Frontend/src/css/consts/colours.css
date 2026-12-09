@@ -31,5 +31,34 @@
   --input-bg: var(--light);
   --input-border: var(--teal);
 
+  /* scrollbars (thin, no arrows) */
+  --scrollbar-thumb: var(--accent-pink);
+  --scrollbar-track: var(--bg-light);
+
+  /* filters (FilterPanel, SidebarFilter) */
+  --filter-panel-bg: var(--accent-yellow);
+  --filter-reset-icon: var(--accent-pink);
+  --filter-count-bg: var(--accent-pink);
+  --filter-count-txt: var(--button-txt);
+  --filter-section-bg: var(--bg-light);
+  --filter-section-txt: var(--txt-dark);       /* title underline, chevron, focus ring */
+  --filter-checkbox-border: var(--accent-pink);
+  --filter-checkbox-bg: var(--light);
+  --filter-checkbox-checked: var(--accent-pink);
+
+  /* buggy colours: the dot after each name in the "Kleur" filter */
+  --buggy-colour-beige: #D8C3A0;
+  --buggy-colour-blauw: #3A6DB5;
+  --buggy-colour-bruin: #7A4A2B;
+  --buggy-colour-grijs: #8E8E8E;
+  --buggy-colour-groen: #4E8A4A;
+  --buggy-colour-oranje: #E8833A;
+  --buggy-colour-multi: conic-gradient(
+    var(--buggy-colour-oranje), #E6C34A, var(--buggy-colour-groen),
+    var(--buggy-colour-blauw), #B55AA8, var(--buggy-colour-oranje)
+  );
+
   /* computed colours */
+  --filter-amount-txt: color-mix(in srgb, var(--txt-dark) 55%, transparent);
+  --filter-swatch-border: color-mix(in srgb, var(--txt-dark) 25%, transparent);
 }

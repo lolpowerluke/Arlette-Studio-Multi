@@ -32,6 +32,17 @@ export const colorLabels: Record<BuggyColor, string> = {
   multi: "Multi",
 };
 
+/** Dot shown next to each colour name: a CSS background, set in css/consts/colours.css. */
+export const colorSwatches: Record<BuggyColor, string> = {
+  beige: "var(--buggy-colour-beige)",
+  blauw: "var(--buggy-colour-blauw)",
+  bruin: "var(--buggy-colour-bruin)",
+  grijs: "var(--buggy-colour-grijs)",
+  groen: "var(--buggy-colour-groen)",
+  oranje: "var(--buggy-colour-oranje)",
+  multi: "var(--buggy-colour-multi)",
+};
+
 export const seatTypeLabels: Record<SeatType, string> = {
   tegen_rijrichting: "Zitje, tegen rijrichting",
   met_rijrichting: "Zitje, met rijrichting",

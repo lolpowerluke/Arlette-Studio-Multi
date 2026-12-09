@@ -6,7 +6,10 @@
   padding-bottom: 2rem;
 }
 
+/* Sticky like FilterPanel itself, which it wraps (same offset). */
 .panel {
+  position: sticky;
+  top: calc(var(--header-h, 88px) + 1.5rem);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -47,13 +50,15 @@
   padding: 1rem 0;
 }
 
-@media (max-width: 900px) {
+/* Same width as FilterPanel and the catalogue, so the panel folds when it stacks. */
+@media (max-width: 800px) {
   .layout {
     flex-direction: column;
     align-items: stretch;
   }
 
   .panel {
+    position: static;
     width: 100%;
   }
 }

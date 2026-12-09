@@ -167,7 +167,7 @@ interface RentalRequest {
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
 
-> Filter labels "Aantal kinderen", "Leeftijd van het kind", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
+> Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
 ### Product fiche (client request, December 2026)
 How the buggy "productfiche" works. Read this before you touch buggies, brands or statuses.
@@ -215,7 +215,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
 - [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
 - [x] `VolunteerCard` ("Vrijwilliger"): photo, Naam, Achternaam, Gemeente, edit + delete.
-- [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
+- [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd en gewicht, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
 - [x] `FeatureCheckbox` list with labels from `GET /api/features` (`BuggyStatus` labels live in `src/lib/labels.ts`).
 - [x] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
 - [x] `CtaBanner` ("Group 136" / "Klaar voor het volgende avontuur? – Klik hier"): opens the needs wizard.

@@ -172,7 +172,7 @@ interface RentalRequest {
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
 
-> Filter labels "Aantal kinderen", "Leeftijd van het kind", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
+> Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
 ### Product fiche (client request, December 2026)
 How the buggy "productfiche" works. Read this before you touch buggies, brands or statuses.

@@ -8,6 +8,7 @@ import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
+import { matchesListFilters } from "@/lib/filters";
 import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -16,10 +17,11 @@ export default function AdminBuggies() {
   const { filters, setFilters, toggleValue, resetFilters } = useBuggyFilters();
   const filtersKey = JSON.stringify(filters);
 
-  const { data: buggies, error, loading, retry } = useApi(
+  const { data: fetched, error, loading, retry } = useApi(
     () => getBuggies(filters),
     [filtersKey],
   );
+  const buggies = fetched?.filter((b) => matchesListFilters(b, filters)) ?? null;
   const { data: allBuggies, retry: retryAll } = useApi(() => getBuggies(), []);
 
   // Own state: the URL value is trimmed, which would eat spaces while typing.

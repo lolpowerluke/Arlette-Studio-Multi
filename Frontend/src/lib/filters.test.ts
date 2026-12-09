@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BuggyFilters } from "@/api/buggies";
-import { countActiveFilters, encodeFilters, parseFilters } from "./filters";
+import type { Buggy } from "@/api/types";
+import { countActiveFilters, encodeFilters, matchesListFilters, parseFilters } from "./filters";
 
 describe("filters codec", () => {
   it("round-trips a full filter set", () => {
@@ -54,5 +55,34 @@ describe("countActiveFilters", () => {
     expect(
       countActiveFilters({ status: ["beschikbaar", "uitgeleend"], zone: "1A", isNew: false }),
     ).toBe(4);
+  });
+});
+
+describe("browser-side list filters", () => {
+  it("round-trips and drops unknown option ids", () => {
+    const params = encodeFilters({ brands: ["Joolz"], colors: ["groen"], parts: ["zitje"], ages: ["0-8m"] });
+    params.append("type", "bestaat_niet");
+    params.append("kleur", "paars");
+    expect(parseFilters(params)).toEqual({ brands: ["Joolz"], colors: ["groen"], parts: ["zitje"], ages: ["0-8m"] });
+  });
+
+  it("ORs within a section and ANDs across sections", () => {
+    const buggy = { brand: "Joolz", color: "groen", type: "onderstel", maxWeightKg: 22 } as Buggy;
+    expect(matchesListFilters(buggy, { brands: ["Joolz", "Thule"] })).toBe(true);
+    expect(matchesListFilters(buggy, { brands: ["Joolz"], parts: ["zitje"] })).toBe(false);
+    expect(matchesListFilters(buggy, { parts: ["zitje", "onderstel"], ages: ["8-18m"] })).toBe(true);
+    expect(matchesListFilters(buggy, { colors: ["blauw"] })).toBe(false);
+    expect(countActiveFilters({ brands: ["Joolz", "Thule"], colors: ["groen"] })).toBe(3);
+  });
+});
+
+describe("colour filter", () => {
+  it("'geen' matches buggies without a colour", () => {
+    const none = { color: null } as Buggy;
+    const green = { color: "groen" } as Buggy;
+    expect(parseFilters(new URLSearchParams("kleur=geen")).colors).toEqual(["geen"]);
+    expect(matchesListFilters(none, { colors: ["geen"] })).toBe(true);
+    expect(matchesListFilters(green, { colors: ["geen"] })).toBe(false);
+    expect(matchesListFilters(green, { colors: ["geen", "groen"] })).toBe(true);
   });
 });

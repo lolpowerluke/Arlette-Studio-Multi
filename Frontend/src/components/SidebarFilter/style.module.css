@@ -1,5 +1,5 @@
 .filter {
-  background-color: var(--bg-light);
+  background-color: var(--filter-section-bg);
   padding: 14px;
   padding-bottom: 0;
   border-radius: 12px;
@@ -46,7 +46,7 @@
       content: '';
       position: absolute;
       height: 2px;
-      background-color: black;
+      background-color: var(--filter-section-txt);
       bottom: -5px;
       left: -3px;
       right: -3px;
@@ -58,8 +58,8 @@
       display: inline-block;
       width: 8px;
       height: 8px;
-      border-right: 2px solid black;
-      border-bottom: 2px solid black;
+      border-right: 2px solid var(--filter-section-txt);
+      border-bottom: 2px solid var(--filter-section-txt);
       transform: translate(-5px, -2px) rotate(45deg) scale(1);
       transition: transform 0.5s;
     }
@@ -86,7 +86,7 @@
         align-items: center;
 
         &:focus-visible {
-          outline: 2px solid black;
+          outline: 2px solid var(--filter-section-txt);
           outline-offset: 2px;
         }
 
@@ -104,20 +104,28 @@
         .box {
           width: 12px;
           height: 12px;
-          border: 2px solid var(--accent-pink);
+          border: 2px solid var(--filter-checkbox-border);
           border-radius: 3px;
-          background-color: var(--light);
+          background-color: var(--filter-checkbox-bg);
         }
 
         &.checked .box {
-          background-color: var(--accent-pink);
+          background-color: var(--filter-checkbox-checked);
         }
 
         .optionName {}
 
+        .swatch {
+          width: 12px;
+          height: 12px;
+          flex-shrink: 0;
+          border-radius: 50%;
+          box-shadow: inset 0 0 0 1px var(--filter-swatch-border);
+        }
+
         .optionAmount {
           font-size: 0.8rem;
-          color: grey;
+          color: var(--filter-amount-txt);
         }
       }
     }
