@@ -135,14 +135,6 @@ export default function AdminWebsite() {
                 onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
               />
               <FormField
-                label="Max huurtermijn (dagen)"
-                type="number"
-                min={0}
-                required
-                value={settings.maxRentalDays}
-                onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
-              />
-              <FormField
                 label="Minimum prijs (€)"
                 type="number"
                 min={0}
@@ -150,6 +142,14 @@ export default function AdminWebsite() {
                 required
                 value={settings.minimumPrice}
                 onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+              />
+              <FormField
+                label="Max huurtermijn (dagen)"
+                type="number"
+                min={0}
+                required
+                value={settings.maxRentalDays}
+                onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
               />
             </fieldset>
 
