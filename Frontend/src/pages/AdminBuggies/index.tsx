@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { deleteBuggy, getBuggies } from "@/api";
 import type { Buggy } from "@/api/types";
+import AdminList from "@/components/AdminList";
 import BuggyCardAdmin from "@/components/BuggyCardAdmin";
 import FilterPanel from "@/components/FilterPanel";
 import PageHeading from "@/components/PageHeading";
@@ -61,45 +61,34 @@ export default function AdminBuggies() {
             />
           </aside>
 
-          <section className={s.results}>
-            <h2>Bestaande Buggy&rsquo;s</h2>
-            <input
-              className={s.search}
-              type="search"
-              aria-label="Buggy's opzoeken"
-              placeholder="Buggy's Opzoeken"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setFilters({ q: e.target.value.trim() || undefined });
-              }}
-            />
-            <Link className={`addTile ${s.add}`} to="/admin/buggies/nieuw" aria-label="Nieuwe buggy toevoegen">
-              +
-            </Link>
-
-            {deleteError && (
-              <p className={s.message} role="alert">
-                {deleteError}
-              </p>
-            )}
-            {loading && <p className={s.message}>Laden…</p>}
-            {error && (
-              <p className={s.message} role="alert">
-                {error}
-              </p>
-            )}
-            {buggies && buggies.length === 0 && (
-              <p className={s.message}>{allBuggies?.length ? "Geen buggy's gevonden." : "Nog geen buggy's."}</p>
-            )}
-            {buggies && buggies.length > 0 && (
-              <div className="rowList">
-                {buggies.map((buggy) => (
-                  <BuggyCardAdmin key={buggy.id} buggy={buggy} onDelete={() => void remove(buggy)} />
-                ))}
-              </div>
-            )}
-          </section>
+          <AdminList
+            className={s.results}
+            title="Bestaande Buggy’s"
+            addTo="/admin/buggies/nieuw"
+            addLabel="Nieuwe buggy toevoegen"
+            toolbar={
+              <input
+                className={s.search}
+                type="search"
+                aria-label="Buggy's opzoeken"
+                placeholder="Buggy's Opzoeken"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setFilters({ q: e.target.value.trim() || undefined });
+                }}
+              />
+            }
+            loading={loading}
+            error={error ?? deleteError}
+            emptyText={
+              buggies?.length === 0 ? (allBuggies?.length ? "Geen buggy's gevonden." : "Nog geen buggy's.") : null
+            }
+          >
+            {buggies?.map((buggy) => (
+              <BuggyCardAdmin key={buggy.id} buggy={buggy} onDelete={() => void remove(buggy)} />
+            ))}
+          </AdminList>
         </div>
       </Container>
     </main>
