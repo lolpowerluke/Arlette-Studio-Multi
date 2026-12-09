@@ -1,12 +1,5 @@
+/* No filter panel here, so the list is centred at about the width of the buggies list. */
 .list {
-  max-width: 650px;
+  max-width: 850px;
   margin: 0 auto;
-  padding-bottom: 3rem;
-
-  h2 {
-    padding-bottom: 0.75rem;
-    font-size: 1.75rem;
-    font-weight: 600;
-    text-align: center;
-  }
 }

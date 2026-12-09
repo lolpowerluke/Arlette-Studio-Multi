@@ -1,25 +1,8 @@
-.details {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-
-  dt {
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0.25rem 0 0;
-    font-size: 0.85rem;
-    overflow-wrap: anywhere;
-  }
-}
-
+/* Fills AdminRow's picture square, like BuggyFrame does for buggies. */
 .avatar {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
   object-fit: cover;
 }
