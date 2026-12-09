@@ -4,6 +4,7 @@ import request from 'supertest';
 import { app, db } from './setup.js';
 import { addMonths, earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
+import { allowedMonths } from '../src/constants/rental.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -16,6 +17,8 @@ before(async () => {
   await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   setSetting('bufferDays', 15);
+  setSetting('maxBufferDays', 0);
+  setSetting('maxRentalDays', 365);
   for (const maxRentalMonths of [24, 3]) {
     const res = await admin.post('/api/buggies').send({
       name: 'Order test', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
@@ -23,6 +26,13 @@ before(async () => {
     });
     buggyIds.push(res.body.id);
   }
+});
+
+test('allowedMonths follows the buggy and maxRentalDays', () => {
+  assert.deepEqual(allowedMonths('2026-01-01', 24, 365), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(allowedMonths('2026-01-01', 24, 356), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(allowedMonths('2026-01-01', 3, 365), [1, 2, 3]);
+  assert.deepEqual(allowedMonths('2026-01-01', 12, 0).length, 12, '0 = default 365 days');
 });
 
 test('addMonths clamps to the end of the month', () => {
@@ -43,13 +53,31 @@ test('an order creates one rental per item', async () => {
   assert.equal(rows.length, 2);
 });
 
-test('the period is 1 month to 1 year, capped by the buggy', async () => {
-  const startDate = earliestStartDate(15);
-  const order = (months, buggyId = buggyIds[0]) =>
-    volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId, startDate, months }] });
-  assert.ok((await order(13)).body.error.fields['items.0.months'], '24-month buggy still capped at 12');
-  assert.ok((await order(0)).body.error.fields['items.0.months']);
-  assert.equal((await order(12)).status, 201);
+const orderOne = (months, startDate = earliestStartDate(15), buggyId = buggyIds[0]) =>
+  volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId, startDate, months }] });
+
+test('the period is at least 1 month and within maxRentalDays', async () => {
+  assert.ok((await orderOne(13)).body.error.fields['items.0.months'], '365 days caps a 24-month buggy at 12');
+  assert.ok((await orderOne(0)).body.error.fields['items.0.months']);
+  assert.equal((await orderOne(12)).status, 201);
+
+  setSetting('maxRentalDays', 100);
+  try {
+    assert.ok((await orderOne(4)).body.error.fields['items.0.months'], '4 months > 100 days');
+    assert.equal((await orderOne(3)).status, 201);
+  } finally {
+    setSetting('maxRentalDays', 365);
+  }
+});
+
+test('the start date must be within maxBufferDays', async () => {
+  setSetting('maxBufferDays', 60);
+  try {
+    assert.ok((await orderOne(1, earliestStartDate(61))).body.error.fields['items.0.startDate']);
+    assert.equal((await orderOne(1, earliestStartDate(60))).status, 201);
+  } finally {
+    setSetting('maxBufferDays', 0);
+  }
 });
 
 test('an invalid item rejects the whole order', async () => {
@@ -58,13 +86,13 @@ test('an invalid item rejects the whole order', async () => {
   const res = await volunteer.post('/api/orders').send({
     ...contact,
     items: [
-      { buggyId: buggyIds[0], startDate: earliestStartDate(15), months: 1 },
-      { buggyId: buggyIds[1], startDate: earliestStartDate(0), months: 4 },
+      { buggyId: buggyIds[0], startDate: earliestStartDate(0), months: 1 },
+      { buggyId: buggyIds[1], startDate: earliestStartDate(15), months: 4 },
     ],
   });
   assert.equal(res.status, 400);
-  assert.ok(res.body.error.fields['items.1.startDate']);
-  assert.ok(res.body.error.fields['items.1.months']);
+  assert.ok(res.body.error.fields['items.0.startDate']);
+  assert.ok(res.body.error.fields['items.1.months'], 'buggy max is 3 months');
   assert.equal(count('orders'), orders);
   assert.equal(count('rentals'), rentals);
 });

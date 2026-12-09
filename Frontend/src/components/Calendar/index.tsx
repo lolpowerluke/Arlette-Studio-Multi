@@ -8,6 +8,8 @@ interface Props {
   onChange: (iso: string) => void;
   /** Earliest pickable day (today + bufferDays). */
   minDate: string;
+  /** Latest pickable day (today + maxBufferDays); none = no limit. */
+  maxDate?: string;
   /** Optional end of the rental, shaded after the selected day. */
   rangeEnd?: string;
   label?: string;
@@ -32,11 +34,13 @@ function monthGrid(year: number, month: number): Date[] {
  * "Huurperiode" month calendar. Days before minDate can't be picked; the days from
  * today up to minDate are shaded as the buffer ("wachttijd") set in the admin panel.
  */
-export default function Calendar({ value, onChange, minDate, rangeEnd, label = "Huurperiode" }: Props) {
+export default function Calendar({ value, onChange, minDate, maxDate, rangeEnd, label = "Huurperiode" }: Props) {
   const today = todayIso();
   const [view, setView] = useState(() => monthOf(value || minDate));
   const firstMonth = monthOf(today);
   const atFirstMonth = view.year === firstMonth.year && view.month === firstMonth.month;
+  const lastMonth = maxDate ? monthOf(maxDate) : null;
+  const atLastMonth = !!lastMonth && view.year === lastMonth.year && view.month === lastMonth.month;
 
   function shift(delta: number) {
     setView(({ year, month }) => {
@@ -54,7 +58,7 @@ export default function Calendar({ value, onChange, minDate, rangeEnd, label = "
         <span className={s.month} aria-live="polite">
           {MONTHS[view.month]} {view.year}
         </span>
-        <button type="button" className={s.nav} onClick={() => shift(1)} aria-label="Volgende maand">
+        <button type="button" className={s.nav} onClick={() => shift(1)} disabled={atLastMonth} aria-label="Volgende maand">
           ›
         </button>
       </div>
@@ -68,13 +72,14 @@ export default function Calendar({ value, onChange, minDate, rangeEnd, label = "
         {monthGrid(view.year, view.month).map((date) => {
           const iso = toIsoDate(date);
           const outside = date.getMonth() !== view.month;
-          const disabled = iso < minDate;
+          const beyond = !!maxDate && iso > maxDate;
+          const disabled = iso < minDate || beyond;
           const buffer = iso >= today && iso < minDate;
           const selected = iso === value;
           const inRange = !!value && !!rangeEnd && iso > value && iso <= rangeEnd;
           const classes = [
             s.day,
-            outside && s.outside,
+            (outside || beyond) && s.outside,
             buffer && s.buffer,
             inRange && s.range,
             selected && s.selected,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, daysBetween } from "./format";
-import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice } from "./rental";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths } from "./rental";
 
 describe("rental period helpers", () => {
   it("addMonths matches the backend and clamps month ends", () => {
@@ -44,9 +44,23 @@ describe("rental form helpers", () => {
 });
 
 describe("rentalMonthOptions", () => {
-  it("is 1 month to 1 year, capped by the buggy", () => {
-    expect(rentalMonthOptions(24)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(rentalMonthOptions(3)).toEqual([1, 2, 3]);
-    expect(rentalMonthOptions(0)).toEqual([1]);
+  it("follows the buggy and maxRentalDays, like the backend", () => {
+    expect(rentalMonthOptions(24, "2026-01-01", 365)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(rentalMonthOptions(24, "2026-01-01", 356)).toHaveLength(11);
+    expect(rentalMonthOptions(3, "2026-01-01", 365)).toEqual([1, 2, 3]);
+    expect(rentalMonthOptions(24, "2026-01-01", 0)).toHaveLength(12); // 0 = default 365 days
+    expect(rentalMonthOptions(12, "2026-01-01", 20)).toEqual([]);
+  });
+
+  it("clampMonths keeps the choice inside the options", () => {
+    expect(clampMonths(12, [1, 2, 3])).toBe(3);
+    expect(clampMonths(2, [1, 2, 3])).toBe(2);
+    expect(clampMonths(5, [])).toBe(0);
+  });
+
+  it("startDateRange has no upper limit when maxBufferDays is 0", () => {
+    expect(startDateRange({ bufferDays: 15, maxBufferDays: 0 }).max).toBeUndefined();
+    const { min, max } = startDateRange({ bufferDays: 15, maxBufferDays: 60 });
+    expect(max! > min).toBe(true);
   });
 });

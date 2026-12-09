@@ -81,7 +81,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
     const bufferDays = settings?.bufferDays ?? 0;
     // Used by the commented-out "Kenmerken Buggy" block below; add `features` back to the props above when re-enabling.
     // const buggyFeatures = features?.filter((feature) => buggy.features.includes(feature.id)) ?? [];
-    const form = useRentalForm(buggy, bufferDays);
+    const form = useRentalForm(buggy, settings);
 
     return (
         <main>

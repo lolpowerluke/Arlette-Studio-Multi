@@ -1,5 +1,6 @@
 // Rental period and cart helpers.
-import { addMonths, daysBetween } from "./format";
+import type { Settings } from "@/api/types";
+import { addMonths, daysBetween, minStartDate } from "./format";
 
 /**
  * Estimated price of one rental period.
@@ -11,14 +12,37 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
   return { days, total: Math.round(pricePerDay * days * 100) / 100 };
 }
 
-// Rental period limits in months. MIN may be raised later; keep Backend/src/constants/rental.js in sync.
+// Rental period limits. Keep Backend/src/constants/rental.js in sync.
+// The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;
-export const MAX_RENTAL_MONTHS = 12;
+/** Used when the admin setting maxRentalDays ("Max huurtermijn") is 0 / not set. */
+export const DEFAULT_MAX_RENTAL_DAYS = 365;
 
-/** Months a buggy can be rented for: MIN..MAX, capped by the buggy's own maxRentalMonths. */
-export function rentalMonthOptions(buggyMax: number): number[] {
-  const max = Math.max(MIN_RENTAL_MONTHS, Math.min(buggyMax, MAX_RENTAL_MONTHS));
-  return Array.from({ length: max - MIN_RENTAL_MONTHS + 1 }, (_, i) => MIN_RENTAL_MONTHS + i);
+/**
+ * Month counts a buggy can be rented for from startDate: MIN_RENTAL_MONTHS up to the buggy's
+ * own maxRentalMonths, as long as the period stays within maxRentalDays (admin setting).
+ */
+export function rentalMonthOptions(buggyMax: number, startDate: string, maxRentalDays: number): number[] {
+  const maxDays = maxRentalDays > 0 ? maxRentalDays : DEFAULT_MAX_RENTAL_DAYS;
+  const months: number[] = [];
+  for (let n = MIN_RENTAL_MONTHS; n <= buggyMax; n++) {
+    if (daysBetween(startDate, addMonths(startDate, n)) > maxDays) break;
+    months.push(n);
+  }
+  return months;
+}
+
+/** The allowed month count closest to the preferred one (options are consecutive); 0 when none. */
+export function clampMonths(preferred: number, options: number[]): number {
+  if (!options.length) return 0;
+  return Math.min(Math.max(preferred, options[0]), options[options.length - 1]);
+}
+
+/** Pickable start dates: today + bufferDays up to today + maxBufferDays (0 = no upper limit). */
+export function startDateRange(settings: Pick<Settings, "bufferDays" | "maxBufferDays"> | null) {
+  const min = minStartDate(settings?.bufferDays ?? 0);
+  const maxBuffer = settings?.maxBufferDays ?? 0;
+  return { min, max: maxBuffer > 0 ? minStartDate(maxBuffer) : undefined };
 }
 
 /** Header cart badge: nothing when empty, the count up to 10, then "+10". */

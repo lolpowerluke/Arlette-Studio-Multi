@@ -16,11 +16,21 @@ export function addMonths(iso, months) {
   return toIso(new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))));
 }
 
-// Returns an error message for a start date, or undefined when it is allowed
+// Whole days from a to b (YYYY-MM-DD)
+export function daysBetween(a, b) {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+}
+
+// Returns an error message for a start date, or undefined when it is allowed.
+// Between today + bufferDays and today + maxBufferDays (admin settings; 0 = no upper limit).
 export function startDateError(value, isIsoDate) {
   const bufferDays = getSetting('bufferDays') ?? 0;
+  const maxBufferDays = getSetting('maxBufferDays') ?? 0;
   if (!isIsoDate(value)) return 'Ongeldige datum';
   if (value < earliestStartDate(bufferDays)) {
     return `U kunt alleen een startdatum kiezen die ${bufferDays} dagen vanaf vandaag ligt.`;
+  }
+  if (maxBufferDays > 0 && value > earliestStartDate(maxBufferDays)) {
+    return `U kunt een startdatum kiezen tot ${maxBufferDays} dagen vanaf vandaag.`;
   }
 }
