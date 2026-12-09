@@ -32,6 +32,7 @@
   display: flex;
   gap: 1.25rem;
   padding: 0.75rem;
+  border-radius: 20px;
   background-color: var(--cart-card-bg);
 }
 

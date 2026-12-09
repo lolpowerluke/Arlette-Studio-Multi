@@ -43,7 +43,7 @@
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
-    span {
+    > span {
         padding-right: 1rem;
     }
 }
@@ -64,7 +64,7 @@
         order: 2;
     }
     
-    .userProfile span {
+    .userProfile > span {
         padding-right: 0;
     }
 }
@@ -87,6 +87,9 @@
     position: absolute;
     top: -0.35rem;
     right: -0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-width: 1.35rem;
     height: 1.35rem;
     padding: 0 0.3rem;
@@ -96,8 +99,8 @@
     color: var(--cart-badge-txt);
     font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.35rem;
-    text-align: center;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 
 /* SEARCH BUTTON */
