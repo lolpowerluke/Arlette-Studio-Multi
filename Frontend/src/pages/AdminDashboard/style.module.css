@@ -1,9 +1,9 @@
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 270px));
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   justify-content: space-evenly;
   gap: 2rem;
-  padding: 1rem 0 3rem;
+  padding: 4vh 0 3rem 0;
 }
 
 .card {
@@ -19,7 +19,12 @@
   line-height: 1.5;
 
   h2 {
-    font-size: 1.9rem;
+    font-size: 36px;
+  }
+
+  img {
+    width: 25%;
+    margin: 0 auto;
   }
 }
 
@@ -39,6 +44,7 @@
 .button {
   align-self: center;
   margin-top: auto;
+  width: fit-content;
 }
 
 .message {

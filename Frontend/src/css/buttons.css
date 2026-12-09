@@ -1,4 +1,3 @@
-
 /*REGULAR BUTTON — also works on <Link> (inline-flex + no underline)*/
 .btn {
     display: inline-flex;
@@ -6,17 +5,15 @@
     justify-content: center;
     text-align: center;
     text-decoration: none;
-
+    box-sizing: border-box;
+    padding: 0 30px;
     border: none;
     cursor: pointer;
-
     width: 160px;
     height: 48px;
     border-radius: 100px;
-
     background-color: var(--button-bg);
     color: var(--button-txt);
-
     scale: .94;
     animation: scale .2s ease-in-out;
 }
@@ -25,7 +22,6 @@
     background-color: var(--button-hover-bg);
     color: var(--button-hover-txt);
     border: 2px solid var(--button-hover-border);
-
     scale: 1;
 }
 
@@ -33,7 +29,6 @@
     background-color: var(--button-active-bg);
     color: var(--button-active-txt);
     border-color: var(--button-active-border);
-
     scale: .94;
 }
 
@@ -44,13 +39,10 @@
 
 .btnSmall {
     border: 2px solid var(--button-bg);
-
     cursor: pointer;
-
     width: 6rem;
     height: 2rem;
     border-radius: 999px;
-
     background-color: var(--button-bg);
     color: var(--button-txt);
     transition-duration: 0.3s;
@@ -84,7 +76,7 @@
     border-color: var(--button-bg);
 }
 
-.addImgBtn{
+.addImgBtn {
     outline: none;
     background-color: transparent;
     border: none;
