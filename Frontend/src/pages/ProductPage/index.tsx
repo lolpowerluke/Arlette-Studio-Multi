@@ -78,43 +78,35 @@ export default function ProductPage() {
                             </p>
                         )}
                         <dl className={s.specs}>
+                            {/*<div>*/}
+                            {/*    <dt>Type:</dt>*/}
+                            {/*    <dd>{typeLabels[buggy.type]}</dd>*/}
+                            {/*</div>*/}
+                            {/*<div>*/}
+                            {/*    <dt>Merk:</dt>*/}
+                            {/*    <dd>{buggy.brand}</dd>*/}
+                            {/*</div>*/}
+                            {/*{buggy.model && (*/}
+                            {/*    <div>*/}
+                            {/*        <dt>Model:</dt>*/}
+                            {/*        <dd>{buggy.model}</dd>*/}
+                            {/*    </div>*/}
+                            {/*)}*/}
+                            {/*{buggy.color && (*/}
+                            {/*    <div>*/}
+                            {/*        <dt>Kleur:</dt>*/}
+                            {/*        <dd>{colorLabels[buggy.color]}</dd>*/}
+                            {/*    </div>*/}
+                            {/*)}*/}
+                            {/*{buggy.seatType && (*/}
+                            {/*    <div>*/}
+                            {/*        <dt>Zitje:</dt>*/}
+                            {/*        <dd>{seatTypeLabels[buggy.seatType]}</dd>*/}
+                            {/*    </div>*/}
+                            {/*)}*/}
                             <div>
-                                <dt>Type:</dt>
-                                <dd>{typeLabels[buggy.type]}</dd>
-                            </div>
-                            <div>
-                                <dt>Merk:</dt>
-                                <dd>{buggy.brand}</dd>
-                            </div>
-                            {buggy.model && (
-                                <div>
-                                    <dt>Model:</dt>
-                                    <dd>{buggy.model}</dd>
-                                </div>
-                            )}
-                            {buggy.color && (
-                                <div>
-                                    <dt>Kleur:</dt>
-                                    <dd>{colorLabels[buggy.color]}</dd>
-                                </div>
-                            )}
-                            {buggy.seatType && (
-                                <div>
-                                    <dt>Zitje:</dt>
-                                    <dd>{seatTypeLabels[buggy.seatType]}</dd>
-                                </div>
-                            )}
-                            <div>
-                                <dt>Draagt:</dt>
+                                <dt>Max gewicht:</dt>
                                 <dd>{formatWeight(buggy.maxWeightKg)}</dd>
-                            </div>
-                            <div>
-                                <dt>Max Huurtijd:</dt>
-                                <dd>{formatRentalMonths(buggy.maxRentalMonths)}</dd>
-                            </div>
-                            <div>
-                                <dt>Zone:</dt>
-                                <dd>{buggy.zone}</dd>
                             </div>
                         </dl>
                     </section>
