@@ -125,6 +125,8 @@ const seed = db.transaction((passwordHash) => {
   for (const [buggy, volunteer, ...rest] of rentals) insertRental.run(buggyIds[buggy], volunteerIds[volunteer], ...rest);
 
   setSetting('bufferDays', 15);
+  setSetting('maxBufferDays', 60);
+  setSetting('maxRentalDays', 30);
   setSetting('minimumPrice', 15.6);
   setSetting('theme', theme);
 });

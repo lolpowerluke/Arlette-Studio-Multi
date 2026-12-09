@@ -65,6 +65,8 @@ export type AdminInput = { firstName: string; lastName: string; name: string; pa
 
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
+  maxBufferDays: number;
+  maxRentalDays: number;
   minimumPrice: number;       // "Minimum prijs 15,60"
 }
 

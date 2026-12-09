@@ -33,6 +33,8 @@ export function dashboard(req, res) {
 
 const readSettings = () => ({
   bufferDays: getSetting('bufferDays') ?? 0,
+  maxBufferDays: getSetting('maxBufferDays') ?? 0,
+  maxRentalDays: getSetting('maxRentalDays') ?? 0,
   minimumPrice: getSetting('minimumPrice') ?? 0,
 });
 
@@ -43,9 +45,13 @@ export function getSettings(req, res) {
 export function updateSettings(req, res) {
   validate(req.body, {
     bufferDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Buffer moet een geheel getal ≥ 0 zijn',
+    maxBufferDays: (v, b) => !(Number.isInteger(v) && v >= b.bufferDays) && 'Maximum buffer moet ≥ minimum buffer zijn',
+    maxRentalDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Termijn moet een geheel getal ≥ 0 zijn',
     minimumPrice: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
   });
   setSetting('bufferDays', req.body.bufferDays);
+  setSetting('maxBufferDays', req.body.maxBufferDays);
+  setSetting('maxRentalDays', req.body.maxRentalDays);
   setSetting('minimumPrice', Math.round(req.body.minimumPrice * 100) / 100);
   res.json(readSettings());
 }
