@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import type { Buggy } from "@/api/types";
 import { useCart } from "@/context/CartContext";
 import { formatDateNl, minStartDate } from "@/lib/format";
-import { contactErrors, rentalMonthOptions } from "@/lib/rental";
+import { rentalMonthOptions } from "@/lib/rental";
 
 /**
- * State for the product page's reservation: contact details (shared by the whole cart)
- * in the middle column, rental period + buttons in the right column. Nothing is sent
- * to the API here; the cart page places the order.
+ * State for the product page's "Huurperiode": start date, months and the add buttons.
+ * Nothing is sent to the API here; the customer's details are asked on the cart page,
+ * which places the order.
  */
 export function useRentalForm(buggy: Buggy, bufferDays: number) {
   const cart = useCart();
@@ -24,7 +24,7 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
   const [added, setAdded] = useState(false);
 
   function addToCart(goToCart: boolean) {
-    const next = { ...contactErrors(cart.contact) };
+    const next: Record<string, string> = {};
     if (!startDate) next.startDate = "Kies een startdatum in de kalender";
     else if (startDate < minDate) next.startDate = `Kies een startdatum vanaf ${formatDateNl(minDate)}`;
     setErrors(next);
@@ -46,11 +46,6 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
 
   return {
     buggy, minDate, monthOptions, startDate, months, errors, added, inCart: !!inCart,
-    contact: cart.contact,
-    setContact: (patch: Partial<typeof cart.contact>) => {
-      cart.setContact(patch);
-      setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => !(key in patch))));
-    },
     setStartDate: (iso: string) => {
       setStartDate(iso);
       setAdded(false);

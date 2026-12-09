@@ -1,49 +1,10 @@
 import { useId, type SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
 import Calendar from "@/components/Calendar";
-import FormField from "@/components/FormField";
 import { addMonths, formatDateNl } from "@/lib/format";
 import { formatMonths } from "@/lib/rental";
 import type { RentalForm } from "./useRentalForm";
 import s from "./style.module.css";
-
-/** Contactnaam, E-mail, Telefoonnummer: stored on the cart, used in the confirmation e-mail. */
-export function ContactFields({ form }: { form: RentalForm }) {
-  const { contact, setContact, errors } = form;
-  return (
-    <div className={s.rentalForm}>
-      <FormField
-        label="Contactnaam"
-        name="contactName"
-        autoComplete="name"
-        required
-        value={contact.contactName}
-        error={errors.contactName}
-        onChange={(e) => setContact({ contactName: e.target.value })}
-      />
-      <FormField
-        label="E-mail"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        value={contact.email}
-        error={errors.email}
-        onChange={(e) => setContact({ email: e.target.value })}
-      />
-      <FormField
-        label="Telefoonnummer"
-        name="phone"
-        type="tel"
-        autoComplete="tel"
-        required
-        value={contact.phone}
-        error={errors.phone}
-        onChange={(e) => setContact({ phone: e.target.value })}
-      />
-    </div>
-  );
-}
 
 /** "Huurperiode": calendar, duration and the two add buttons. */
 export function PeriodPanel({ form }: { form: RentalForm }) {

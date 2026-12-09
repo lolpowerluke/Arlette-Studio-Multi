@@ -6,7 +6,7 @@ import BuggyFrame from "@/components/BuggyFrame";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
-import {ContactFields, PeriodPanel} from "./RentalForm";
+import {PeriodPanel} from "./RentalForm";
 import {useRentalForm} from "./useRentalForm";
 import {useApi} from "@/hooks/useApi";
 import {formatEuros} from "@/lib/format";
@@ -153,8 +153,6 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         <p className={s.excluded} role="note">
                             <strong>Niet inbegrepen:</strong> accessoires en adapters
                         </p>
-                        <ContactFields form={form}/>
-
                         {/* TODO: re-enable "Kenmerken Buggy" once the design is confirmed (built to the December 2026 design). */}
                         {/*{buggyFeatures.length > 0 && (*/}
                         {/*    <section className={s.features}>*/}

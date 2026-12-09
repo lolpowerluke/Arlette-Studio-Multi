@@ -25,6 +25,11 @@ export default function CartPage() {
   const prices = cart.items.map((item) => rentalPrice(item.pricePerDay, item.startDate, item.months));
   const total = prices.reduce((sum, p) => sum + p.total, 0);
 
+  function setContact(patch: Partial<typeof cart.contact>) {
+    cart.setContact(patch);
+    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => !(key in patch))));
+  }
+
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const next: Record<string, string> = { ...contactErrors(cart.contact) };
@@ -99,32 +104,36 @@ export default function CartPage() {
               <p><strong>Geschatte totaalprijs: €{formatEuros(total)}</strong></p>
 
               <div className={s.contact}>
-                <h3>Contactgegevens</h3>
+                <h3>Gegevens klant</h3>
+                <p className={s.hint}>Verplicht om te reserveren. De bevestiging gaat naar dit e-mailadres.</p>
                 <FormField
                   label="Contactnaam"
                   name="contactName"
                   autoComplete="name"
+                  required
                   value={cart.contact.contactName}
                   error={errors.contactName}
-                  onChange={(e) => cart.setContact({ contactName: e.target.value })}
+                  onChange={(e) => setContact({ contactName: e.target.value })}
                 />
                 <FormField
                   label="E-mail"
                   name="email"
                   type="email"
                   autoComplete="email"
+                  required
                   value={cart.contact.email}
                   error={errors.email}
-                  onChange={(e) => cart.setContact({ email: e.target.value })}
+                  onChange={(e) => setContact({ email: e.target.value })}
                 />
                 <FormField
                   label="Telefoonnummer"
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  required
                   value={cart.contact.phone}
                   error={errors.phone}
-                  onChange={(e) => cart.setContact({ phone: e.target.value })}
+                  onChange={(e) => setContact({ phone: e.target.value })}
                 />
               </div>
 
