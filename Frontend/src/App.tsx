@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Catalog from './pages/Catalog';
 import Header from './components/Header';
+import Footer from './components/Footer';
 import ThemeProvider from '@/context/ThemeProvider';
 import { ROLE_HOME } from '@/lib/routes';
 
@@ -20,6 +21,7 @@ function AdminBg() {
 }
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));
 const MatchResult = lazy(() => import("./pages/MatchResult"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
@@ -50,6 +52,7 @@ function AppShell() {
       <main>
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }
@@ -62,13 +65,14 @@ function page(label: string, Page: ComponentType) {
 // Feel free to change it to whatever you want; I just made it like this bc copied from diff project of mine
 function AppRoutes() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflowX: "clip" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", overflowX: "clip" }}>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
 
-          {/* no header */}
+          {/* no header; public */}
           <Route path="/login" element={page("Login", LoginPage)} />
+          <Route path="/privacy" element={page("Privacy", PrivacyPage)} />
 
           {/* header */}
           <Route element={<AppShell />}>

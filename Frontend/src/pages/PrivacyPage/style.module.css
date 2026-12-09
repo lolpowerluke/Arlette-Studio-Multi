@@ -1,0 +1,59 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.top {
+    background-color: var(--header-bg);
+    padding: 0.5rem 0;
+}
+
+.main {
+    flex: 1;
+    padding: 2.5rem 0 4rem;
+}
+
+.article {
+    max-width: 720px;
+    color: var(--txt-dark);
+    line-height: 1.6;
+
+    h1 {
+        margin-bottom: 1rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        margin: 2rem 0 0.5rem;
+    }
+
+    h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 1rem 0 0.25rem;
+    }
+
+    p + p {
+        margin-top: 0.75rem;
+    }
+
+    a {
+        color: inherit;
+    }
+}
+
+.lead {
+    font-size: 1.1rem;
+}
+
+.todo {
+    background-color: var(--accent-yellow);
+    padding: 0 0.25rem;
+    border-radius: 4px;
+}
+
+.updated {
+    margin-top: 2.5rem !important;
+    font-size: 0.875rem;
+}

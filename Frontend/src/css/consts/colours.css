@@ -38,6 +38,8 @@
 
   /* ---------- layout: header, banners, page sections ---------- */
   --header-bg: var(--accent-yellow);
+  --footer-bg: var(--txt-dark);
+  --footer-txt: var(--bg-light);  /* not --txt-light: themes may set that dark; body text already pairs txt-dark with bg-light */
   --search-bg: var(--white);          /* header search, admin search */
   --cta-banner-bg: var(--accent-greenblue);
   --login-bg: var(--accent-yellow);

@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 // really needed, add the host below AND update the privacy page.
 const ALLOWED_HOSTS = new Set([
   "www.w3.org", // SVG/XML namespaces, never fetched
+  "www.gegevensbeschermingsautoriteit.be", // plain link on the privacy page, never fetched
 ]);
 
 const root = join(import.meta.dirname, "..", "..");
