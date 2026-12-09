@@ -193,6 +193,18 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Overzicht becomes a full-width band down to the end of the page.
+     -1.5rem cancels Container's side padding (1.5rem below 1024px). */
+  .page {
+    padding-bottom: 0;
+  }
+
+  .summary {
+    margin-inline: -1.5rem;
+    padding: 2rem 1.5rem 3rem;
+    border-radius: 0;
+  }
 }
 
 @media (max-width: 520px) {
