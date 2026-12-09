@@ -3,6 +3,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import RequireRole from "@/components/RequireRole";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 import Catalog from './pages/Catalog';
 import Header from './components/Header';
 import ThemeProvider from '@/context/ThemeProvider';
@@ -12,6 +13,8 @@ const LoginPage = lazy(() => import("./pages/LoginPage"));
 const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));
 const MatchResult = lazy(() => import("./pages/MatchResult"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const OrderResultPage = lazy(() => import("./pages/OrderResultPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminWebsite = lazy(() => import("./pages/AdminWebsite"));
 const AdminBuggies = lazy(() => import("./pages/AdminBuggies"));
@@ -65,6 +68,8 @@ function AppRoutes() {
               <Route path="/noden" element={page("Noden", NeedsWizard)} />
               <Route path="/noden/resultaat" element={page("Resultaat", MatchResult)} />
               <Route path="/buggy/:id" element={page("Buggy", ProductPage)} />
+              <Route path="/winkelwagen" element={page("Winkelwagen", CartPage)} />
+              <Route path="/winkelwagen/bevestiging" element={page("Bevestiging", OrderResultPage)} />
             </Route>
 
             {/* admin only */}
@@ -93,9 +98,11 @@ export default function App() {
   return (
     <ThemeProvider pollMs={60000}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <CartProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </CartProvider>
       </AuthProvider>
     </ThemeProvider>
   );

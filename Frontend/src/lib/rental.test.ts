@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { addMonths, daysBetween } from "./format";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalPrice } from "./rental";
+
+describe("rental period helpers", () => {
+  it("addMonths matches the backend and clamps month ends", () => {
+    expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+    expect(addMonths("2026-11-15", 3)).toBe("2027-02-15");
+    expect(addMonths("2028-01-31", 1)).toBe("2028-02-29");
+  });
+
+  it("daysBetween counts whole days across DST and years", () => {
+    expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    expect(daysBetween("2026-01-02", "2026-01-01")).toBe(-1);
+  });
+
+  it("rentalPrice multiplies the daily price by the period", () => {
+    expect(rentalPrice(1.5, "2026-01-01", 1)).toEqual({ days: 31, total: 46.5 });
+    expect(rentalPrice(0, "2026-01-01", 12).total).toBe(0);
+  });
+
+  it("cartBadgeLabel is empty, 1-10, then +10", () => {
+    expect(cartBadgeLabel(0)).toBe("");
+    expect(cartBadgeLabel(1)).toBe("1");
+    expect(cartBadgeLabel(10)).toBe("10");
+    expect(cartBadgeLabel(11)).toBe("+10");
+  });
+});
+
+describe("rental form helpers", () => {
+  it("formatMonths reads naturally", () => {
+    expect(formatMonths(1)).toBe("1 maand");
+    expect(formatMonths(5)).toBe("5 maanden");
+    expect(formatMonths(12)).toBe("1 jaar");
+  });
+
+  it("contactErrors mirrors the backend rules", () => {
+    expect(contactErrors({ contactName: "Sara", email: "sara@example.com", phone: "0470 12 34 56" })).toEqual({});
+    expect(Object.keys(contactErrors({ contactName: " ", email: "x", phone: "12" }))).toEqual([
+      "contactName", "email", "phone",
+    ]);
+  });
+});

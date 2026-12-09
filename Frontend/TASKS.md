@@ -121,6 +121,28 @@ interface RentalRequest {
   phone: string;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
 }
+
+// Cart ("mijn lijst") -> one order with a rental per buggy. All or nothing.
+interface OrderItemRequest {
+  buggyId: number;
+  startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
+  months: number;             // 1..buggy.maxRentalMonths
+}
+
+interface OrderRequest {
+  contactName: string;        // customer's full name, used to address them in e-mails
+  email: string;
+  phone: string;
+  items: OrderItemRequest[];  // at least 1, each buggy once
+}
+
+interface Order {
+  id: number;
+  contactName: string;
+  email: string;
+  phone: string;
+  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+}
 ```
 
 ### Endpoints
@@ -157,6 +179,7 @@ interface RentalRequest {
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -231,13 +254,16 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/catalogus` with filter open | Filter states 1–3 | 208:12805, 208:12842, 214:18757 | query params |
 | `/noden` | Wizard "Wat zijn uw noden?": click on a part of the buggy → info panel + "Ik wil graag…" options (veel ruimte / meer ondersteuning / veel wandelen / korte afstanden) | 208:12581 … 208:12753 | `GET /api/features` |
 | `/noden/resultaat` | "Uw persoonlijke match" + "Bekijk ook" | 333:15389, 208:12776 | `POST /api/match` |
-| `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
+| `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings` |
+| `/winkelwagen` | Cart ("mijn lijst"): buggies with start date + period, Overzicht, contact details, "Reservering plaatsen" | – | `POST /api/orders` |
+| `/winkelwagen/bevestiging` | "Hoera!!!" after the order, or the error that stopped it | – | – |
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
 - [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?"), FilterPanel with URL state, grid of BuggyCards.
 - [x] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [x] Match result page.
 - [x] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
+- [x] Redesign (December 2026): "Huurperiode" calendar (buffer days shaded, only start dates from today + bufferDays), number of months up to `maxRentalMonths`, "Toevoegen aan mijn lijst" / "Reserveer Nu" add to the cart (`context/CartContext`, localStorage per user, wiped on logout). Header cart icon with a count (empty, 1–10, "+10"). Cart page and order result page. "Kenmerken Buggy" chips are built but commented out until the design is confirmed.
 
 ### 3. Admin flow (section "Flow Admin (Post-Pitch)" + "admin, Kiara changes")
 Ask the designer which AdminDashboard variant is final. The "Kiara changes" one (cards Vrijwilligers / Buggy's / Website + separate "Overzicht Website" page) looks newest.
@@ -279,6 +305,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] passport
 - [x] features + match
 - [x] rentals
+- [x] orders (cart)
 - [x] volunteers (+ photo)
 - [x] admins (create)
 - [x] brands (CRUD)
@@ -326,7 +353,7 @@ Code review from December 2026. Some items need backend work; they are listed he
 **What the app stores about people**
 | Who | Data | Where |
 |---|---|---|
-| Families (rental) | name, email, phone, start date, buggy | `rentals` table |
+| Families (rental) | name, email, phone, start date, end date, buggy | `rentals` + `orders` tables; the volunteer's browser keeps the cart (contact details included) in localStorage until the order is placed or they log out |
 | Volunteers | first and last name, municipality, photo, 6-digit login code | `users` table + uploads folder |
 | Admins | first and last name, login name, password hash | `users` table |
 | Everyone who logs in | session id + expiry | `sessions` table, `sid` cookie |
@@ -362,3 +389,4 @@ Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick he
 - [ ] **Designer:** max rental time labels. Only 12 months ("Tot 1 jaar") is confirmed; the others are a guess (`Frontend/src/lib/labels.ts:81`).
 - [ ] **Backend, team decision:** set the buggy to `uitgeleend` when a rental is created (`Backend/src/controllers/rentals.js:34`). Until then a buggy stays "beschikbaar" and can be reserved again.
 - [ ] **Backend:** replace the needs wizard info texts with the Figma copy (`Backend/src/scripts/seed.js:33`).
+- [ ] **Client + backend:** the cart's price is a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.

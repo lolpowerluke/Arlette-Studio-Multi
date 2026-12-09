@@ -7,6 +7,7 @@ import brandRoutes from './brands.js';
 import typeRoutes from './types.js';
 import featureRoutes from './features.js';
 import rentalRoutes from './rentals.js';
+import orderRoutes from './orders.js';
 import volunteerRoutes from './volunteers.js';
 import adminRoutes from './admin.js';
 
@@ -24,6 +25,7 @@ router.use('/brands', brandRoutes);
 router.use('/buggy-types', typeRoutes);
 router.use(featureRoutes);
 router.use(rentalRoutes);
+router.use(orderRoutes);
 router.use('/volunteers', volunteerRoutes);
 router.use(adminRoutes);
 

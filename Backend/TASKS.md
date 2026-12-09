@@ -122,6 +122,28 @@ interface RentalRequest {
   phone: string;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
 }
+
+// Cart ("mijn lijst") -> one order with a rental per buggy. All or nothing.
+interface OrderItemRequest {
+  buggyId: number;
+  startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
+  months: number;             // 1..buggy.maxRentalMonths
+}
+
+interface OrderRequest {
+  contactName: string;        // customer's full name, used to address them in e-mails
+  email: string;
+  phone: string;
+  items: OrderItemRequest[];  // at least 1, each buggy once
+}
+
+interface Order {
+  id: number;
+  contactName: string;
+  email: string;
+  phone: string;
+  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+}
 ```
 
 ### Endpoints
@@ -162,6 +184,7 @@ interface RentalRequest {
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -244,6 +267,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
+- [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date, `1 <= months <= maxRentalMonths`, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
@@ -273,6 +297,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 - [ ] Should a buggy get its real `code` only once it is uitleenklaar? Today the code is generated on create, so a buggy entered at intake (status `te_herstellen`) already has its sticker code. One option: generate it on the first switch to `beschikbaar`.
 - [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them, and rentals don't use the price at all yet.
 - [ ] Should "past met" follow type rules (onderstel ↔ draagmand/zitje)? Any pair is allowed now, including plooibuggy ↔ plooibuggy.
+- [ ] **Pricing formula for a rental period.** The cart now shows a placeholder total (`pricePerDay × days`) from `Frontend/src/lib/rental.ts` → `rentalPrice()`, marked `TODO(pricing)` (also in `Frontend/src/pages/CartPage`). Once the client gives the real formula (and how `minimumPrice` fits in): calculate it in `POST /api/orders`, store it on the rental, return a price per item plus an order total (update the contract), and maybe add `GET /api/price?buggyId&startDate&months` for the cart preview. **Then wire the frontend to the backend value** (`CartPage`, `rentalPrice`) and remove the placeholder.
 
 **Decide in the team**
 - [ ] `intakeId` is neither unique nor searchable. Confirmed: two buggies can share `INT-77`, and `?q=INT-77` finds nothing (`q` searches name, brand and model). Make it unique and add it to `q`?

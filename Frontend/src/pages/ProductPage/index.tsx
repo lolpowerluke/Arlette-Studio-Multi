@@ -1,11 +1,13 @@
 import {Link, useParams} from "react-router-dom";
 import {getBuggy, getCompatibleBuggies, getFeatures, getRelatedBuggies, getSettings} from "@/api";
+import type {Buggy, Feature, Settings} from "@/api/types";
 import BuggyCard from "@/components/BuggyCard";
 import BuggyFrame from "@/components/BuggyFrame";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
-import RentalForm from "./RentalForm";
+import {ContactFields, PeriodPanel} from "./RentalForm";
+import {useRentalForm} from "./useRentalForm";
 import {useApi} from "@/hooks/useApi";
 import {formatEuros} from "@/lib/format";
 import {
@@ -55,8 +57,31 @@ export default function ProductPage() {
         );
     }
 
+    return (
+        <BuggyDetail
+            key={buggy.id}
+            buggy={buggy}
+            settings={settings}
+            features={features}
+            compatible={compatible}
+            related={related}
+        />
+    );
+}
+
+interface DetailProps {
+    buggy: Buggy;
+    settings: Settings | null;
+    features: Feature[] | null;
+    compatible: Buggy[] | null;
+    related: Buggy[] | null;
+}
+
+function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
     const bufferDays = settings?.bufferDays ?? 0;
-    const buggyFeatures = features?.filter((feature) => buggy.features.includes(feature.id)) ?? [];
+    // Used by the commented-out "Kenmerken Buggy" block below; add `features` back to the props above when re-enabling.
+    // const buggyFeatures = features?.filter((feature) => buggy.features.includes(feature.id)) ?? [];
+    const form = useRentalForm(buggy, bufferDays);
 
     return (
         <main>
@@ -111,7 +136,7 @@ export default function ProductPage() {
                         </dl>
                     </section>
 
-                    <section className={s.rental} aria-label="Reserveer deze buggy">
+                    <section className={s.info} aria-label="Reserveer deze buggy">
                         <header className={s.title}>
                             <h1>{buggy.name}</h1>
                             <p>{[buggy.brand, buggy.model].filter(Boolean).join(" ")}</p>
@@ -128,38 +153,43 @@ export default function ProductPage() {
                         <p className={s.excluded} role="note">
                             <strong>Niet inbegrepen:</strong> accessoires en adapters
                         </p>
+                        <ContactFields form={form}/>
+
+                        {/* TODO: re-enable "Kenmerken Buggy" once the design is confirmed (built to the December 2026 design). */}
+                        {/*{buggyFeatures.length > 0 && (*/}
+                        {/*    <section className={s.features}>*/}
+                        {/*        <h2>Kenmerken Buggy</h2>*/}
+                        {/*        <ul>*/}
+                        {/*            {buggyFeatures.map((feature) => (*/}
+                        {/*                <li key={feature.id}>{feature.label}</li>*/}
+                        {/*            ))}*/}
+                        {/*        </ul>*/}
+                        {/*    </section>*/}
+                        {/*)}*/}
+
+                        {compatible && compatible.length > 0 && (
+                            <section className={s.features}>
+                                <h2>Past met</h2>
+                                <ul>
+                                    {compatible.map((other) => (
+                                        <li key={other.id}>
+                                            <Link to={`/buggy/${other.id}`}>
+                                                {other.name} ({typeLabels[other.type].toLowerCase()})
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </section>
+
+                    <section className={s.rental} aria-label="Huurperiode kiezen">
                         {settings ? (
-                            <RentalForm buggyId={buggy.id} buggyName={buggy.name} bufferDays={bufferDays}/>
+                            <PeriodPanel form={form}/>
                         ) : (
                             <p className={s.message}>Instellingen laden…</p>
                         )}
                     </section>
-
-                    {buggyFeatures.length > 0 && (
-                        <section className={s.features}>
-                            <h2>Kenmerken Buggy</h2>
-                            <ul>
-                                {buggyFeatures.map((feature) => (
-                                    <li key={feature.id}>{feature.label}</li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-
-                    {compatible && compatible.length > 0 && (
-                        <section className={s.features}>
-                            <h2>Past met</h2>
-                            <ul>
-                                {compatible.map((other) => (
-                                    <li key={other.id}>
-                                        <Link to={`/buggy/${other.id}`}>
-                                            {other.name} ({typeLabels[other.type].toLowerCase()})
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
                 </div>
             </Container>
 

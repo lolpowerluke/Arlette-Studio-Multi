@@ -7,8 +7,8 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 3.2fr) minmax(0, 3fr);
-  gap: 3.5rem;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3.6fr) minmax(0, 3.2fr);
+  gap: 3rem;
   align-items: start;
   padding-bottom: 4rem;
 }
@@ -127,34 +127,74 @@
   }
 }
 
-.bufferInfo {
-  font-size: 0.85rem;
-}
-
 .formError {
   color: var(--txt-error);
+  font-size: 0.9rem;
 }
 
-.submit {
-  width: 100%;
-  height: 72px;
-  margin-top: 0.5rem;
-  font-size: 1.2rem;
-  scale: 1;
-}
-
-.success {
+/* Right column: "Huurperiode" */
+.period {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 0.9rem;
-}
-
-.features {
-  padding-top: 2rem;
 
   h2 {
     font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+.months {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  select {
+    height: 38px;
+    padding: 0 0.5rem;
+    border: 2px solid var(--input-border-accent);
+    border-radius: 5px;
+    background-color: var(--input-bg);
+    color: var(--input-txt);
+    font: inherit;
+  }
+}
+
+.periodSummary {
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.75rem;
+}
+
+.action {
+  width: 100%;
+  max-width: 280px;
+  height: 64px;
+  font-size: 1.05rem;
+  scale: 1;
+}
+
+.added {
+  text-align: center;
+  font-size: 0.9rem;
+
+  a {
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+.features {
+  padding-top: 1.75rem;
+
+  h2 {
+    font-size: 1.35rem;
     font-weight: 600;
   }
 
@@ -168,10 +208,10 @@
   }
 
   li {
-    padding: 0.4rem 0.8rem;
+    padding: 0.3rem 0.7rem;
     border: 2px solid var(--feature-tag);
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     color: var(--feature-tag);
   }
 
@@ -197,6 +237,11 @@
 @media (max-width: 1000px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .rental {
+    grid-column: 1 / -1;
+    max-width: 420px;
   }
 }
 

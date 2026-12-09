@@ -1,0 +1,93 @@
+.calendar {
+  padding: 0.75rem 0.75rem 1rem;
+  border-radius: 14px;
+  background-color: var(--calendar-bg);
+  color: var(--calendar-txt);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.25rem 0.5rem;
+}
+
+.month {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.nav {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  padding: 0 0.4rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 0.35rem;
+}
+
+.weekday {
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.2rem;
+  border-bottom: 1px solid var(--calendar-muted-txt);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.day {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled, .selected) {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--calendar-txt);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.outside {
+  color: var(--calendar-muted-txt);
+}
+
+/* Days before the earliest start that are still in the future: the buffer */
+.buffer,
+.range {
+  background-color: var(--calendar-buffer-bg);
+}
+
+.range {
+  background-color: var(--calendar-range-bg);
+}
+
+.selected {
+  border-radius: 999px;
+  background-color: var(--calendar-selected-bg);
+  color: var(--calendar-selected-txt);
+  font-weight: 700;
+}
