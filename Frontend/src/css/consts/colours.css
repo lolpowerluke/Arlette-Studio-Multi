@@ -1,4 +1,11 @@
+/* Colour tokens.
+   - Palette: raw values. Only referenced inside this file.
+   - Everything below: semantic names, grouped by the part of the UI that uses them.
+   Components only ever use the semantic names.
+   ThemeProvider overrides some of these at runtime (see THEME_VAR_MAP). */
+
 :root {
+  /* ---------- palette ---------- */
   --dark: #2F3130;
   --light: #F8F2E6;
   --teal: #95CBBD;
@@ -6,16 +13,35 @@
   --accent-greenblue: var(--teal);
   --accent-yellow: #EDB74B;
   --cream: #F4EFD7;
+  --white: #FFFFFF;
+  --black: #000000;
+  --red: #B3261E;
+  --grey-light: #F0F0F0;
+  --grey: #B8B9B9;
 
-  /* semantic renaming */
+  /* ---------- base ---------- */
   --bg-blue: var(--accent-greenblue);
   --bg-light: var(--cream);
   --bg-dark: var(--dark);
 
   --txt-light: var(--cream);
   --txt-dark: var(--dark);
+  --txt-error: var(--accent-pink);   /* form-level & field errors */
+  --txt-danger: var(--red);          /* destructive links, BuggyForm field errors */
 
-  /* buttons */
+  --focus-ring: var(--txt-dark);
+  --divider: color-mix(in srgb, var(--black) 10%, transparent);
+  --backdrop: color-mix(in srgb, var(--black) 30%, transparent);
+
+  /* ---------- layout: header, banners, page sections ---------- */
+  --header-bg: var(--accent-yellow);
+  --search-bg: var(--white);          /* header search, admin search */
+  --byb-bg: var(--accent-yellow);
+  --cta-banner-bg: var(--teal);
+  --login-bg: var(--accent-yellow);
+  --related-bg: var(--accent-yellow); /* "Zie ook" on the product page */
+
+  /* ---------- buttons ---------- */
   --button-bg: var(--accent-pink);
   --button-txt: var(--cream);
 
@@ -27,15 +53,27 @@
   --button-active-txt: var(--button-bg);
   --button-active-border: var(--button-bg);
 
-  /* inputs */
-  --input-bg: var(--light);
-  --input-border: var(--teal);
+  --icon-button-txt: var(--dark);
+  --icon-button-hover-bg: var(--bg-light);
+  --icon-button-delete-txt: var(--accent-pink);
 
-  /* scrollbars (thin, no arrows) */
+  /* ---------- inputs ---------- */
+  --input-bg: var(--light);
+  --input-txt: var(--txt-dark);
+  --input-border: var(--teal);
+  --input-border-accent: var(--accent-pink); /* account, rental & search fields */
+  --input-checkbox: var(--accent-pink);      /* native checkbox accent-color */
+  --colour-picker-border: var(--dark);
+
+  /* toggle pills (BuggyForm, FeatureCheckbox) */
+  --pill-border: var(--teal);
+  --pill-checked-bg: var(--teal);
+
+  /* ---------- scrollbars (thin, no arrows) ---------- */
   --scrollbar-thumb: var(--accent-pink);
   --scrollbar-track: var(--bg-light);
 
-  /* filters (FilterPanel, SidebarFilter) */
+  /* ---------- filters (FilterPanel, SidebarFilter) ---------- */
   --filter-panel-bg: var(--accent-yellow);
   --filter-reset-icon: var(--accent-pink);
   --filter-count-bg: var(--accent-pink);
@@ -45,20 +83,59 @@
   --filter-checkbox-border: var(--accent-pink);
   --filter-checkbox-bg: var(--light);
   --filter-checkbox-checked: var(--accent-pink);
+  --filter-amount-txt: color-mix(in srgb, var(--txt-dark) 55%, transparent);
+  --filter-swatch-border: color-mix(in srgb, var(--txt-dark) 25%, transparent);
 
-  /* buggy colours: the dot after each name in the "Kleur" filter */
+  /* ---------- cards & chips ---------- */
+  --chip-green-bg: var(--accent-greenblue);
+  --chip-yellow-bg: var(--accent-yellow);
+  --chip-pink-bg: var(--accent-pink);
+
+  --card-loved-badge-bg: var(--accent-pink);
+  --card-lent-badge-border: var(--teal);
+  --feature-tag: var(--accent-pink);           /* product page feature list */
+
+  --add-tile: var(--accent-pink);
+  --add-tile-hover-bg: var(--light);
+  --row-card-bg: var(--accent-yellow);
+  --dashboard-tile-bg: var(--accent-yellow);
+
+  /* ---------- images & media ---------- */
+  --photo-border: var(--teal);                 /* account photo preview */
+  --album-frame-bg: var(--cream);
+  --album-empty-border: var(--teal);
+  --buggy-frame-bg: var(--teal);
+  --buggy-placeholder-bg: var(--teal);
+  --buggy-placeholder-icon: var(--light);
+  --avatar-placeholder-bg: var(--grey-light);
+  --avatar-placeholder-icon: var(--grey);
+
+  /* ---------- needs wizard (WizardBuggy) ---------- */
+  --wizard-line: var(--bg-dark);
+  --wizard-hood: var(--accent-greenblue);
+  --wizard-seat: var(--accent-pink);
+  --wizard-handle: var(--accent-yellow);
+  --wizard-wheel-hub: var(--cream);
+
+  --hotspot-bg: var(--cream);
+  --hotspot-border: var(--bg-dark);
+  --hotspot-active-bg: var(--accent-yellow);
+  --hotspot-active-glow: color-mix(in srgb, var(--accent-yellow) 35%, transparent);
+  --hotspot-selected-bg: var(--accent-greenblue);
+  --hotspot-active-selected-bg: var(--accent-pink);
+  --hotspot-focus: var(--accent-pink);
+
+  /* ---------- buggy colours: the dot after each name in the "Kleur" filter ---------- */
   --buggy-colour-beige: #D8C3A0;
   --buggy-colour-blauw: #3A6DB5;
   --buggy-colour-bruin: #7A4A2B;
+  --buggy-colour-geel: #E6C34A;
   --buggy-colour-grijs: #8E8E8E;
   --buggy-colour-groen: #4E8A4A;
   --buggy-colour-oranje: #E8833A;
+  --buggy-colour-paars: #B55AA8;
   --buggy-colour-multi: conic-gradient(
-    var(--buggy-colour-oranje), #E6C34A, var(--buggy-colour-groen),
-    var(--buggy-colour-blauw), #B55AA8, var(--buggy-colour-oranje)
+    var(--buggy-colour-oranje), var(--buggy-colour-geel), var(--buggy-colour-groen),
+    var(--buggy-colour-blauw), var(--buggy-colour-paars), var(--buggy-colour-oranje)
   );
-
-  /* computed colours */
-  --filter-amount-txt: color-mix(in srgb, var(--txt-dark) 55%, transparent);
-  --filter-swatch-border: color-mix(in srgb, var(--txt-dark) 25%, transparent);
 }

@@ -4,7 +4,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   padding: 43px 0 75px;
-  background-color: var(--accent-yellow);
+  background-color: var(--login-bg);
   display: grid;
   /* 176px left margin / 611px card / illustration fills the rest */
   grid-template-columns: 13.75vw minmax(0, 611px) minmax(0, 1fr);

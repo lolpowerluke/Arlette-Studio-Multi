@@ -9,6 +9,6 @@
 }
 
 .fieldError {
-  color: var(--accent-pink);
+  color: var(--txt-error);
   font-size: 0.85rem;
 }

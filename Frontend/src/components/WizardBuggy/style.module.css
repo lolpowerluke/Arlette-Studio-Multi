@@ -18,8 +18,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid var(--bg-dark);
-  background-color: var(--cream);
+  border: 2px solid var(--hotspot-border);
+  background-color: var(--hotspot-bg);
   cursor: pointer;
   transform: translate(-50%, -50%);
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
@@ -27,19 +27,19 @@
 
 .hotspot:hover,
 .hotspot.active {
-  background-color: var(--accent-yellow);
-  box-shadow: 0 0 0 4px rgba(237, 183, 75, 0.35);
+  background-color: var(--hotspot-active-bg);
+  box-shadow: 0 0 0 4px var(--hotspot-active-glow);
 }
 
 .hotspot.selected {
-  background-color: var(--accent-greenblue);
+  background-color: var(--hotspot-selected-bg);
 }
 
 .hotspot.active.selected {
-  background-color: var(--accent-pink);
+  background-color: var(--hotspot-active-selected-bg);
 }
 
 .hotspot:focus-visible {
-  outline: 3px solid var(--accent-pink);
+  outline: 3px solid var(--hotspot-focus);
   outline-offset: 2px;
 }
