@@ -115,3 +115,30 @@ export interface MatchResult {
   match: Buggy | null;
   alsoSee: Buggy[];
 }
+
+// One buggy in the cart, as sent to POST /api/orders
+export interface OrderItemRequest {
+  buggyId: number;
+  startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
+  months: number;             // 1..min(12, buggy.maxRentalMonths); limits in lib/rental.ts
+}
+
+export interface OrderRequest {
+  contactName: string;
+  email: string;
+  phone: string;
+  items: OrderItemRequest[];  // at least 1, each buggy once
+}
+
+export interface OrderItem extends OrderItemRequest {
+  rentalId: number;
+  endDate: string;            // startDate + months (computed by the backend)
+}
+
+export interface Order {
+  id: number;
+  contactName: string;
+  email: string;
+  phone: string;
+  items: OrderItem[];
+}

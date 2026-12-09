@@ -1,110 +1,56 @@
-import { useState, type SyntheticEvent } from "react";
-import { ApiError } from "@/api/client";
-import { createRental } from "@/api";
-import type { Rental, RentalRequest } from "@/api/types";
-import FormField from "@/components/FormField";
-import BackButton from "@/components/BackButton";
-import { minStartDate } from "@/lib/format";
-import { errorMessage } from "@/lib/errors";
+import { useId, type SyntheticEvent } from "react";
+import { Link } from "react-router-dom";
+import Calendar from "@/components/Calendar";
+import { addMonths, formatDateNl } from "@/lib/format";
+import { formatMonths } from "@/lib/rental";
+import type { RentalForm } from "./useRentalForm";
 import s from "./style.module.css";
 
-interface Props {
-  buggyId: number;
-  buggyName: string;
-  bufferDays: number;
-}
+/** "Huurperiode": calendar, duration and the two add buttons. */
+export function PeriodPanel({ form }: { form: RentalForm }) {
+  const monthsId = useId();
+  const { startDate, months, monthOptions, minDate, errors, added } = form;
+  const endDate = startDate ? addMonths(startDate, months) : "";
 
-/** Rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum). */
-export default function RentalForm({ buggyId, buggyName, bufferDays }: Props) {
-  const [contactName, setContactName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [generalError, setGeneralError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [rental, setRental] = useState<Rental | null>(null);
-
-  const minDate = minStartDate(bufferDays);
-
-  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitting(true);
-    setGeneralError(null);
-    setFieldErrors({});
-    try {
-      const request: RentalRequest = { buggyId, contactName, email, phone, startDate };
-      setRental(await createRental(request));
-    } catch (err) {
-      if (err instanceof ApiError && err.fields) {
-        setFieldErrors(err.fields);
-      } else {
-        setGeneralError(errorMessage(err));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  if (rental) {
-    return (
-      <div className={s.success} role="status">
-        <h3>Aanvraag verstuurd!</h3>
-        <p>
-          Je aanvraag voor <strong>{buggyName}</strong> vanaf {rental.startDate} is ontvangen
-          (aanvraag nr. {rental.id}). We nemen snel contact met je op.
-        </p>
-        <BackButton to="/catalogus" label="Terug" />
-      </div>
-    );
+    form.addToCart(true);
   }
 
   return (
-    <form className={s.rentalForm} onSubmit={handleSubmit}>
-      <FormField
-        label="Contactnaam"
-        name="contactName"
-        required
-        value={contactName}
-        error={fieldErrors.contactName}
-        onChange={(e) => setContactName(e.target.value)}
-      />
-      <FormField
-        label="E-mail"
-        name="email"
-        type="email"
-        required
-        value={email}
-        error={fieldErrors.email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <FormField
-        label="Telefoonnummer"
-        name="phone"
-        type="tel"
-        required
-        value={phone}
-        error={fieldErrors.phone}
-        onChange={(e) => setPhone(e.target.value)}
-      />
-      <FormField
-        label="Gewenste Startdatum"
-        name="startDate"
-        type="date"
-        required
-        min={minDate}
-        value={startDate}
-        error={fieldErrors.startDate}
-        onChange={(e) => setStartDate(e.target.value)}
-      />
+    <form className={s.period} onSubmit={handleSubmit} noValidate>
+      <h2>Huurperiode</h2>
+      <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} rangeEnd={endDate} />
+      {errors.startDate && <p className={s.formError} role="alert">{errors.startDate}</p>}
 
-      <p className={s.bufferInfo}>Huidige Buffer: {bufferDays} dagen</p>
+      <div className={s.months}>
+        <label htmlFor={monthsId}>Aantal maanden</label>
+        <select id={monthsId} value={months} onChange={(e) => form.setMonths(Number(e.target.value))}>
+          {monthOptions.map((n) => (
+            <option key={n} value={n}>{formatMonths(n)}</option>
+          ))}
+        </select>
+      </div>
+      {startDate && (
+        <p className={s.periodSummary}>
+          Van {formatDateNl(startDate)} tot {formatDateNl(endDate)}
+        </p>
+      )}
 
-      {generalError && <p className={s.formError} role="alert">{generalError}</p>}
-
-      <button className={`btn ${s.submit}`} type="submit" disabled={submitting}>
-        {submitting ? "Versturen…" : "Reserveer Nu"}
-      </button>
+      <div className={s.actions}>
+        {/* Primary: straight to the cart. Secondary: keep browsing. */}
+        <button className={`btn ${s.action}`} type="submit">
+          Reserveer Nu
+        </button>
+        <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => form.addToCart(false)}>
+          {form.inCart ? "Bijwerken in mijn lijst" : "Toevoegen aan mijn lijst"}
+        </button>
+      </div>
+      {added && (
+        <p className={s.added} role="status">
+          Toegevoegd aan je lijst. <Link to="/winkelwagen">Bekijk lijst</Link>
+        </p>
+      )}
     </form>
   );
 }

@@ -43,6 +43,9 @@
   --cta-banner-bg: var(--accent-greenblue);
   --login-bg: var(--accent-yellow);
   --related-bg: var(--accent-yellow); /* "Zie ook" on the product page */
+  --cart-icon: var(--txt-dark);
+  --cart-badge-bg: var(--accent-pink);
+  --cart-badge-txt: var(--button-txt);
 
   /* ---------- buttons ---------- */
   --button-bg: var(--accent-pink);
@@ -112,6 +115,20 @@
   --buggy-placeholder-icon: var(--bg-raised);
   --avatar-placeholder-bg: var(--grey-light);
   --avatar-placeholder-icon: var(--grey);
+
+  /* ---------- rental calendar, cart & order result ---------- */
+  --calendar-bg: var(--button-bg);
+  --calendar-txt: var(--button-txt);
+  --calendar-muted-txt: color-mix(in srgb, var(--button-txt) 55%, transparent);
+  --calendar-buffer-bg: color-mix(in srgb, var(--bg-light) 35%, var(--button-bg));
+  --calendar-range-bg: color-mix(in srgb, var(--bg-light) 20%, var(--button-bg));
+  --calendar-selected-bg: var(--bg-light);
+  --calendar-selected-txt: var(--button-bg);
+  --cart-card-bg: var(--accent-yellow);
+  --cart-summary-bg: var(--accent-yellow);
+  --cart-remove: var(--accent-pink);
+  --order-success-icon: var(--accent-greenblue);
+  --order-error-icon: var(--accent-pink);
 
   /* ---------- needs wizard (WizardBuggy) ---------- */
   --wizard-line: var(--bg-dark);
