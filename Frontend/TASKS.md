@@ -321,6 +321,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
 - [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
 - [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
+- Unused in the UI (December 2026): `days` from `rentalPrice()` in `lib/rental.ts`. The cart's Overzicht used to show "€x × n dagen" and now shows only the total per item. It is kept because the backend formula is still to come (see Backend/TASKS.md).
 - Removed (December 2026): the inline pink buggy and confetti SVG in `pages/OrderResultPage` (and its `celebrate` prop). The page now shows `public/assets/confirmationBuggy.svg`, a copy of `loginBuggy.svg` with a pink buggy and coloured confetti. Its colours are fixed in the file, so unlike the old drawing it does not follow the admin's theme. The confetti is part of the image, so the error page ("Oeps…") shows it too; before, it was hidden there.
 
 ### Open issues (product fiche)
