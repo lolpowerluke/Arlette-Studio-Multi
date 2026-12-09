@@ -321,6 +321,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
 - [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
 - [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
+- Removed (December 2026): the inline pink buggy and confetti SVG in `pages/OrderResultPage` (and its `celebrate` prop). The page now reuses `public/assets/loginBuggy.svg` as a CSS mask filled with `--accent-pink`. That image has its confetti built in, so the error page ("Oeps…") shows confetti too; before, it was hidden there.
 
 ### Open issues (product fiche)
 Only the product page (as a volunteer) has been checked in the browser. The admin screens have only passed the type-check and lint.
