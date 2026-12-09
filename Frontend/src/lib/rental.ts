@@ -1,5 +1,6 @@
 // Rental period and cart helpers.
-import { addMonths, daysBetween } from "./format";
+import type { Settings } from "@/api/types";
+import { addMonths, daysBetween, minStartDate } from "./format";
 
 /**
  * Estimated price of one rental period.
@@ -11,14 +12,51 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
   return { days, total: Math.round(pricePerDay * days * 100) / 100 };
 }
 
-// Rental period limits in months. MIN may be raised later; keep Backend/src/constants/rental.js in sync.
+// Rental period limits. Keep Backend/src/constants/rental.js in sync.
+// The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;
-export const MAX_RENTAL_MONTHS = 12;
 
-/** Months a buggy can be rented for: MIN..MAX, capped by the buggy's own maxRentalMonths. */
-export function rentalMonthOptions(buggyMax: number): number[] {
-  const max = Math.max(MIN_RENTAL_MONTHS, Math.min(buggyMax, MAX_RENTAL_MONTHS));
-  return Array.from({ length: max - MIN_RENTAL_MONTHS + 1 }, (_, i) => MIN_RENTAL_MONTHS + i);
+const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+
+/** Days from a to b without 29 February, so 12 months is always 365 days. Same as the backend. */
+export function rentalLength(a: string, b: string): number {
+  let leapDays = 0;
+  for (let y = Number(a.slice(0, 4)); y <= Number(b.slice(0, 4)); y++) {
+    const leapDay = `${y}-02-29`;
+    if (isLeap(y) && leapDay >= a && leapDay < b) leapDays++;
+  }
+  return daysBetween(a, b) - leapDays;
+}
+
+/**
+ * Month counts a buggy can be rented for from startDate: MIN_RENTAL_MONTHS up to the buggy's
+ * own maxRentalMonths, as long as the period stays within maxRentalDays ("Max huurtermijn" as stored
+ * in Overzicht Website). Pass Infinity while the settings are still loading.
+ */
+export function rentalMonthOptions(buggyMax: number, startDate: string, maxRentalDays: number): number[] {
+  const months: number[] = [];
+  for (let n = MIN_RENTAL_MONTHS; n <= buggyMax; n++) {
+    if (rentalLength(startDate, addMonths(startDate, n)) > maxRentalDays) break;
+    months.push(n);
+  }
+  return months;
+}
+
+/** The allowed month count closest to the preferred one (options are consecutive); 0 when none. */
+export function clampMonths(preferred: number, options: number[]): number {
+  if (!options.length) return 0;
+  return Math.min(Math.max(preferred, options[0]), options[options.length - 1]);
+}
+
+/**
+ * Pickable start dates: today + bufferDays up to today + maxBufferDays (how far ahead a rental may
+ * start, default 16 weeks). No upper limit only while the settings are still loading.
+ */
+export function startDateRange(settings: Pick<Settings, "bufferDays" | "maxBufferDays"> | null) {
+  return {
+    min: minStartDate(settings?.bufferDays ?? 0),
+    max: settings ? minStartDate(settings.maxBufferDays) : undefined,
+  };
 }
 
 /** Header cart badge: nothing when empty, the count up to 10, then "+10". */

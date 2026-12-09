@@ -1,6 +1,6 @@
 import db from '../config/db.js';
 import { validate, isHexColor } from '../utils/validate.js';
-import { getSetting, setSetting } from '../models/settings.js';
+import { getSetting, readSettings, setSetting } from '../models/settings.js';
 import { BUGGY_STATUSES } from '../constants/buggy.js';
 
 const THEME_KEYS = [
@@ -30,13 +30,6 @@ export function dashboard(req, res) {
 
   res.json({ volunteers: { used: volunteers.used ?? 0, total: volunteers.total }, buggies });
 }
-
-const readSettings = () => ({
-  bufferDays: getSetting('bufferDays') ?? 0,
-  maxBufferDays: getSetting('maxBufferDays') ?? 0,
-  maxRentalDays: getSetting('maxRentalDays') ?? 0,
-  minimumPrice: getSetting('minimumPrice') ?? 0,
-});
 
 export function getSettings(req, res) {
   res.json(readSettings());

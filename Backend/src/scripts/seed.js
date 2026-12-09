@@ -126,7 +126,7 @@ const seed = db.transaction((passwordHash) => {
 
   setSetting('bufferDays', 28);
   setSetting('maxBufferDays', 112);
-  setSetting('maxRentalDays', 356);
+  setSetting('maxRentalDays', 365);
   setSetting('minimumPrice', 15.6);
   setSetting('theme', theme);
 });

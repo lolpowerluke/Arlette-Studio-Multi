@@ -3,7 +3,8 @@ import ApiError from '../utils/ApiError.js';
 import { validate, isIsoDate } from '../utils/validate.js';
 import { findBuggy } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
-import { monthRange } from '../constants/rental.js';
+import { allowedMonths } from '../constants/rental.js';
+import { readSettings } from '../models/settings.js';
 import { visibleFor } from './buggies.js';
 import { contactRules } from './rentals.js';
 
@@ -15,6 +16,7 @@ function checkItems(items, user) {
 
   const fields = {};
   const seen = new Set();
+  const { maxRentalDays } = readSettings();
   const checked = items.map((item, i) => {
     const key = (field) => `items.${i}.${field}`;
     const buggy = Number.isInteger(item?.buggyId) ? findBuggy(item.buggyId) : null;
@@ -29,9 +31,13 @@ function checkItems(items, user) {
     const dateError = startDateError(item?.startDate, isIsoDate);
     if (dateError) fields[key('startDate')] = dateError;
 
-    const { min, max } = monthRange(buggy?.maxRentalMonths);
-    if (!Number.isInteger(item?.months) || item.months < min || item.months > max) {
-      fields[key('months')] = `Kies een periode van ${min} tot ${max} maanden`;
+    if (!dateError && buggy) {
+      const months = allowedMonths(item.startDate, buggy.maxRentalMonths, maxRentalDays);
+      if (!months.includes(item?.months)) {
+        fields[key('months')] = months.length
+          ? `Kies een periode van ${months[0]} tot ${months.at(-1)} maanden`
+          : 'Deze buggy kan niet zo lang uitgeleend worden';
+      }
     }
 
     return { buggy, startDate: item?.startDate, months: item?.months };

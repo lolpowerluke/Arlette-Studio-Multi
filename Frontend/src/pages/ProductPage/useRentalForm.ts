@@ -1,25 +1,28 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Buggy } from "@/api/types";
+import type { Buggy, Settings } from "@/api/types";
 import { useCart } from "@/context/CartContext";
-import { formatDateNl, minStartDate } from "@/lib/format";
-import { rentalMonthOptions } from "@/lib/rental";
+import { formatDateNl } from "@/lib/format";
+import { clampMonths, rentalMonthOptions, startDateRange } from "@/lib/rental";
 
 /**
  * State for the product page's "Huurperiode": start date, months and the add buttons.
  * Nothing is sent to the API here; the customer's details are asked on the cart page,
  * which places the order.
  */
-export function useRentalForm(buggy: Buggy, bufferDays: number) {
+export function useRentalForm(buggy: Buggy, settings: Settings | null) {
   const cart = useCart();
   const navigate = useNavigate();
   const inCart = cart.items.find((i) => i.buggyId === buggy.id);
-  const minDate = minStartDate(bufferDays);
-  const monthOptions = rentalMonthOptions(buggy.maxRentalMonths);
-  const maxMonths = monthOptions[monthOptions.length - 1];
+  const { min: minDate, max: maxDate } = startDateRange(settings);
+  const inRange = (iso: string) => iso >= minDate && (!maxDate || iso <= maxDate);
 
-  const [startDate, setStartDate] = useState(inCart && inCart.startDate >= minDate ? inCart.startDate : "");
-  const [months, setMonths] = useState(inCart && monthOptions.includes(inCart.months) ? inCart.months : maxMonths);
+  const [startDate, setStartDate] = useState(inCart && inRange(inCart.startDate) ? inCart.startDate : "");
+  // The months the user asked for; shown clamped to what the chosen start date allows
+  const [preferredMonths, setMonths] = useState(inCart?.months ?? buggy.maxRentalMonths);
+  // Month lengths differ, so the options depend on the start date ("Max huurtermijn" is in days)
+  const monthOptions = rentalMonthOptions(buggy.maxRentalMonths, startDate || minDate, settings?.maxRentalDays ?? Infinity);
+  const months = clampMonths(preferredMonths, monthOptions);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
 
@@ -27,6 +30,8 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
     const next: Record<string, string> = {};
     if (!startDate) next.startDate = "Kies een startdatum in de kalender";
     else if (startDate < minDate) next.startDate = `Kies een startdatum vanaf ${formatDateNl(minDate)}`;
+    else if (maxDate && startDate > maxDate) next.startDate = `Kies een startdatum tot ${formatDateNl(maxDate)}`;
+    if (!months) next.months = "Deze buggy kan niet zo lang uitgeleend worden";
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -36,7 +41,7 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
       brand: buggy.brand,
       image: buggy.images[0],
       pricePerDay: buggy.pricePerDay,
-      maxRentalMonths: maxMonths,
+      maxRentalMonths: buggy.maxRentalMonths,
       startDate,
       months,
     });
@@ -45,7 +50,7 @@ export function useRentalForm(buggy: Buggy, bufferDays: number) {
   }
 
   return {
-    buggy, minDate, monthOptions, startDate, months, errors, added, inCart: !!inCart,
+    buggy, minDate, maxDate, monthOptions, startDate, months, errors, added, inCart: !!inCart,
     setStartDate: (iso: string) => {
       setStartDate(iso);
       setAdded(false);

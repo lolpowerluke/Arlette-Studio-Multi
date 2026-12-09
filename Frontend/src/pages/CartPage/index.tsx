@@ -8,9 +8,9 @@ import FormField from "@/components/FormField";
 import { useCart, type CartItem } from "@/context/CartContext";
 import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
-import { addMonths, formatDateNl, formatEuros, minStartDate } from "@/lib/format";
+import { addMonths, formatDateNl, formatEuros } from "@/lib/format";
 import { formatRentalMonths } from "@/lib/labels";
-import { contactErrors, formatMonths, rentalMonthOptions, rentalPrice } from "@/lib/rental";
+import { clampMonths, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
 import s from "./style.module.css";
 
 /** "Winkelwagen": the volunteer's list; places one reservation for every buggy in it. */
@@ -21,8 +21,14 @@ export default function CartPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const minDate = minStartDate(settings?.bufferDays ?? 0);
-  const prices = cart.items.map((item) => rentalPrice(item.pricePerDay, item.startDate, item.months));
+  const { min: minDate, max: maxDate } = startDateRange(settings);
+  const maxRentalDays = settings?.maxRentalDays ?? Infinity; // no limit only while loading
+  // Each item's months as allowed by its start date and the admin's "Max huurtermijn" (what the user sees and orders)
+  const periods = cart.items.map((item) => {
+    const options = rentalMonthOptions(item.maxRentalMonths, item.startDate, maxRentalDays);
+    return { options, months: clampMonths(item.months, options) };
+  });
+  const prices = cart.items.map((item, i) => rentalPrice(item.pricePerDay, item.startDate, periods[i].months));
   const total = prices.reduce((sum, p) => sum + p.total, 0);
 
   function setContact(patch: Partial<typeof cart.contact>) {
@@ -35,6 +41,8 @@ export default function CartPage() {
     const next: Record<string, string> = { ...contactErrors(cart.contact) };
     cart.items.forEach((item, i) => {
       if (item.startDate < minDate) next[`items.${i}.startDate`] = `Kies een startdatum vanaf ${formatDateNl(minDate)}`;
+      else if (maxDate && item.startDate > maxDate) next[`items.${i}.startDate`] = `Kies een startdatum tot ${formatDateNl(maxDate)}`;
+      if (!periods[i].months) next[`items.${i}.months`] = "Deze buggy kan niet zo lang uitgeleend worden";
     });
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -43,7 +51,7 @@ export default function CartPage() {
     try {
       const order = await createOrder({
         ...cart.contact,
-        items: cart.items.map(({ buggyId, startDate, months }) => ({ buggyId, startDate, months })),
+        items: cart.items.map(({ buggyId, startDate }, i) => ({ buggyId, startDate, months: periods[i].months })),
       });
       const names = Object.fromEntries(cart.items.map((i) => [i.buggyId, i.name]));
       cart.clear();
@@ -80,6 +88,10 @@ export default function CartPage() {
                   item={item}
                   total={prices[i].total}
                   minDate={minDate}
+                  maxDate={maxDate}
+                  months={periods[i].months}
+                  monthOptions={periods[i].options}
+                  maxRentalDays={maxRentalDays}
                   errors={{
                     buggy: errors[`items.${i}.buggyId`],
                     startDate: errors[`items.${i}.startDate`],
@@ -153,10 +165,15 @@ interface RowProps {
   item: CartItem;
   total: number;
   minDate: string;
+  maxDate?: string;
+  /** item.months clamped to monthOptions */
+  months: number;
+  monthOptions: number[];
+  maxRentalDays: number;
   errors: { buggy?: string; startDate?: string; months?: string };
 }
 
-function CartRow({ item, total, minDate, errors }: RowProps) {
+function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRentalDays, errors }: RowProps) {
   const { updateItem, remove } = useCart();
 
   return (
@@ -194,9 +211,16 @@ function CartRow({ item, total, minDate, errors }: RowProps) {
                 type="date"
                 aria-label={`Startdatum ${item.name}`}
                 min={minDate}
+                max={maxDate}
                 value={item.startDate}
                 aria-invalid={errors.startDate ? true : undefined}
-                onChange={(e) => e.target.value && updateItem(item.buggyId, { startDate: e.target.value })}
+                onChange={(e) => {
+                  const startDate = e.target.value;
+                  if (!startDate) return;
+                  // A new start date can change how many months fit in "Max huurtermijn"
+                  const options = rentalMonthOptions(item.maxRentalMonths, startDate, maxRentalDays);
+                  updateItem(item.buggyId, { startDate, months: clampMonths(item.months, options) || item.months });
+                }}
               />
             </dd>
           </div>
@@ -205,15 +229,15 @@ function CartRow({ item, total, minDate, errors }: RowProps) {
             <dd>
               <select
                 aria-label={`Huurperiode ${item.name}`}
-                value={item.months}
+                value={months}
                 aria-invalid={errors.months ? true : undefined}
                 onChange={(e) => updateItem(item.buggyId, { months: Number(e.target.value) })}
               >
-                {rentalMonthOptions(item.maxRentalMonths).map((n) => (
+                {monthOptions.map((n) => (
                   <option key={n} value={n}>{formatMonths(n)}</option>
                 ))}
               </select>
-              <span className={s.until}>tot {formatDateNl(addMonths(item.startDate, item.months))}</span>
+              <span className={s.until}>tot {formatDateNl(addMonths(item.startDate, months))}</span>
             </dd>
           </div>
         </dl>

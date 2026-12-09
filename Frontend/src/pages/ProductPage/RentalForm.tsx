@@ -9,7 +9,7 @@ import s from "./style.module.css";
 /** "Huurperiode": calendar, duration and the two add buttons. */
 export function PeriodPanel({ form }: { form: RentalForm }) {
   const monthsId = useId();
-  const { startDate, months, monthOptions, minDate, errors, added } = form;
+  const { startDate, months, monthOptions, minDate, maxDate, errors, added } = form;
   const endDate = startDate ? addMonths(startDate, months) : "";
 
   function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
@@ -20,7 +20,7 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
   return (
     <form className={s.period} onSubmit={handleSubmit} noValidate>
       <h2>Huurperiode</h2>
-      <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} rangeEnd={endDate} />
+      <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} maxDate={maxDate} rangeEnd={endDate} />
       {errors.startDate && <p className={s.formError} role="alert">{errors.startDate}</p>}
 
       <div className={s.months}>
@@ -31,6 +31,7 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
           ))}
         </select>
       </div>
+      {errors.months && <p className={s.formError} role="alert">{errors.months}</p>}
       {startDate && (
         <p className={s.periodSummary}>
           Van {formatDateNl(startDate)} tot {formatDateNl(endDate)}

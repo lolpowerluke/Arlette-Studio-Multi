@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, daysBetween } from "./format";
-import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice } from "./rental";
+import { addMonths, daysBetween, minStartDate } from "./format";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths, rentalLength } from "./rental";
 
 describe("rental period helpers", () => {
   it("addMonths matches the backend and clamps month ends", () => {
@@ -44,9 +44,27 @@ describe("rental form helpers", () => {
 });
 
 describe("rentalMonthOptions", () => {
-  it("is 1 month to 1 year, capped by the buggy", () => {
-    expect(rentalMonthOptions(24)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(rentalMonthOptions(3)).toEqual([1, 2, 3]);
-    expect(rentalMonthOptions(0)).toEqual([1]);
+  it("follows the buggy and maxRentalDays, like the backend", () => {
+    expect(rentalMonthOptions(24, "2026-01-01", 365)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(rentalMonthOptions(24, "2026-01-01", 356)).toHaveLength(11);
+    expect(rentalMonthOptions(3, "2026-01-01", 365)).toEqual([1, 2, 3]);
+    expect(rentalMonthOptions(24, "2026-01-01", Infinity)).toHaveLength(24); // settings not loaded yet
+    expect(rentalMonthOptions(12, "2026-01-01", 20)).toEqual([]);
+    expect(rentalMonthOptions(12, "2027-03-01", 365)).toHaveLength(12); // over 29 Feb 2028
+    expect(rentalLength("2027-03-01", "2028-03-01")).toBe(365);
+    expect(rentalLength("2026-01-01", "2026-02-01")).toBe(31);
+  });
+
+  it("clampMonths keeps the choice inside the options", () => {
+    expect(clampMonths(12, [1, 2, 3])).toBe(3);
+    expect(clampMonths(2, [1, 2, 3])).toBe(2);
+    expect(clampMonths(5, [])).toBe(0);
+  });
+
+  it("startDateRange runs from bufferDays to maxBufferDays", () => {
+    expect(startDateRange(null).max).toBeUndefined(); // settings not loaded yet
+    const { min, max } = startDateRange({ bufferDays: 15, maxBufferDays: 112 });
+    expect(max).toBe(minStartDate(112));
+    expect(min).toBe(minStartDate(15));
   });
 });
