@@ -1,6 +1,7 @@
 // URL search-param codec for the catalogue filters (FilterPanel state lives in the URL).
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
+import type { Buggy, BuggyColor, BuggyStatus } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
+import { colorLabels } from "@/lib/labels";
 
 const STATUSES: BuggyStatus[] = [
   "beschikbaar",
@@ -9,15 +10,93 @@ const STATUSES: BuggyStatus[] = [
   "in_reparatie",
 ];
 
-const FEATURES: BuggyFeature[] = [
-  "zandstrand_geschikt",
-  "uitneembare_veiligheidsbeugel",
-  "trap_stoeprandvriendelijk",
-  "opvouwbaar",
-  "kan_in_auto",
-  "extra_opbergruimte",
-  "afneembare_wasbare_bekleding",
+export const COLORS = Object.keys(colorLabels) as BuggyColor[];
+/** Kleur filter value for buggies without a colour (admin: to find and fix them). */
+export const NO_COLOR = "geen";
+
+/** One checkbox of a fixed filter section, with the test a buggy must pass. */
+export interface FilterOption {
+  id: string;
+  label: string;
+  test: (buggy: Buggy) => boolean;
+}
+
+const isType = (type: string) => (buggy: Buggy) => buggy.type === type;
+// No buggy type in the data matches these designs (yet): they always count 0.
+const noData = () => false;
+
+/** "Onderdeel". A plooibuggy is the only complete (one-piece) type the data has. */
+export const PART_OPTIONS: FilterOption[] = [
+  { id: "compleet", label: "Complete kinderwagen uit één stuk", test: isType("plooibuggy") },
+  { id: "onderstel", label: "Onderstel", test: isType("onderstel") },
+  { id: "draagmand", label: "Draagmand", test: isType("draagmand") },
+  { id: "zitje", label: "Zitje", test: isType("zitje") },
 ];
+
+/** "Type". Only "Plooibuggy" exists as a buggy type; the combinations do not. */
+export const TYPE_OPTIONS: FilterOption[] = [
+  { id: "plooibuggy", label: "Plooibuggy", test: isType("plooibuggy") },
+  { id: "draagmand_onderstel", label: "Draagmand + onderstel", test: noData },
+  { id: "zitje_onderstel", label: "Zitje + onderstel", test: noData },
+  { id: "duo_zitjes", label: "Duobuggy (2 zitjes)", test: noData },
+  { id: "duo_manden", label: "Duobuggy (2 manden)", test: noData },
+  { id: "duo_mand_zitje", label: "Duobuggy (mand + zitje)", test: noData },
+  { id: "duo_tandem", label: "Duobuggy (tandem / achter elkaar)", test: noData },
+];
+
+const isDuo = (buggy: Buggy) =>
+  TYPE_OPTIONS.some((o) => o.id.startsWith("duo_") && o.test(buggy));
+
+/** "Aantal kinderen": a duobuggy carries two. */
+export const CHILDREN_OPTIONS: FilterOption[] = [
+  { id: "1", label: "1 kind", test: (b) => !isDuo(b) },
+  { id: "2", label: "2 kinderen", test: isDuo },
+];
+
+/** "Leeftijd en gewicht", matched on the weight in each label (Buggy.maxWeightKg). */
+export const AGE_OPTIONS: FilterOption[] = [
+  { id: "0-8m", label: "0-8 maanden (tot 15 kg)", test: (b) => b.maxWeightKg === 15 },
+  { id: "8-18m", label: "8-18 maanden (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
+  { id: "18m-4j", label: "18 maanden - 4 jaar (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
+  { id: "0-4j", label: "0-4 jaar (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
+];
+
+/** Array-valued filters FilterPanel toggles one value of. */
+export type ListFilterKey = "status" | "features" | "brands" | "colors" | "parts" | "types" | "children" | "ages";
+
+// Filters the browser applies (BuggyFilters key -> URL param, valid values).
+const LOCAL_LISTS = {
+  brands: { param: "merk", options: null },
+  colors: { param: "kleur", options: [...COLORS, NO_COLOR] },
+  parts: { param: "onderdeel", options: PART_OPTIONS.map((o) => o.id) },
+  types: { param: "type", options: TYPE_OPTIONS.map((o) => o.id) },
+  children: { param: "kinderen", options: CHILDREN_OPTIONS.map((o) => o.id) },
+  ages: { param: "leeftijd", options: AGE_OPTIONS.map((o) => o.id) },
+} as const satisfies Record<string, { param: string; options: readonly string[] | null }>;
+
+type LocalListKey = keyof typeof LOCAL_LISTS;
+const LOCAL_KEYS = Object.keys(LOCAL_LISTS) as LocalListKey[];
+
+const OPTIONS_BY_KEY: Record<"parts" | "types" | "children" | "ages", FilterOption[]> = {
+  parts: PART_OPTIONS,
+  types: TYPE_OPTIONS,
+  children: CHILDREN_OPTIONS,
+  ages: AGE_OPTIONS,
+};
+
+/**
+ * The filters the backend does not know (merk, kleur, onderdeel, ...).
+ * Several values in one section: any may match; sections combine with AND.
+ */
+export function matchesListFilters(buggy: Buggy, filters: BuggyFilters): boolean {
+  if (filters.brands?.length && !filters.brands.includes(buggy.brand)) return false;
+  if (filters.colors?.length && !filters.colors.includes(buggy.color ?? NO_COLOR)) return false;
+  return (Object.keys(OPTIONS_BY_KEY) as (keyof typeof OPTIONS_BY_KEY)[]).every((key) => {
+    const ids = filters[key];
+    if (!ids?.length) return true;
+    return OPTIONS_BY_KEY[key].some((o) => ids.includes(o.id) && o.test(buggy));
+  });
+}
 
 /** URL -> filters. Unknown or invalid values are dropped silently. */
 export function parseFilters(params: URLSearchParams): BuggyFilters {
@@ -31,9 +110,9 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   );
   if (status.length) filters.status = status;
 
-  const features = (params.get("features")?.split(",") ?? []).filter((f): f is BuggyFeature =>
-    (FEATURES as string[]).includes(f),
-  );
+  const features = (params.get("features")?.split(",") ?? [])
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id > 0);
   if (features.length) filters.features = features;
 
   const zone = params.get("zone")?.trim();
@@ -45,6 +124,16 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   if (isNew === "true") filters.isNew = true;
   else if (isNew === "false") filters.isNew = false;
 
+  for (const key of LOCAL_KEYS) {
+    const { param, options } = LOCAL_LISTS[key];
+    const values = params
+      .getAll(param)
+      .map((v) => v.trim())
+      .filter((v) => v && (options === null || (options as readonly string[]).includes(v)));
+    // The codec checks the values against each key's options above.
+    if (values.length) (filters as Record<LocalListKey, string[]>)[key] = [...new Set(values)];
+  }
+
   return filters;
 }
 
@@ -55,7 +144,8 @@ export function countActiveFilters(filters: BuggyFilters): number {
     (filters.features?.length ?? 0) +
     (filters.zone ? 1 : 0) +
     (filters.includeLent ? 1 : 0) +
-    (filters.isNew !== undefined ? 1 : 0)
+    (filters.isNew !== undefined ? 1 : 0) +
+    LOCAL_KEYS.reduce((sum, key) => sum + (filters[key]?.length ?? 0), 0)
   );
 }
 
@@ -68,5 +158,8 @@ export function encodeFilters(filters: BuggyFilters): URLSearchParams {
   if (filters.zone) params.set("zone", filters.zone);
   if (filters.includeLent) params.set("includeLent", "true");
   if (filters.isNew !== undefined) params.set("isNew", String(filters.isNew));
+  for (const key of LOCAL_KEYS) {
+    for (const value of filters[key] ?? []) params.append(LOCAL_LISTS[key].param, value);
+  }
   return params;
 }

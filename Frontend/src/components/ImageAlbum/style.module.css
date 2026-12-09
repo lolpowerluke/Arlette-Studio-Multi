@@ -12,13 +12,13 @@
   width: 140px;
   height: 110px;
   margin: 0;
-  background-color: var(--cream);
+  background-color: var(--album-frame-bg);
   border-radius: 12px;
   overflow: hidden;
 }
 
 .empty {
-  border: 2px dashed var(--teal);
+  border: 2px dashed var(--album-empty-border);
   background-color: transparent;
 }
 

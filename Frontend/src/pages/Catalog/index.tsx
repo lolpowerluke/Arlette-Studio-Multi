@@ -6,6 +6,7 @@ import FilterPanel from "@/components/FilterPanel";
 import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
+import { matchesListFilters } from "@/lib/filters";
 import s from "./style.module.css";
 
 export default function Catalog() {
@@ -24,10 +25,11 @@ export default function Catalog() {
             : filters;
     const filtersKey = JSON.stringify(effectiveFilters);
 
-    const { data: buggies, error, loading } = useApi(
+    const { data: fetched, error, loading } = useApi(
         () => getBuggies(effectiveFilters),
         [filtersKey],
     );
+    const buggies = fetched?.filter((b) => matchesListFilters(b, filters)) ?? null;
     // Unfiltered: feeds the filter options and counts.
     const { data: allBuggies } = useApi(() => getBuggies({ includeLent: true }), []);
 

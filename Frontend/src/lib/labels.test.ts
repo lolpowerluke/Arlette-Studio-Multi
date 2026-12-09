@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
-import { featureLabels, formatRentalMonths, formatWeight, publicStatusLabels, statusLabels } from "./labels";
+import type { BuggyStatus } from "@/api/types";
+import { formatRentalMonths, formatWeight, publicStatusLabels, statusLabels } from "./labels";
 
 const ALL_STATUSES: BuggyStatus[] = [
   "beschikbaar",
@@ -9,23 +9,9 @@ const ALL_STATUSES: BuggyStatus[] = [
   "in_reparatie",
 ];
 
-const ALL_FEATURES: BuggyFeature[] = [
-  "zandstrand_geschikt",
-  "uitneembare_veiligheidsbeugel",
-  "trap_stoeprandvriendelijk",
-  "opvouwbaar",
-  "kan_in_auto",
-  "extra_opbergruimte",
-  "afneembare_wasbare_bekleding",
-];
-
 describe("labels", () => {
   it("covers every BuggyStatus", () => {
     expect(Object.keys(statusLabels).sort()).toEqual([...ALL_STATUSES].sort());
-  });
-
-  it("covers every BuggyFeature", () => {
-    expect(Object.keys(featureLabels).sort()).toEqual([...ALL_FEATURES].sort());
   });
 
   it("shows both repair statuses as 'In herstel' publicly", () => {

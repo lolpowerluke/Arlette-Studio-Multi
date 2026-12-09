@@ -39,14 +39,7 @@ interface User {
 
 type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
 
-type BuggyFeature =
-  | "zandstrand_geschikt"
-  | "uitneembare_veiligheidsbeugel"
-  | "trap_stoeprandvriendelijk"
-  | "opvouwbaar"
-  | "kan_in_auto"
-  | "extra_opbergruimte"
-  | "afneembare_wasbare_bekleding";
+type FeatureId = number;      // id from GET /api/features
 
 type BuggyType = "plooibuggy" | "onderstel" | "draagmand" | "zitje";
 type BuggyColor = "beige" | "blauw" | "bruin" | "grijs" | "groen" | "oranje" | "multi";
@@ -66,7 +59,7 @@ interface Buggy {
   zone: string;               // "1A"
   maxWeightKg: number;        // 15
   maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
-  features: BuggyFeature[];
+  features: FeatureId[];
   compatibleWith: number[];   // "past met" buggy ids; mutual (saving A updates B's list too)
   pricePerDay: number;        // euro per dag, >= 0
   description: string;        // "" = none
@@ -111,12 +104,14 @@ interface DashboardStats {
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
-interface NeedOption {        // the "Wat zijn uw noden?" wizard
-  id: string;                 // "ruimte"
-  label: string;              // "veel ruimte"
-  category: string;           // "draagmand" | "wielen" | ...
+interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...
+interface Feature {           // a buggy feature = an option in the "Wat zijn uw noden?" wizard
+  id: number;
+  label: string;              // "Geschikt voor zandstrand"
   info: string;               // explanation text shown in the panel
-  features: BuggyFeature[];   // features this need maps to (used for matching)
+  categoryId: number;
+  category: string;           // "wielen"
+  buggyCount: number;
 }
 
 interface RentalRequest {
@@ -154,8 +149,13 @@ interface RentalRequest {
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
 | GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
-| GET | `/api/needs` | any | – | `NeedOption[]` |
-| POST | `/api/match` | any | `{ "needs": string[] }` (NeedOption ids) | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
+| GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
+| POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
+| DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
+| GET | `/api/features` | any | – | `Feature[]` (by category, then id) |
+| POST/PUT | `/api/features(/:id)` | admin | `{ categoryId, label, info? }` | `Feature` (400 if label taken in that category) |
+| DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
+| POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
@@ -165,9 +165,9 @@ interface RentalRequest {
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
-`q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `BuggyFeature`) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
+`q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
 
-> Filter labels "Aantal kinderen", "Leeftijd van het kind", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
+> Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
 ### Product fiche (client request, December 2026)
 How the buggy "productfiche" works. Read this before you touch buggies, brands or statuses.
@@ -211,12 +211,12 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 1. Shared components (from Figma components)
 - [x] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
 - [x] `Button`: already partly done in `css/buttons.css`. Add the primary and secondary/outline variants ("Annuleren").
-- [x] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
+- [x] `BackButton` ("Back Btn"): arrow plus label ("Terug" / "Teruggaan").
 - [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
 - [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
 - [x] `VolunteerCard` ("Vrijwilliger"): photo, Naam, Achternaam, Gemeente, edit + delete.
-- [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd van het kind, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
-- [x] `FeatureCheckbox` list for `BuggyFeature` with Dutch labels (single label map in `src/lib/labels.ts`, also for `BuggyStatus`).
+- [x] `FilterPanel` ("filters"): Beschikbaarheid, Aantal kinderen, Leeftijd en gewicht, Onderdeel, "Uitgeleende buggy's tonen?" toggle, "Meer filters". Filter state lives in the URL search params. Show only the filters the contract supports; keep the rest disabled (see contract TODO).
+- [x] `FeatureCheckbox` list with labels from `GET /api/features` (`BuggyStatus` labels live in `src/lib/labels.ts`).
 - [x] `ImageAlbum` ("Album V2"): shows `images`, upload button, delete per image. Empty state = the frame without the image.
 - [x] `CtaBanner` ("Group 136" / "Klaar voor het volgende avontuur? – Klik hier"): opens the needs wizard.
 - [x] Helper `formatRentalMonths(12) → "Tot 1 jaar"`.
@@ -229,7 +229,7 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/login` | Login, Vrijwilliger tab: code input | 208:12939 | `POST /api/login` |
 | `/catalogus` | Catalogue: CTA banner, "Kiesmoeite?", filters, grid of BuggyCards | 333:15003, 302:15540 | `GET /api/buggies` |
 | `/catalogus` with filter open | Filter states 1–3 | 208:12805, 208:12842, 214:18757 | query params |
-| `/noden` | Wizard "Wat zijn uw noden?": click on a part of the buggy → info panel + "Ik wil graag…" options (veel ruimte / meer ondersteuning / veel wandelen / korte afstanden) | 208:12581 … 208:12753 | `GET /api/needs` |
+| `/noden` | Wizard "Wat zijn uw noden?": click on a part of the buggy → info panel + "Ik wil graag…" options (veel ruimte / meer ondersteuning / veel wandelen / korte afstanden) | 208:12581 … 208:12753 | `GET /api/features` |
 | `/noden/resultaat` | "Uw persoonlijke match" + "Bekijk ook" | 333:15389, 208:12776 | `POST /api/match` |
 | `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
 
@@ -277,7 +277,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] buggies CRUD + filters
 - [x] buggy images
 - [x] passport
-- [x] needs + match
+- [x] features + match
 - [x] rentals
 - [x] volunteers (+ photo)
 - [x] admins (create)

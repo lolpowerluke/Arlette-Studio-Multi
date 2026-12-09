@@ -1,15 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { BuggyFeature, BuggyStatus } from "@/api/types";
 import type { BuggyFilters } from "@/api/buggies";
-import { encodeFilters, parseFilters } from "@/lib/filters";
+import { encodeFilters, parseFilters, type ListFilterKey } from "@/lib/filters";
 
 export interface UseBuggyFiltersResult {
   filters: BuggyFilters;
   /** Merge a partial update into the URL state. */
   setFilters: (update: Partial<BuggyFilters>) => void;
-  /** Toggle one value inside an array-valued filter (status/features). */
-  toggleValue: (key: "status" | "features", value: string) => void;
+  /** Toggle one value inside an array-valued filter (status, features, brands, ...). */
+  toggleValue: (key: ListFilterKey, value: string | number) => void;
   /** Clear all filters. */
   resetFilters: () => void;
 }
@@ -31,22 +30,15 @@ export function useBuggyFilters(): UseBuggyFiltersResult {
   );
 
   const toggleValue = useCallback(
-    (key: "status" | "features", value: string) => {
+    (key: ListFilterKey, value: string | number) => {
       setSearchParams(
         (prev) => {
-          const next = { ...parseFilters(prev) };
-          if (key === "status") {
-            const current = next.status ?? [];
-            next.status = current.includes(value as BuggyStatus)
-              ? current.filter((v) => v !== value)
-              : [...current, value as BuggyStatus];
-          } else {
-            const current = next.features ?? [];
-            next.features = current.includes(value as BuggyFeature)
-              ? current.filter((v) => v !== value)
-              : [...current, value as BuggyFeature];
-          }
-          return encodeFilters(next);
+          const next = parseFilters(prev);
+          // features holds numbers, every other list strings.
+          const v = key === "features" ? Number(value) : String(value);
+          const current = (next[key] ?? []) as (string | number)[];
+          const updated = current.includes(v) ? current.filter((c) => c !== v) : [...current, v];
+          return encodeFilters({ ...next, [key]: updated.length ? updated : undefined });
         },
         { replace: true },
       );

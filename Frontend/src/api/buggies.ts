@@ -1,14 +1,22 @@
 import { api, apiUrl } from "./client";
-import type { Brand, Buggy, BuggyFeature, BuggyInput, BuggyStatus } from "./types";
+import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, FeatureId } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
   q?: string;
   status?: BuggyStatus[];      // repeatable `status` param
-  features?: BuggyFeature[];   // sent comma separated
+  features?: FeatureId[];      // sent comma separated
   zone?: string;
   includeLent?: boolean;       // default false for vrijwilliger, ignored for admin
   isNew?: boolean;
+  // Not sent: the backend has no query params for these. Applied in the
+  // browser with matchesListFilters (lib/filters).
+  brands?: string[];           // Buggy.brand
+  colors?: (BuggyColor | "geen")[]; // "geen": no colour set (admin only)
+  parts?: string[];            // PART_OPTIONS ids ("Onderdeel")
+  types?: string[];            // TYPE_OPTIONS ids
+  children?: string[];         // CHILDREN_OPTIONS ids ("Aantal kinderen")
+  ages?: string[];             // AGE_OPTIONS ids ("Leeftijd van het kind")
 }
 
 export function getBuggies(filters: BuggyFilters = {}): Promise<Buggy[]> {

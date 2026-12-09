@@ -1,6 +1,6 @@
 .container {
   width: 100%;
-  max-width: 100%;
+  max-width: calc(1200px + 3rem);
   margin: 0 auto;
   padding-inline: 1.5rem;
   box-sizing: border-box;
@@ -11,5 +11,6 @@
 @media (min-width: 1024px) {
   .container {
     padding-inline: 50px;
+    max-width: calc(1200px + 100px);
   }
 }

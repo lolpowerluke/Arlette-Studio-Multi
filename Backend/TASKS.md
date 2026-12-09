@@ -172,7 +172,7 @@ interface RentalRequest {
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
 
-> Filter labels "Aantal kinderen", "Leeftijd van het kind", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
+> Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
 ### Product fiche (client request, December 2026)
 How the buggy "productfiche" works. Read this before you touch buggies, brands or statuses.
@@ -238,7 +238,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 4. Needs wizard / matching
 - [x] Features and needs merged (`10-features-table`): `feature_categories` → `features` (label, info) → `buggy_features` link table. The old `needs` table and hardcoded feature list are gone. Admins tick features on a buggy; the wizard shows the same features grouped by category.
 - [x] `POST /api/match`: score available buggies by number of chosen features they have, return best as `match`, next 4 as `alsoSee`.
-- [ ] Frontend: BuggyForm, FilterPanel and the wizard still use the old feature keys / `/api/needs`; an admin screen for categories and features is still missing.
+- [x] Frontend: FilterPanel, product page and wizard use `/api/features`.
+- [ ] Frontend: the "Kenmerken Buggy" checkboxes in BuggyForm are commented out and still need porting; an admin screen for categories and features is still missing.
 
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
