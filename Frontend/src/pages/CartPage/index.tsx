@@ -105,7 +105,6 @@ export default function CartPage() {
 
             <section className={s.summary} aria-label="Overzicht">
               <h2>Overzicht</h2>
-              <p><strong>Totaal artikelen ({cart.items.length}): €{formatEuros(total)}</strong></p>
               <ul className={s.periods}>
                 {cart.items.map((item, i) => (
                   <li key={item.buggyId}>
@@ -113,9 +112,10 @@ export default function CartPage() {
                   </li>
                 ))}
               </ul>
+              <p><strong>Totaal artikelen ({cart.items.length}): €{formatEuros(total)}</strong></p>
               <hr />
               {/* TODO(pricing): estimate until the backend formula exists, see Backend/TASKS.md */}
-              <p><strong>Geschatte totaalprijs: €{formatEuros(total)}</strong></p>
+              <p><strong>Totaalprijs: €{formatEuros(total)}</strong></p>
 
               <div className={s.contact}>
                 <h3>Gegevens klant</h3>
