@@ -261,7 +261,7 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/winkelwagen/bevestiging` | "Hoera!!!" after the order, or the error that stopped it | – | – |
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
-- [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?"), FilterPanel with URL state, grid of BuggyCards.
+- [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?", removed December 2026: unused and loaded a third-party image), FilterPanel with URL state, grid of BuggyCards.
 - [x] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [x] Match result page.
 - [x] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
@@ -320,7 +320,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] No overview, edit or delete for admins (backend endpoints are missing too).
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
 - [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
-- [ ] Dead code, remove or use: `Byb`, `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
+- [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
 
 ### Open issues (product fiche)
 Only the product page (as a volunteer) has been checked in the browser. The admin screens have only passed the type-check and lint.
@@ -360,7 +360,9 @@ Code review from December 2026. Some items need backend work; they are listed he
 | Admins | first and last name, login name, password hash | `users` table |
 | Everyone who logs in | session id + expiry | `sessions` table, `sid` cookie |
 
-Good already: no analytics or tracking, no third-party fonts or CDNs, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). No cookie banner is needed.
+Good already: no analytics or tracking, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). The cart in localStorage is also strictly necessary. No cookie banner is needed.
+
+Correction (December 2026): this used to say there were no third-party fonts, but `css/typo.css` loaded DM Sans from `fonts.googleapis.com`, sending every visitor's IP to Google. Fixed: DM Sans is now bundled from `@fontsource-variable/dm-sans`; the unused "Google Sans Flex" import is gone. `src/lib/noThirdParty.test.ts` fails if an external host appears in the source again.
 
 **High priority**
 - [ ] **No privacy notice.** `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
@@ -375,7 +377,7 @@ Good already: no analytics or tracking, no third-party fonts or CDNs, and the on
 - [ ] No data export for volunteers (art. 15/20). Deleting a volunteer works correctly: user, sessions and photo are removed, and their rentals keep `volunteer_id = NULL`.
 
 **Minor**
-- [ ] `Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).
+- [x] ~~`Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).~~ Removed `Byb`.
 - [ ] `Frontend/.env` and `.env.production` are committed. They are fine now (only the public API URL), but never put secrets in them.
 - [ ] The database and uploads are not encrypted. Check that the hosting disk is.
 
