@@ -172,7 +172,7 @@ interface Order {
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
+| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -277,7 +277,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/website` | Overzicht Website: Buffer periode, Minimum prijs, Kleuren (7 colours), Merken (brand list) | 331:14812 (Merken: no frame) | `GET/PUT /api/settings`, `GET/PUT /api/theme`, `/api/brands` |
 | `/admin/buggies` | Overzicht Buggy's: BuggyCardAdm grid, Admin Panel (filters + Globale Instellingen: buffer days), "Nieuwe buggy toevoegen" | 208:15202 | `GET /api/buggies`, `PUT /api/settings` |
 | `/admin/buggies/nieuw` | Add Buggy: Intake ID, Naam, Type, Merk (managed dropdown), Model, Kleur, Type zitje, Gewicht (15/22), Beschikbaarheid, Zone, Max. Huurtijd, Prijs per dag, features, Past met, Omschrijving, album | 208:14831 (no img) / 239:17473 (img) | `POST /api/buggies` then `POST /api/buggies/:id/images` |
-| `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Printen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images, `/passport` |
+| `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Openen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images |
+| `/admin/buggies/:id/paspoort` | Buggy paspoort: inspection sheet for the buggy's type (A4), "Printen" button prints only the sheet | – (client sheets, December 2026) | `GET /api/buggies/:id` |
 | `/admin/vrijwilligers` | Overzicht Vrijwilligers: list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
@@ -287,7 +288,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
 - [x] Buggy overview + admin panel.
 - [x] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
-- [x] "Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.
+- [x] ~~"Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.~~ Replaced: "Paspoort Openen" (edit form + overview card) goes to `/admin/buggies/:id/paspoort`, the per-type inspection sheet (checklists in `lib/passport.ts`). `getBuggyPassportUrl` was removed.
+- [ ] Passport follow-ups: see "Open issues (passport)" below.
 - [x] Volunteer overview + one `AccountForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
 
@@ -350,6 +352,27 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 
 **Tests**
 - [ ] No component tests for `BuggyForm`, `BrandManager` or the "In herstel" grouping in `FilterPanel`. Only the labels are unit-tested.
+
+### Open issues (passport)
+The passport is the inspection sheet for a buggy that comes back from a rental (`pages/BuggyPassport`, checklists in `lib/passport.ts`, route `/admin/buggies/:id/paspoort`), added December 2026 on `f/buggy-passport-checklist`. Checked in the browser as admin: all four types, the print-only view (print rules applied on screen) and the "Paspoort Openen" links.
+
+> **Linked issues:** these go together with "11. Open issues (passport)" in `Backend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
+
+**Ask the client / designer**
+- [ ] 🔗 **Client:** title shows `code` (sticker code, e.g. `PLBUG001`). The example sheet says "BT-015", which matches neither `code` nor `intakeId`. Which one goes on the sheet, and should the intake ID be printed too? The contract still says "The passport also prints the intake ID", which is no longer true (shared contract: fix the line in both files).
+- [ ] 🔗 **Client:** "Vrijwilliger" and "Datum" are blank, to fill in by hand. Should they be prefilled (the volunteer of the last rental, today's date or the return date)? Prefilling needs a backend endpoint (see Backend).
+- [ ] **Client:** sheets for "Draagmand + onderstel", "Zitje + onderstel" and the duobuggies (the catalogue's "Type" filter, `TYPE_OPTIONS` in `lib/filters.ts`). They are not buggy types today, so no buggy can get them; if they become types, they need their own checklist (a duobuggy has two seats or baskets).
+- [ ] **Designer:** the button is now "Paspoort Openen"; Figma (208:14955 / 225:16779) still says "Paspoort Printen". There is no Figma frame for the passport page itself.
+
+**Code**
+- [ ] 🔗 Checklists are hardcoded in `lib/passport.ts`, but buggy types are managed in the backend (`/api/buggy-types`). A type added or renamed through the API without a matching key prints the plooibuggy list under its own name. If types stay admin-managed, move the checklists to the backend and read them from the API (see Backend).
+- [ ] `BuggyType` in `api/types.ts` is still the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the backend contract already says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not.
+- [ ] The print view hides everything but the sheet with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Older browsers print the whole page. Test the real print dialog in the browsers the volunteers use.
+- [ ] 🔗 Paper only: the results are not stored. If the client wants a digital record (grade per part, "Algemene staat", remarks), the checkboxes become inputs and the backend needs a table + endpoint.
+
+**Tests**
+- [x] `lib/passport.test.ts`: every `BuggyType` has a sheet, no duplicate parts, case-insensitive lookup, fallback for unknown types.
+- [ ] No component test for `BuggyPassport` (loading/error state, print button).
 
 ### Open issues (GDPR / AVG)
 Code review from December 2026. Some items need backend work; they are listed here so everything is in one place.

@@ -111,8 +111,11 @@
 }
 
 .print {
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
   height: 3.5rem;
+  text-decoration: none;
   padding: 0 1.5rem;
   border: none;
   border-radius: 100px;

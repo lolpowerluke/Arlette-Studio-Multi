@@ -6,7 +6,6 @@ import {
   deleteBuggy,
   deleteBuggyImage,
   getBrands,
-  getBuggyPassportUrl,
   getSettings,
   updateBuggy,
   uploadBuggyImage,
@@ -496,9 +495,9 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               <button
                 className={`btn btnOutline ${s.action}`}
                 type="button"
-                onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}
+                onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}
               >
-                Paspoort Printen
+                Paspoort Openen
               </button>
             )}
             <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
