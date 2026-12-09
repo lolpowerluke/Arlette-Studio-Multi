@@ -11,7 +11,7 @@ interface Props {
 }
 
 /** Back button left, page title centred. */
-export default function PageHeading({ title, backTo, backLabel = "Terug naar overzicht", children }: Props) {
+export default function PageHeading({ title, backTo, backLabel = "Terug", children }: Props) {
   return (
     <header className={s.heading}>
       <div>{backTo && <BackButton label={backLabel} to={backTo} />}</div>

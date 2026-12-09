@@ -7,7 +7,7 @@ interface Props {
   to?: string;
 }
 
-/** "Back Btn" — arrow plus label ("Terug naar overzicht" / "Teruggaan"). */
+/** "Back Btn" — arrow plus label ("Terug" / "Teruggaan"). */
 export default function BackButton({ label = "Teruggaan", to }: Props) {
   const navigate = useNavigate();
 
