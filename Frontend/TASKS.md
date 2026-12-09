@@ -211,7 +211,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 1. Shared components (from Figma components)
 - [x] `Navbar` ("Navbar logged in"): logo, `Zoeken` search input (navigates to the catalogue with `?q=`), user's `firstName`, `Log out`. Extend the existing `Header`.
 - [x] `Button`: already partly done in `css/buttons.css`. Add the primary and secondary/outline variants ("Annuleren").
-- [x] `BackButton` ("Back Btn"): arrow plus label ("Terug naar overzicht" / "Teruggaan").
+- [x] `BackButton` ("Back Btn"): arrow plus label ("Terug" / "Teruggaan").
 - [x] `BuggyCard`: image, name, brand, button, badge "Pre-Loved" or "Nieuw!" (from `isNew`). One component with a variant, not two (Figma has `BuggyCard` + `BuggyCardNieuw`).
 - [x] `BuggyCardAdmin` ("BuggyCardAdm"): name, brand, Status, Zone, Max Gewicht, Max Uitleentijd, edit button.
 - [x] `VolunteerCard` ("Vrijwilliger"): photo, Naam, Achternaam, Gemeente, edit + delete.

@@ -46,7 +46,7 @@ export default function ProductPage() {
         return (
             <main>
                 <Container>
-                    <BackButton to="/catalogus" label="Terug naar overzicht"/>
+                    <BackButton to="/catalogus" label="Terug"/>
                     <p className={s.message} role={error ? "alert" : undefined}>
                         {error ?? "Buggy laden…"}
                     </p>
@@ -62,7 +62,7 @@ export default function ProductPage() {
         <main>
             <Container>
                 <div className={s.back}>
-                    <BackButton to="/catalogus" label="Terug naar overzicht"/>
+                    <BackButton to="/catalogus" label="Terug"/>
                 </div>
 
                 <div className={s.layout}>
