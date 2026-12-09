@@ -134,8 +134,15 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  /* Two columns at the old ~3-column width, pushed apart so each row's buttons
+     clearly belong to its own name. */
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: space-between;
   gap: 0.5rem 2rem;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
 
   li {
     display: flex;
@@ -171,7 +178,7 @@
   font-weight: 600;
 
   small {
-    padding-left: 0.4rem;
+    display: block;
     font-weight: 400;
     opacity: 0.6;
   }
