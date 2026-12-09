@@ -91,7 +91,7 @@
   margin: 0;
   font-size: 0.85rem;
 
-  div {
+  > div { /* direct children only: the Calendar popover has divs of its own */
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -120,6 +120,33 @@
 
 .until {
   white-space: nowrap;
+}
+
+/* Start date on desktop: a field-like button that opens the Calendar below it */
+.dateField {
+  position: relative;
+}
+
+.dateButton {
+  height: 30px;
+  padding: 0 0.6rem;
+  border: 2px solid var(--input-border-accent);
+  border-radius: 5px;
+  background-color: var(--input-bg);
+  color: var(--input-txt);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.datePopover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 300px;
+  box-shadow: 0 6px 20px var(--backdrop);
+  border-radius: 14px;
 }
 
 .summary {
