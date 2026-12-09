@@ -17,7 +17,7 @@ export default function VolunteerCard({ volunteer, onDelete }: Props) {
       editTo={`/admin/vrijwilligers/${volunteer.id}`}
       onDelete={onDelete}
     >
-      <p>Naam: {volunteer.firstName}</p>
+      <p>Voornaam: {volunteer.firstName}</p>
       <p>Achternaam: {volunteer.lastName}</p>
       <p>Gemeente: {volunteer.municipality || "–"}</p>
     </AdminRow>
