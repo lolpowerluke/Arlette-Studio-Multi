@@ -65,7 +65,7 @@
 
 .illustration {
   width: 100%;
-  max-width: 340px;
+  max-width: 408px; /* 340px + 20% */
   justify-self: center;
   height: auto;
 }
@@ -77,7 +77,7 @@
   }
 
   .illustration {
-    max-width: 220px;
+    max-width: 264px; /* 220px + 20% */
     grid-row: 1;
   }
 }
