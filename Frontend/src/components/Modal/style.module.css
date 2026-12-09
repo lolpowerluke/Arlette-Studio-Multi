@@ -20,7 +20,7 @@
 }
 
 .modal::backdrop {
-  background-color: rgb(0 0 0 / 30%);
+  background-color: var(--backdrop);
 }
 
 @media (max-width: 800px) {

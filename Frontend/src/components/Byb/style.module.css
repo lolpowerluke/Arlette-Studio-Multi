@@ -1,6 +1,6 @@
 .bybWrapper{
     position: relative;
-    background-color: var(--accent-yellow);
+    background-color: var(--byb-bg);
     padding-bottom: 2rem;
     box-sizing: border-box;
     height: calc(25vh + 2rem);

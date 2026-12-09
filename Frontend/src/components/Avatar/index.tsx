@@ -12,9 +12,9 @@ export default function Avatar({ src, className }: Props) {
 
   return (
     <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" fill="#F0F0F0" />
-      <circle cx="20" cy="14.5" r="6" fill="#B8B9B9" />
-      <path d="M8 32c0-6 5.4-10 12-10s12 4 12 10z" fill="#B8B9B9" />
+      <rect width="40" height="40" fill="var(--avatar-placeholder-bg)" />
+      <circle cx="20" cy="14.5" r="6" fill="var(--avatar-placeholder-icon)" />
+      <path d="M8 32c0-6 5.4-10 12-10s12 4 12 10z" fill="var(--avatar-placeholder-icon)" />
     </svg>
   );
 }

@@ -42,7 +42,7 @@
     border: 2px solid var(--input-border);
     border-radius: 5px;
     background: var(--input-bg);
-    color: var(--txt-dark);
+    color: var(--input-txt);
     font: inherit;
   }
 }
@@ -52,7 +52,7 @@
   border: 2px solid var(--input-border);
   border-radius: 5px;
   background: var(--input-bg);
-  color: var(--txt-dark);
+  color: var(--input-txt);
   font: inherit;
   resize: vertical;
 }
@@ -107,7 +107,7 @@
 }
 
 .fieldError {
-  color: #b3261e;
+  color: var(--txt-danger);
   font-size: 0.85rem;
 }
 
@@ -143,17 +143,17 @@
   span {
     display: block;
     padding: 0.35rem 1rem;
-    border: 2px solid var(--teal);
+    border: 2px solid var(--pill-border);
     border-radius: 999px;
     font-size: 0.9rem;
   }
 
   input:checked + span {
-    background-color: var(--teal);
+    background-color: var(--pill-checked-bg);
   }
 
   input:focus-visible + span {
-    outline: 2px solid var(--txt-dark);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -191,7 +191,7 @@
   align-self: center;
   background: none;
   border: none;
-  color: #b3261e;
+  color: var(--txt-danger);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

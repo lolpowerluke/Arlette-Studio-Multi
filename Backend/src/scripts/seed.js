@@ -56,7 +56,7 @@ const theme = {
   textOnBackground2: '#2F3130',
   textOnButton: '#F4EFD7',
   accent1: '#E6496F',
-  accent2: '#EDB74B',
+  accent2: '#95CBBD',
 };
 
 const seed = db.transaction((passwordHash) => {

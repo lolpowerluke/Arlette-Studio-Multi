@@ -20,17 +20,17 @@
 }
 
 .chipGreen {
-  background-color: var(--accent-greenblue);
+  background-color: var(--chip-green-bg);
   color: var(--txt-dark);
 }
 
 .chipYellow {
-  background-color: var(--accent-yellow);
+  background-color: var(--chip-yellow-bg);
   color: var(--txt-dark);
 }
 
 .chipPink {
-  background-color: var(--accent-pink);
+  background-color: var(--chip-pink-bg);
   color: var(--txt-light);
 }
 
@@ -60,16 +60,16 @@
 .addTile {
   display: grid;
   place-items: center;
-  border: 3px dashed var(--accent-pink);
+  border: 3px dashed var(--add-tile);
   border-radius: 8px;
-  color: var(--accent-pink);
+  color: var(--add-tile);
   font-size: 3rem;
   line-height: 1;
   text-decoration: none;
 }
 
 .addTile:hover {
-  background-color: var(--light);
+  background-color: var(--add-tile-hover-bg);
 }
 
 .rowList {
@@ -84,7 +84,7 @@
   gap: 1.5rem;
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: var(--accent-yellow);
+  background-color: var(--row-card-bg);
 }
 
 .iconBtn {
@@ -96,16 +96,16 @@
   border: none;
   border-radius: 50%;
   background: none;
-  color: var(--dark);
+  color: var(--icon-button-txt);
   font-size: 1.5rem;
   text-decoration: none;
   cursor: pointer;
 }
 
 .iconBtn:hover {
-  background-color: var(--bg-light);
+  background-color: var(--icon-button-hover-bg);
 }
 
 .iconBtnDelete {
-  color: var(--accent-pink);
+  color: var(--icon-button-delete-txt);
 }

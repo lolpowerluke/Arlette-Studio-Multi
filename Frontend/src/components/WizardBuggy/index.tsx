@@ -25,15 +25,15 @@ export default function WizardBuggy({ hotspots, activeCategory, selectedCategori
         <path
           d="M55 105 L75 70 L140 70 L150 105"
           fill="none"
-          stroke="var(--bg-dark)"
+          stroke="var(--wizard-line)"
           strokeWidth="5"
           strokeLinecap="round"
         />
         {/* hood / bekleding */}
         <path
           d="M62 68 Q97 18 132 68"
-          fill="var(--accent-greenblue)"
-          stroke="var(--bg-dark)"
+          fill="var(--wizard-hood)"
+          stroke="var(--wizard-line)"
           strokeWidth="4"
         />
         {/* seat / draagmand */}
@@ -43,23 +43,23 @@ export default function WizardBuggy({ hotspots, activeCategory, selectedCategori
           width="60"
           height="26"
           rx="10"
-          fill="var(--accent-pink)"
-          stroke="var(--bg-dark)"
+          fill="var(--wizard-seat)"
+          stroke="var(--wizard-line)"
           strokeWidth="4"
         />
         {/* handle / vervoer */}
         <path
           d="M138 62 L172 38"
-          stroke="var(--bg-dark)"
+          stroke="var(--wizard-line)"
           strokeWidth="5"
           strokeLinecap="round"
         />
-        <circle cx="176" cy="36" r="6" fill="var(--accent-yellow)" stroke="var(--bg-dark)" strokeWidth="3" />
+        <circle cx="176" cy="36" r="6" fill="var(--wizard-handle)" stroke="var(--wizard-line)" strokeWidth="3" />
         {/* wheels / wielen */}
-        <circle cx="55" cy="106" r="20" fill="var(--bg-dark)" />
-        <circle cx="55" cy="106" r="8" fill="var(--cream)" />
-        <circle cx="150" cy="106" r="20" fill="var(--bg-dark)" />
-        <circle cx="150" cy="106" r="8" fill="var(--cream)" />
+        <circle cx="55" cy="106" r="20" fill="var(--wizard-line)" />
+        <circle cx="55" cy="106" r="8" fill="var(--wizard-wheel-hub)" />
+        <circle cx="150" cy="106" r="20" fill="var(--wizard-line)" />
+        <circle cx="150" cy="106" r="8" fill="var(--wizard-wheel-hub)" />
       </svg>
 
       {hotspots.map((hotspot) => {
