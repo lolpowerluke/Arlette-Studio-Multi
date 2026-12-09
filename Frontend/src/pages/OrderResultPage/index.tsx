@@ -68,7 +68,7 @@ function Failure({ error }: { error: string }) {
   );
 }
 
-/** The login page's buggy (public/assets/loginBuggy.svg) used as a mask, so it takes a theme colour. */
+/** Pink buggy with coloured confetti: a recoloured copy of the login page's loginBuggy.svg. */
 function Illustration() {
-  return <div className={s.illustration} aria-hidden="true" />;
+  return <img className={s.illustration} src="/assets/confirmationBuggy.svg" alt="" />;
 }
