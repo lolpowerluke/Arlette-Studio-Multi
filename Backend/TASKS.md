@@ -255,7 +255,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `related`: same features overlap / same brand, excluding itself, available only, max 4.
 - [x] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
 - [x] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
-- [ ] **Obsolete since `f/buggy-passport-checklist`:** the passport is now the per-type inspection sheet rendered by the frontend (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`). `GET /api/buggies/:id/passport` and `src/views/passport.js` are unused; delete them (and the README line) once nobody needs the old page.
+- [ ] **Obsolete since `f/buggy-passport-checklist`:** the passport is now the per-type inspection sheet rendered by the frontend (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`). `GET /api/buggies/:id/passport` and `src/views/passport.js` are unused. Follow-ups: see "11. Open issues (passport)".
 - [x] Product fiche (`08-buggy-fiche`): intake ID, type, model, kleur, type zitje, mutual "past met", prijs per dag, omschrijving. See "Product fiche" in the contract.
 - [x] Brands table + `/api/brands` CRUD (rename carries over to buggies, delete blocked while in use).
 - [x] Buggy types table + `/api/buggy-types` CRUD, same rules as brands.
@@ -318,3 +318,18 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.
 - [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); passport prints type + intake ID; renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
 - [ ] Old clients: `POST /api/buggies` without `type`/`compatibleWith`/`pricePerDay` now gets 400 (confirmed). Update `requests.http` with a full fiche example.
+
+### 11. Open issues (passport)
+Since December 2026 (`f/buggy-passport-checklist`) the passport is the per-type inspection sheet for a buggy that comes back from a rental. The frontend renders it (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`) from `GET /api/buggies/:id`; the backend has no passport logic in use anymore.
+
+> **Linked issues:** these go together with "Open issues (passport)" in `Frontend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
+
+**Cleanup**
+- [ ] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
+- [ ] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
+- [ ] 🔗 The contract ("Product fiche" → "Intake ID vs code") says "The passport also prints the intake ID". The new sheet does not. Fix the line in both files once the client decides (see Frontend: title `code` vs `intakeId`).
+
+**Decide in the team / ask the client**
+- [ ] 🔗 **Checklists per type.** Types are admin-managed (`buggy_types`), but the checklists are hardcoded in the frontend, so a new or renamed type prints the plooibuggy list. Option: a `passport_parts` table (or a JSON column on `buggy_types`) seeded with the four client sheets, returned by `GET /api/buggy-types` or a new `GET /api/buggy-types/:id/passport`, and editable in a future type manager.
+- [ ] 🔗 **Prefill "Vrijwilliger" and "Datum".** Today both are blank for handwriting. Prefilling needs the last rental of a buggy (volunteer name/code, end date); no endpoint returns rentals per buggy. Something like `GET /api/buggies/:id/rentals?last=1` (admin).
+- [ ] 🔗 **Store inspection results?** The sheet is paper only. If the client wants a digital record: table `inspections` (buggy_id, user_id, date, overall grade A–D, remarks) + `inspection_parts` (part, grade, missing, n.v.t., remark), `POST`/`GET /api/buggies/:id/inspections`. Could also set the buggy status (e.g. `te_herstellen` on a D).
