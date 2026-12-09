@@ -1,6 +1,6 @@
 input {
   background-color: var(--input-bg);
-  border: 2px solid var(--input-border);
+  border: 2px solid var(--input-border-accent);
   border-radius: 5px;
   padding: 5px;
 }
