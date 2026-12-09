@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, daysBetween, minStartDate } from "./format";
-import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths } from "./rental";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths, rentalLength } from "./rental";
 
 describe("rental period helpers", () => {
   it("addMonths matches the backend and clamps month ends", () => {
@@ -50,6 +50,9 @@ describe("rentalMonthOptions", () => {
     expect(rentalMonthOptions(3, "2026-01-01", 365)).toEqual([1, 2, 3]);
     expect(rentalMonthOptions(24, "2026-01-01", Infinity)).toHaveLength(24); // settings not loaded yet
     expect(rentalMonthOptions(12, "2026-01-01", 20)).toEqual([]);
+    expect(rentalMonthOptions(12, "2027-03-01", 365)).toHaveLength(12); // over 29 Feb 2028
+    expect(rentalLength("2027-03-01", "2028-03-01")).toBe(365);
+    expect(rentalLength("2026-01-01", "2026-02-01")).toBe(31);
   });
 
   it("clampMonths keeps the choice inside the options", () => {

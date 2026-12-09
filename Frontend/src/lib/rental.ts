@@ -16,6 +16,18 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
 // The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;
 
+const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+
+/** Days from a to b without 29 February, so 12 months is always 365 days. Same as the backend. */
+export function rentalLength(a: string, b: string): number {
+  let leapDays = 0;
+  for (let y = Number(a.slice(0, 4)); y <= Number(b.slice(0, 4)); y++) {
+    const leapDay = `${y}-02-29`;
+    if (isLeap(y) && leapDay >= a && leapDay < b) leapDays++;
+  }
+  return daysBetween(a, b) - leapDays;
+}
+
 /**
  * Month counts a buggy can be rented for from startDate: MIN_RENTAL_MONTHS up to the buggy's
  * own maxRentalMonths, as long as the period stays within maxRentalDays ("Max huurtermijn" as stored
@@ -24,7 +36,7 @@ export const MIN_RENTAL_MONTHS = 1;
 export function rentalMonthOptions(buggyMax: number, startDate: string, maxRentalDays: number): number[] {
   const months: number[] = [];
   for (let n = MIN_RENTAL_MONTHS; n <= buggyMax; n++) {
-    if (daysBetween(startDate, addMonths(startDate, n)) > maxRentalDays) break;
+    if (rentalLength(startDate, addMonths(startDate, n)) > maxRentalDays) break;
     months.push(n);
   }
   return months;

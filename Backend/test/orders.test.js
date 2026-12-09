@@ -4,7 +4,7 @@ import request from 'supertest';
 import { app, db } from './setup.js';
 import { addMonths, earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
-import { allowedMonths } from '../src/constants/rental.js';
+import { allowedMonths, rentalLength } from '../src/constants/rental.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -32,6 +32,8 @@ test('allowedMonths follows the buggy and maxRentalDays', () => {
   assert.deepEqual(allowedMonths('2026-01-01', 24, 356), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.deepEqual(allowedMonths('2026-01-01', 3, 365), [1, 2, 3]);
   assert.deepEqual(allowedMonths('2026-01-01', 12, 20), [], 'shorter than a month');
+  assert.equal(allowedMonths('2027-03-01', 12, 365).length, 12, 'a year over 29 Feb 2028 still fits 365');
+  assert.equal(rentalLength('2027-03-01', '2028-03-01'), 365);
 });
 
 test('addMonths clamps to the end of the month', () => {
