@@ -14,7 +14,7 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
 
   function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    form.addToCart(false);
+    form.addToCart(true);
   }
 
   return (
@@ -38,11 +38,12 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
       )}
 
       <div className={s.actions}>
+        {/* Primary: straight to the cart. Secondary: keep browsing. */}
         <button className={`btn ${s.action}`} type="submit">
-          {form.inCart ? "Bijwerken in mijn lijst" : "Toevoegen aan mijn lijst"}
-        </button>
-        <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => form.addToCart(true)}>
           Reserveer Nu
+        </button>
+        <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => form.addToCart(false)}>
+          {form.inCart ? "Bijwerken in mijn lijst" : "Toevoegen aan mijn lijst"}
         </button>
       </div>
       {added && (
