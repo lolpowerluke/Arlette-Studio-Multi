@@ -42,7 +42,7 @@ const STATUSES: BuggyStatus[] = [
   "te_herstellen",
   "in_reparatie",
 ];
-const RENTAL_MONTHS = [1, 3, 6, 12];
+// const RENTAL_MONTHS = [1, 3, 6, 12];
 const TYPES = Object.keys(typeLabels) as BuggyType[];
 const COLORS = Object.keys(colorLabels) as BuggyColor[];
 const SEAT_TYPES = Object.keys(seatTypeLabels) as SeatType[];
