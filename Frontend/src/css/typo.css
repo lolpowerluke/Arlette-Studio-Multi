@@ -1,7 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans+Flex&display=swap");
+/* Self-hosted (bundled by Vite), so no visitor IPs go to Google. */
+@import "@fontsource-variable/dm-sans/opsz.css";
+@import "@fontsource-variable/dm-sans/opsz-italic.css";
 
 body {
   font-family:
+    "DM Sans Variable",
     DM Sans,
     Arial,
     Helvetica,

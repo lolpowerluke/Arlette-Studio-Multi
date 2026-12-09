@@ -39,7 +39,6 @@
   /* ---------- layout: header, banners, page sections ---------- */
   --header-bg: var(--accent-yellow);
   --search-bg: var(--white);          /* header search, admin search */
-  --byb-bg: var(--accent-yellow);
   --cta-banner-bg: var(--accent-greenblue);
   --login-bg: var(--accent-yellow);
   --related-bg: var(--accent-yellow); /* "Zie ook" on the product page */
