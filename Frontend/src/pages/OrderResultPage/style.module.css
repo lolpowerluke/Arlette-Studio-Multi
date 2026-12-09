@@ -67,11 +67,7 @@
   width: 100%;
   max-width: 340px;
   justify-self: center;
-  aspect-ratio: 343 / 414;
-  /* Recolour the cream login SVG: it is the shape, the theme colour is the fill. */
-  background-color: var(--accent-pink);
-  -webkit-mask: url("/assets/loginBuggy.svg") center / contain no-repeat;
-  mask: url("/assets/loginBuggy.svg") center / contain no-repeat;
+  height: auto;
 }
 
 @media (max-width: 800px) {
