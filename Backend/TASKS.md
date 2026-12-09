@@ -177,7 +177,7 @@ interface Order {
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
+| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -255,6 +255,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `related`: same features overlap / same brand, excluding itself, available only, max 4.
 - [x] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
 - [x] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
+- [ ] **Obsolete since `f/buggy-passport-checklist`:** the passport is now the per-type inspection sheet rendered by the frontend (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`). `GET /api/buggies/:id/passport` and `src/views/passport.js` are unused; delete them (and the README line) once nobody needs the old page.
 - [x] Product fiche (`08-buggy-fiche`): intake ID, type, model, kleur, type zitje, mutual "past met", prijs per dag, omschrijving. See "Product fiche" in the contract.
 - [x] Brands table + `/api/brands` CRUD (rename carries over to buggies, delete blocked while in use).
 - [x] Buggy types table + `/api/buggy-types` CRUD, same rules as brands.

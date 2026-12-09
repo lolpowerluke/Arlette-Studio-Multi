@@ -1,4 +1,4 @@
-import { api, apiUrl } from "./client";
+import { api } from "./client";
 import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, FeatureId } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
@@ -80,9 +80,4 @@ export function uploadBuggyImage(id: number, file: File): Promise<Buggy> {
 
 export function deleteBuggyImage(id: number, index: number): Promise<Buggy> {
   return api<Buggy>(`/api/buggies/${id}/images/${index}`, { method: "DELETE" });
-}
-
-/** GET /api/buggies/:id/passport returns a printable HTML page — open it in a new tab. */
-export function getBuggyPassportUrl(id: number): string {
-  return apiUrl(`/api/buggies/${id}/passport`);
 }

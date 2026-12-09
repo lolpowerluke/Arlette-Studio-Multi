@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Buggy } from "@/api/types";
 import { assetUrl } from "@/api/client";
-import { getBuggyPassportUrl } from "@/api/buggies";
 import { statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
@@ -61,9 +60,9 @@ export default function BuggyCardAdmin({ buggy, onDelete }: Props) {
             <dd>{buggy.maxWeightKg}kg</dd>
           </div>
         </dl>
-        <button className={s.print} type="button" onClick={() => window.open(getBuggyPassportUrl(buggy.id), "_blank")}>
-          Paspoort Printen
-        </button>
+        <Link className={s.print} to={`/admin/buggies/${buggy.id}/paspoort`}>
+          Paspoort Openen
+        </Link>
       </div>
     </article>
   );
