@@ -365,7 +365,7 @@ Good already: no analytics or tracking, and the only cookie is the httpOnly logi
 Correction (December 2026): this used to say there were no third-party fonts, but `css/typo.css` loaded DM Sans from `fonts.googleapis.com`, sending every visitor's IP to Google. Fixed: DM Sans is now bundled from `@fontsource-variable/dm-sans`; the unused "Google Sans Flex" import is gone. `src/lib/noThirdParty.test.ts` fails if an external host appears in the source again.
 
 **High priority**
-- [ ] **No privacy notice.** `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
+- [x] **No privacy notice.** Done December 2026: public `/privacy` page (`pages/PrivacyPage`), linked from the footer on every page (login included) and from the cart form. Details the client still has to give live in `lib/organisation.ts` and show as "nog in te vullen" on the page until then. Original issue: `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
 - [ ] **Rental data is kept forever and can't be managed.** Nothing deletes rows from `rentals`. There is no endpoint to view, export, correct or delete them, so we can't answer an access or deletion request (art. 15–17) or apply a retention period (art. 5(1)(e)). Deleting a buggy also cascade-deletes its rentals, without anyone noticing.
 - [ ] **Volunteer photos are public.** `/api/uploads` is mounted before `loadUser` in `Backend/src/routes/index.js`, so anyone with the URL can open a photo without logging in. Put it behind a login.
 - [ ] **Weak volunteer login.** A 6-digit code is the only credential (1 million possibilities). The rate limit is 10 attempts per IP per 15 minutes, and `trust proxy` is not set, so behind a reverse proxy everyone shares one IP: legitimate users all get locked out together, while an attacker with many IPs isn't stopped (art. 32).
@@ -386,6 +386,10 @@ Correction (December 2026): this used to say there were no third-party fonts, bu
 - [ ] Register of processing activities (art. 30) and the legal basis for rentals (probably legitimate interest, or performing the loan agreement).
 - [ ] Retention period for rentals, e.g. delete N months after the buggy is returned.
 - [ ] Procedure for a data breach (art. 33).
+- [ ] Organisation details for the footer and privacy page (`Frontend/src/lib/organisation.ts`): legal form, registered office, ondernemingsnummer and RPR (required on a legal person's website, WVV art. 2:20), contact email for privacy requests, name of the host. Until filled in, the privacy page shows yellow "nog in te vullen" marks.
+- [ ] Confirm the legal basis on the privacy page (we wrote art. 6.1.b for rentals, 6.1.f for accounts) and the retention period.
+- [ ] Do families need a printed version of the privacy notice? Volunteers fill in the form for them; right now the cart only tells the volunteer to inform the family and links to `/privacy`.
+- [ ] No confirmation email is sent (there is no mailer). The cart and confirmation page no longer promise one; if a mailer is added, restore that copy and add the mail provider to the privacy page as a processor.
 
 ### Open issues (TODOs in the code)
 Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick here and remove the comment when done.

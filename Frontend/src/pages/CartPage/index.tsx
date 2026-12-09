@@ -117,7 +117,11 @@ export default function CartPage() {
 
               <div className={s.contact}>
                 <h3>Gegevens klant</h3>
-                <p className={s.hint}>Verplicht om te reserveren. De bevestiging gaat naar dit e-mailadres.</p>
+                <p className={s.hint}>
+                  Verplicht om te reserveren. We gebruiken deze gegevens alleen om de uitleen op te volgen.
+                  Laat de klant weten wat er met de gegevens gebeurt:{" "}
+                  <Link to="/privacy" target="_blank" rel="noreferrer">privacyverklaring</Link>.
+                </p>
                 <FormField
                   label="Contactnaam"
                   name="contactName"

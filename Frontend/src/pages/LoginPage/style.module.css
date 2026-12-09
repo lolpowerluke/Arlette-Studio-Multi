@@ -123,3 +123,10 @@
     padding: 32px 24px;
   }
 }
+
+/* Legal footer pinned to the bottom of the yellow page (inside the 75px padding). */
+.footer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
