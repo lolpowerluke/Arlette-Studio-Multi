@@ -71,7 +71,7 @@ export default function NeedsWizard() {
   return (
     <main>
       <Container>
-        <BackButton to="/catalogus" label="Terug" />
+        <BackButton to="/catalogus" label="Terug naar overzicht" />
         <h1>Wat zijn uw noden?</h1>
         <p className={s.intro}>
           Klik op een deel van de buggy en vink aan wat u graag wilt.

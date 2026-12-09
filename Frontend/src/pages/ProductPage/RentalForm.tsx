@@ -54,7 +54,7 @@ export default function RentalForm({ buggyId, buggyName, bufferDays }: Props) {
           Je aanvraag voor <strong>{buggyName}</strong> vanaf {rental.startDate} is ontvangen
           (aanvraag nr. {rental.id}). We nemen snel contact met je op.
         </p>
-        <BackButton to="/catalogus" label="Terug" />
+        <BackButton to="/catalogus" label="Terug naar overzicht" />
       </div>
     );
   }

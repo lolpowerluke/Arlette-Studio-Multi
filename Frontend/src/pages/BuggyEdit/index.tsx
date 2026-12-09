@@ -21,7 +21,7 @@ export default function BuggyEdit() {
     return (
       <main>
         <Container>
-          <BackButton to="/admin/buggies" label="Terug" />
+          <BackButton to="/admin/buggies" label="Terug naar overzicht" />
           <p className={s.message} role={error ? "alert" : undefined}>
             {error ?? "Buggy laden…"}
           </p>

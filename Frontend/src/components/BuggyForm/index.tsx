@@ -223,7 +223,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
     <main>
       <Container>
         <div className={s.back}>
-          <BackButton label="Terug" to="/admin/buggies" />
+          <BackButton label="Terug naar overzicht" to="/admin/buggies" />
         </div>
         {mode === "add" ? <h1>Nieuwe buggy toevoegen</h1> : <h1>Buggy ID: {buggy?.code}</h1>}
 
