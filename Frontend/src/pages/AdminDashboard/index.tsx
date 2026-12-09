@@ -41,6 +41,7 @@ export default function AdminDashboard() {
         {data && (
           <div className={s.cards}>
             <section className={s.card}>
+              <img src="/assets/VrijwilligerIcon.png" />
               <h2>Vrijwilligers</h2>
               <p>
                 Gebruikte Accounts: {data.volunteers.used}
@@ -53,6 +54,7 @@ export default function AdminDashboard() {
             </section>
 
             <section className={s.card}>
+              <img src="/assets/logo_small.svg" />
               <h2>Buggy&rsquo;s</h2>
               <dl className={s.statusList}>
                 {BUGGY_STATUS_ORDER.map((status) => (
@@ -68,6 +70,7 @@ export default function AdminDashboard() {
             </section>
 
             <section className={s.card}>
+              <img src="/assets/cursor.svg" />
               <h2>Website</h2>
               <p>
                 Hier kunt u de parameters van de website aanpassen
