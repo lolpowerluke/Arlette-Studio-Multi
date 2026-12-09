@@ -9,7 +9,7 @@ function readInput(body, id) {
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     short: (v) =>
       v !== undefined && !(typeof v === 'string' && /^[a-zA-Z0-9]{1,3}$/.test(v.trim())) &&
-      'Afkorting moet 1 tot 3 letters of cijfers zijn',
+      'Afkorting moet precies 3 letters of cijfers zijn',
   });
   const name = body.name.trim();
   if (body.short === undefined) {

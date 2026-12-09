@@ -15,8 +15,8 @@ before(async () => {
 });
 
 test('code is type prefix + brand short + per-brand counter', async () => {
-  const brand = (await admin.post('/api/brands').send({ name: 'Codemerk', short: 'cm' })).body;
-  assert.equal(brand.short, 'CM');
+  const brand = (await admin.post('/api/brands').send({ name: 'Codemerk', short: 'cmk' })).body;
+  assert.equal(brand.short, 'CMK');
 
   const codes = [];
   for (const type of ['plooibuggy', 'Zitje', 'plooibuggy']) {
@@ -24,12 +24,12 @@ test('code is type prefix + brand short + per-brand counter', async () => {
     assert.equal(res.status, 201);
     codes.push(res.body.code);
   }
-  assert.deepEqual(codes, ['PLCM001', 'ZICM002', 'PLCM003']);
+  assert.deepEqual(codes, ['PLCMK001', 'ZICMK002', 'PLCMK003']);
 });
 
 test('brand short is derived when missing and must be unique', async () => {
   assert.equal((await admin.post('/api/brands').send({ name: 'Abcdef' })).body.short, 'AB1');
-  assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'CM' })).status, 400);
+  assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'CMK' })).status, 400);
   assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'TOOLONG' })).status, 400);
 });
 

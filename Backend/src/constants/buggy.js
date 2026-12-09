@@ -24,10 +24,10 @@ export const DEFAULT_BRANDS = [
   'Mutsy', 'Pericles', 'Quinny', 'Thule', 'Topmark',
 ];
 
-// Short codes for buggy IDs; others get derived ones
+// Always 3 chars; others get derived ones
 export const BRAND_SHORTS = {
   'ABC Design': 'ABC', 'Bébéconfort': 'BBC', Bugaboo: 'BUG', Dreambee: 'DRB', Chic4baby: 'C4B',
-  Chicco: 'CHI', Cybex: 'CYB', Ergobaby: 'ERG', Graco: 'GRA', Joolz: 'JOO', 'Little Dutch': 'LD',
-  'Maxi Cosi': 'MC', McClaren: 'MCL', 'Mountain buggy': 'MB', Mutsy: 'MUT', Pericles: 'PER',
+  Chicco: 'CHI', Cybex: 'CYB', Ergobaby: 'ERG', Graco: 'GRA', Joolz: 'JOO', 'Little Dutch': 'LDU',
+  'Maxi Cosi': 'MCO', McClaren: 'MCL', 'Mountain buggy': 'MBU', Mutsy: 'MUT', Pericles: 'PER',
   Quinny: 'QUI', Thule: 'THU', Topmark: 'TOP',
 };
