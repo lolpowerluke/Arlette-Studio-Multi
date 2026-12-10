@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getBuggiesBelowMinimum,
@@ -11,6 +11,7 @@ import type { BelowMinimumBuggy, Settings, Theme } from "@/api/types";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
+import InfoTip from "@/components/InfoTip";
 import Modal from "@/components/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
@@ -21,19 +22,59 @@ import FeatureManager from "./FeatureManager";
 import BabytheekManager from "./BabytheekManager";
 import s from "./style.module.css";
 
-// Dutch labels for the seven "Website-Kleuren" (order = Figma order).
-const THEME_FIELDS: [keyof Theme, string][] = [
-  ["background1", "Achtergrond 1 (licht)"],
-  ["background2", "Achtergrond 2 (donker)"],
-  ["textOnBackground1", "Tekst op achtergrond 1"],
-  ["textOnBackground2", "Tekst op achtergrond 2"],
-  ["textOnButton", "Tekst op knop"],
-  ["accent1", "Accent 1"],
-  ["accent2", "Accent 2"],
+// The seven "Website-Kleuren" (order = Figma order): name after what the colour is used for,
+// plus where it shows up. Keep in sync with THEME_VAR_MAP (ThemeProvider) and css/consts/colours.css.
+const THEME_FIELDS: [keyof Theme, string, string][] = [
+  ["background1", "Paginakleur", "De achtergrond van elke pagina, ook van invulvelden. Ook de tekstkleur in de voettekst."],
+  ["background2", "Donkere vlakken", "Donkere vlakken: het uitlegpaneel in de wizard \"Wat zijn uw noden?\", de lijnen naar de onderdelen van de buggy en de teller in het fotoalbum."],
+  ["textOnBackground1", "Tekstkleur", "De gewone tekst op de pagina, iconen en de achtergrond van de voettekst."],
+  ["textOnBackground2", "Tekst op donkere vlakken", "Tekst op de donkere vlakken (zie \"Donkere vlakken\")."],
+  ["textOnButton", "Tekst op knoppen", "Tekst op knoppen en op de tellers (winkelwagen, actieve filters)."],
+  ["accent1", "Knoppen en accenten", "Knoppen, badges (\"Pre-Loved\", tellers), aangevinkte vakjes, schuifbalken en foutmeldingen."],
+  ["accent2", "Randen en keuzes", "Randen van invulvelden, gekozen keuzeknoppen, statuslabels en de banner \"Klaar voor het volgende avontuur?\"."],
 ];
 
-/** "Overzicht Website": buffer periode, minimum prijs, 7 kleuren, merkenlijst. */
+/** Side menu: one entry per block on the page (the id of its wrapper). */
+const SECTIONS: { id: string; label: string }[] = [
+  { id: "instellingen", label: "Instellingen" },
+  { id: "kleuren", label: "Kleuren" },
+  { id: "merken", label: "Merken" },
+  { id: "types", label: "Types" },
+  { id: "kenmerken", label: "Kenmerken" },
+  { id: "babytheken", label: "Babytheken" },
+];
+
+const SECTION_IDS = SECTIONS.map((section) => section.id);
+
+/** The section nearest the top of the screen, for the side menu's highlight. */
+function useActiveSection(ids: string[]): string {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    const update = (): void => {
+      // The last section whose top has passed the line under the sticky header
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) current = id;
+      }
+      // At the bottom of the page the last short sections can never reach the line
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = ids[ids.length - 1];
+      setActive(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [ids]);
+  return active;
+}
+
+/** "Overzicht Website": instellingen, 7 kleuren, merken, types, kenmerken, babytheken. Side menu jumps to each. */
 export default function AdminWebsite() {
+  const active = useActiveSection(SECTION_IDS);
   const navigate = useNavigate();
   const { refresh: refreshTheme } = useTheme();
 
@@ -131,6 +172,22 @@ export default function AdminWebsite() {
       <Container>
         <PageHeading title="Overzicht Website" backTo="/admin" />
 
+        <div className={s.layout}>
+        <nav className={s.sideNav} aria-label="Onderdelen van deze pagina">
+          <ul>
+            {SECTIONS.map(({ id, label }) => (
+              <li key={id}>
+                <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className={s.content}>
+        <div className={s.block}>
+
         {(settingsError || themeError) && (
           <p className={s.message} role="alert">
             {settingsError ?? themeError}
@@ -140,10 +197,11 @@ export default function AdminWebsite() {
 
         {settings && theme && (
           <form className={s.form} onSubmit={submit}>
-            <fieldset className={s.section}>
+            <fieldset className={s.section} id="instellingen">
               <legend>Instellingen</legend>
               <FormField
                 label="Minimum buffer (dagen)"
+                hint="Hoeveel dagen er minstens zitten tussen vandaag en de eerste dag dat een buggy kan starten. Zo is er tijd om hem klaar te zetten."
                 type="number"
                 min={0}
                 required
@@ -152,6 +210,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Maximum buffer (dagen)"
+                hint="Hoe ver vooruit een huur mag starten, gerekend vanaf vandaag. Moet minstens even groot zijn als de minimum buffer."
                 type="number"
                 min={0}
                 required
@@ -160,6 +219,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Minimum prijs per dag (€)"
+                hint="De laagste dagprijs die een buggy mag hebben. Verhoog je hem, dan worden buggy's die goedkoper zijn mee verhoogd (je krijgt eerst een lijst te zien)."
                 type="number"
                 min={0}
                 step="0.01"
@@ -169,6 +229,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Max huurtermijn (dagen)"
+                hint="De langste huurperiode in dagen. In de winkelwagen kan je enkel een aantal maanden kiezen dat hierin past."
                 type="number"
                 min={0}
                 required
@@ -176,19 +237,23 @@ export default function AdminWebsite() {
                 onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
               />
               <FormField
-                label="E-mailadres Arlette (krijgt de reserverings-e-mails)"
+                label="E-mailadres Arlette"
+                hint="Krijgt een melding van elke nieuwe reservering, samen met de babytheek van de vrijwilliger. Leeg laten = Arlette krijgt geen melding."
                 type="email"
                 value={settings.arletteEmail ?? ""}
                 onChange={(e) => setSettings({ ...settings, arletteEmail: e.target.value })}
               />
             </fieldset>
 
-            <fieldset className={s.section}>
+            <fieldset className={s.section} id="kleuren">
               <legend>Kleuren</legend>
               <div className={s.colours}>
-                {THEME_FIELDS.map(([key, label]) => (
+                {THEME_FIELDS.map(([key, label, hint]) => (
                   <div className={s.colour} key={key}>
-                    <label htmlFor={`colour-${key}`}>{label}</label>
+                    <span className={s.colourLabel}>
+                      <label htmlFor={`colour-${key}`}>{label}</label>
+                      <InfoTip text={hint} label={label} />
+                    </span>
                     <input
                       id={`colour-${key}`}
                       type="color"
@@ -245,10 +310,14 @@ export default function AdminWebsite() {
           </Modal>
         )}
 
-        <BrandManager />
-        <TypeManager />
-        <FeatureManager />
-        <BabytheekManager />
+        </div>
+
+        <div className={s.block} id="merken"><BrandManager /></div>
+        <div className={s.block} id="types"><TypeManager /></div>
+        <div className={s.block} id="kenmerken"><FeatureManager /></div>
+        <div className={s.block} id="babytheken"><BabytheekManager /></div>
+        </div>
+        </div>
       </Container>
     </main>
   );

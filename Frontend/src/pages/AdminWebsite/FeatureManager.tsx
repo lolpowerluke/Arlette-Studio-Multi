@@ -198,6 +198,23 @@ export default function FeatureManager() {
               )}
             </div>
 
+            <form className={s.featureAdd} onSubmit={(e) => addFeature(e, category.id)}>
+              <input
+                aria-label={`Nieuw kenmerk in ${category.name}`}
+                placeholder="Nieuw kenmerk"
+                value={draft.label}
+                onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, label: e.target.value } }))}
+              />
+              <input
+                aria-label={`Uitleg bij het nieuwe kenmerk in ${category.name}`}
+                placeholder="Uitleg (optioneel)"
+                value={draft.info}
+                onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, info: e.target.value } }))}
+              />
+              <button className="btn" type="submit" disabled={!draft.label.trim()}>
+                Toevoegen
+              </button>
+            </form>
             {inCategory.length === 0 && <p className={s.hint}>Nog geen kenmerken.</p>}
             {inCategory.length > 0 && (
               <ul className={s.brandList}>
@@ -260,23 +277,6 @@ export default function FeatureManager() {
               </ul>
             )}
 
-            <form className={s.featureAdd} onSubmit={(e) => addFeature(e, category.id)}>
-              <input
-                aria-label={`Nieuw kenmerk in ${category.name}`}
-                placeholder="Nieuw kenmerk"
-                value={draft.label}
-                onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, label: e.target.value } }))}
-              />
-              <input
-                aria-label={`Uitleg bij het nieuwe kenmerk in ${category.name}`}
-                placeholder="Uitleg (optioneel)"
-                value={draft.info}
-                onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, info: e.target.value } }))}
-              />
-              <button className="btn" type="submit" disabled={!draft.label.trim()}>
-                Toevoegen
-              </button>
-            </form>
           </div>
         );
       })}

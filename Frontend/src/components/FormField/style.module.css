@@ -12,3 +12,8 @@
   color: var(--txt-error);
   font-size: 0.85rem;
 }
+
+.labelRow {
+  display: flex;
+  align-items: center;
+}

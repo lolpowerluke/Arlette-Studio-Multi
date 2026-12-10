@@ -75,6 +75,17 @@ export default function NamedListManager<T extends Item>({
   const shortOf = (value: string): Pick<NamedInput, "short"> =>
     code?.editable && value.trim() ? { short: value.trim() } : {};
 
+  /** Checked while typing: every brand needs its own afkorting of exactly maxLength characters. */
+  const codeProblem = (value: string, exceptId?: number): string | null => {
+    const short = value.trim().toUpperCase();
+    if (!code?.editable || !short) return null;
+    if (short.length !== code.maxLength) return `${code.label} moet precies ${code.maxLength} tekens zijn.`;
+    const owner = items?.find((item) => item.id !== exceptId && code.read(item).toUpperCase() === short);
+    return owner ? `${code.label} ${short} is al in gebruik bij ${owner.name}. Kies een andere.` : null;
+  };
+  const addProblem = codeProblem(newShort);
+  const editProblem = editing ? codeProblem(editing.short, editing.id) : null;
+
   const run = async (action: () => Promise<void>): Promise<void> => {
     setError(null);
     try {
@@ -96,7 +107,7 @@ export default function NamedListManager<T extends Item>({
   };
 
   const saveEdit = (): void => {
-    if (!editing) return;
+    if (!editing || editProblem) return;
     void run(async () => {
       const updated = await update(editing.id, { name: editing.name, ...shortOf(editing.short) });
       setItems((prev) => sorted((prev ?? []).map((item) => (item.id === updated.id ? updated : item))));
@@ -145,18 +156,25 @@ export default function NamedListManager<T extends Item>({
             <input
               id={`${id}-new-short`}
               className={s.shortInput}
-              placeholder={code.label}
+              placeholder={`${code.label} (optioneel)`}
               minLength={code.maxLength}
               maxLength={code.maxLength}
+              aria-invalid={addProblem ? true : undefined}
+              aria-describedby={addProblem ? `${id}-new-short-error` : undefined}
               value={newShort}
               onChange={(e) => setNewShort(e.target.value.toUpperCase())}
             />
           </>
         )}
-        <button className="btn" type="submit" disabled={!newName.trim()}>
+        <button className="btn" type="submit" disabled={!newName.trim() || Boolean(addProblem)}>
           Toevoegen
         </button>
       </form>
+      {addProblem && (
+        <p className={s.codeError} id={`${id}-new-short-error`} role="alert">
+          {addProblem}
+        </p>
+      )}
 
       {loading && !items && <p className={s.hint}>Laden…</p>}
       {items?.length === 0 && <p className={s.hint}>{emptyText}</p>}
@@ -179,18 +197,24 @@ export default function NamedListManager<T extends Item>({
                       aria-label={`${code.label} voor ${item.name}`}
                       className={s.shortInput}
                       minLength={code.maxLength}
-              maxLength={code.maxLength}
+                      maxLength={code.maxLength}
+                      aria-invalid={editProblem ? true : undefined}
                       value={editing.short}
                       onChange={(e) => setEditing({ ...editing, short: e.target.value.toUpperCase() })}
                       onKeyDown={keys}
                     />
                   )}
-                  <button type="button" disabled={!editing.name.trim()} onClick={saveEdit}>
+                  <button type="button" disabled={!editing.name.trim() || Boolean(editProblem)} onClick={saveEdit}>
                     Opslaan
                   </button>
                   <button type="button" onClick={() => setEditing(null)}>
                     Annuleren
                   </button>
+                  {editProblem && (
+                    <p className={s.codeError} role="alert">
+                      {editProblem}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>

@@ -1,10 +1,115 @@
+/* Side menu + content. The menu sticks under the sticky header. */
+.layout {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.sideNav {
+  position: sticky;
+  top: 7rem;
+  padding-top: 2rem;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 2px solid var(--divider);
+  }
+
+  a {
+    display: block;
+    margin-left: -2px;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    border-left: 2px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.7;
+  }
+
+  a:hover,
+  a:focus-visible {
+    opacity: 1;
+  }
+
+  a[aria-current] {
+    border-left-color: var(--accent-pink);
+    font-weight: 600;
+    opacity: 1;
+  }
+}
+
+.content {
+  min-width: 0;
+}
+
+/* One block per menu entry, with a subtle divider under each */
+.block {
+  padding-bottom: 2.5rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--divider);
+
+  &:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+}
+
+/* Land under the sticky header when jumping from the menu */
+.block,
+.section {
+  scroll-margin-top: 7rem;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* Menu becomes a sticky row of links */
+  .sideNav {
+    z-index: 5;
+    top: 4.5rem;
+    margin: 0 -1rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-light);
+    border-bottom: 1px solid var(--divider);
+    overflow-x: auto;
+
+    ul {
+      flex-direction: row;
+      gap: 1rem;
+      border-left: none;
+    }
+
+    a {
+      margin-left: 0;
+      padding: 0.35rem 0;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    a[aria-current] {
+      border-bottom-color: var(--accent-pink);
+    }
+  }
+}
+
 .form {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 2rem 4rem;
-  max-width: 950px;
-  margin: 0 auto;
-  padding: 2rem 0 3rem;
+  padding: 2rem 0 0;
+}
+
+.colourLabel {
+  display: block; /* the "i" stays right after the text, also when the label wraps */
 }
 
 .section {
@@ -122,9 +227,7 @@
 }
 
 .brands {
-  max-width: 950px;
-  margin: 0 auto;
-  padding: 0 0 3rem;
+  padding: 0;
 
   h2 {
     padding-bottom: 0.75rem;
@@ -233,9 +336,13 @@
 
 .brandAdd .shortInput,
 .brandList .shortInput {
-  flex: 0 0 5.5rem;
-  max-width: 5.5rem;
+  flex: 0 0 11.5rem;
+  max-width: 11.5rem;
   text-transform: uppercase;
+
+  &::placeholder {
+    text-transform: none;
+  }
 }
 
 /* "Kenmerken": one block per category */
@@ -290,7 +397,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding-top: 1rem;
+  padding-bottom: 1rem;
 
   input {
     flex: 1;
@@ -320,4 +427,20 @@
     flex: 1 1 180px;
     min-width: 0;
   }
+}
+
+/* Afkorting taken or wrong length; also inside a wrapping list row */
+.codeError {
+  flex: 1 1 100%;
+  margin: -1.25rem 0 1.5rem;
+  color: var(--txt-danger);
+  font-size: 0.85rem;
+}
+
+.brandList li {
+  flex-wrap: wrap;
+}
+
+.brandList .codeError {
+  margin: 0;
 }
