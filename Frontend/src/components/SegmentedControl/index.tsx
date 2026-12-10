@@ -39,23 +39,25 @@ export default function SegmentedControl<T extends string | number>({
       className={`${s.root} ${className ?? ""}`}
       style={style}
     >
-      <span className={s.indicator} aria-hidden="true" />
-      {options.map((o) => {
-        const active = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            disabled={o.disabled}
-            className={`${s.option} ${active ? s.active : ""}`}
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+      <div className={s.options}>
+        <span className={s.indicator} aria-hidden="true" />
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <button
+              key={String(o.value)}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={o.disabled}
+              className={`${s.option} ${active ? s.active : ""}`}
+              onClick={() => onChange(o.value)}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
