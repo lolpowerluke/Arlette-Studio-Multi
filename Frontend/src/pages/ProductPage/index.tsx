@@ -11,11 +11,8 @@ import {useRentalForm} from "./useRentalForm";
 import {useApi} from "@/hooks/useApi";
 import {formatEuros} from "@/lib/format";
 import {
-    colorLabels,
-    formatRentalMonths,
     formatWeight,
     publicStatusLabels,
-    seatTypeLabels,
     statusChipClass,
     typeLabels,
 } from "@/lib/labels";
