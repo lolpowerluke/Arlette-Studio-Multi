@@ -5,6 +5,7 @@ import {
 } from '../constants/buggy.js';
 import db from '../config/db.js';
 import { finishReturnedRental } from '../models/rentals.js';
+import { rentalStep } from '../services/notify.js';
 import { findBrandByName } from '../models/brands.js';
 import { findTypeByName } from '../models/types.js';
 import { isFeatureIdList } from '../models/features.js';
@@ -158,14 +159,21 @@ function checkManualStatus(next, current) {
 
 // Released: nothing left to do, and the rental it came back from is done.
 // Sent for repair by hand: at least the repair is still to do.
+// Returns the rentals that were finished, so the caller can mail their babytheek after the commit.
 async function applyManualStatus(buggy, status) {
   if (status === LENDABLE_STATUS) {
     await Buggies.setBuggyState(buggy.id, { status, needsRepair: false, needsCleaning: false });
-    await finishReturnedRental(buggy.id);
+    return finishReturnedRental(buggy.id);
   } else {
     const nothingToDo = !buggy.needsRepair && !buggy.needsCleaning;
     await Buggies.setBuggyState(buggy.id, { status, ...(nothingToDo && { needsRepair: true }) });
+    return [];
   }
+}
+
+// Inspection OK: the buggy is beschikbaar again after a rental, its babytheek gets a mail
+async function mailReleased(rentalIds = []) {
+  for (const id of rentalIds) await rentalStep(id, 'released');
 }
 
 export async function create(req, res) {
@@ -180,10 +188,11 @@ export async function update(req, res) {
   const buggy = await getVisibleBuggy(req);
   const input = await validateInput(await withAllowedPrice(req, buggy), buggy.id);
   checkManualStatus(input.status, buggy.status);
-  await db.transaction(async () => {
+  const released = await db.transaction(async () => {
     await Buggies.updateBuggy(buggy.id, input);
-    if (input.status !== buggy.status) await applyManualStatus(buggy, input.status);
+    return input.status !== buggy.status ? applyManualStatus(buggy, input.status) : [];
   });
+  await mailReleased(released);
   res.json(await Buggies.findBuggy(buggy.id));
 }
 
@@ -192,7 +201,7 @@ export async function setStatus(req, res) {
   const buggy = await getVisibleBuggy(req);
   await validate(req.body, { status: (v) => !MANUAL_STATUSES.includes(v) && MANUAL_STATUS_ERROR });
   checkManualStatus(req.body.status, buggy.status);
-  await db.transaction(() => applyManualStatus(buggy, req.body.status));
+  await mailReleased(await db.transaction(() => applyManualStatus(buggy, req.body.status)));
   res.json(await Buggies.findBuggy(buggy.id));
 }
 
@@ -217,15 +226,17 @@ export async function inspect(req, res) {
   const buggy = await inStatus(req, ['te_inspecteren'], 'Deze buggy wacht niet op een inspectie');
   const { needsRepair, needsCleaning, proposeScrap } = req.body;
 
-  await db.transaction(async () => {
+  const released = await db.transaction(async () => {
     if (proposeScrap) {
       await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven', needsRepair, needsCleaning });
     } else if (needsRepair || needsCleaning) {
       await Buggies.setBuggyState(buggy.id, { status: 'te_herstellen', needsRepair, needsCleaning });
     } else {
-      await applyManualStatus(buggy, LENDABLE_STATUS);
+      return applyManualStatus(buggy, LENDABLE_STATUS);
     }
+    return [];
   });
+  await mailReleased(released);
   res.json(await Buggies.findBuggy(buggy.id));
 }
 
@@ -239,10 +250,12 @@ export async function maintenance(req, res) {
   const needsRepair = buggy.needsRepair && !req.body.repaired;
   const needsCleaning = buggy.needsCleaning && !req.body.cleaned;
 
-  await db.transaction(async () => {
-    if (needsRepair || needsCleaning) await Buggies.setBuggyState(buggy.id, { needsRepair, needsCleaning });
-    else await applyManualStatus(buggy, LENDABLE_STATUS);
+  const released = await db.transaction(async () => {
+    if (!needsRepair && !needsCleaning) return applyManualStatus(buggy, LENDABLE_STATUS);
+    await Buggies.setBuggyState(buggy.id, { needsRepair, needsCleaning });
+    return [];
   });
+  await mailReleased(released);
   res.json(await Buggies.findBuggy(buggy.id));
 }
 

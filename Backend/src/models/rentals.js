@@ -47,6 +47,8 @@ export function setRentalStatus(id, status, returnedAt) {
 }
 
 /** The buggy is released or scrapped: its returned rental is done. */
-export function finishReturnedRental(buggyId) {
-  return db.run("UPDATE rentals SET status = 'afgerond' WHERE buggy_id = ? AND status = 'terug'", buggyId);
+export async function finishReturnedRental(buggyId) {
+  const rows = await db.all("SELECT id FROM rentals WHERE buggy_id = ? AND status = 'terug'", buggyId);
+  await db.run("UPDATE rentals SET status = 'afgerond' WHERE buggy_id = ? AND status = 'terug'", buggyId);
+  return rows.map((r) => r.id);
 }

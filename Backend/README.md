@@ -11,7 +11,7 @@ Express 5 (ES modules), SQLite via better-sqlite3 (WAL mode, foreign keys on) or
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Starts the server with `node --watch` (restarts on file changes) |
-| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen` (`ADMIN_EMAIL`, default `admin@example.com`), technieker `Jens` (`technieker@example.com`, same password), 3 volunteers, 10 buggies, rentals in each werkplaats step, features, settings. Needs `ADMIN_PASSWORD`. |
+| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen` (`ADMIN_EMAIL`, default `admin@example.com`), technieker `Jens` (`technieker@example.com`, same password), 2 babytheken, 3 volunteers, 10 buggies, rentals in each werkplaats step, features, settings. Needs `ADMIN_PASSWORD`. |
 | `pnpm test` | Runs `test/*.test.js` |
 
 ## Environment variables
@@ -32,6 +32,11 @@ Copy `.env.example` to `.env`. If a required variable is missing, the server sto
 | `UPLOAD_DIR` | no | `data/uploads` | Where uploaded images are stored |
 | `ADMIN_EMAIL` | seed only | `admin@example.com` | Login email for the seeded admin |
 | `ADMIN_PASSWORD` | seed only | | Password for the seeded admin |
+| `SMTP_HOST` | no | | SMTP server, e.g. `smtp-auth.mailprotect.be`. Empty: mails are printed to the console |
+| `SMTP_PORT` | no | `587` | |
+| `SMTP_SECURE` | no | `false` | `true` for port 465 |
+| `SMTP_USER`, `SMTP_PASSWORD` | no | | SMTP login |
+| `MAIL_FROM` | no | `SMTP_USER` | Sender address |
 | `SESSION_SECRET` | no | | Not used by the code at the moment. Sessions are stored in the database. |
 
 ## Structure
@@ -89,3 +94,15 @@ Images are saved in `UPLOAD_DIR` and served at `/api/uploads/<file>`. The API re
 ## Tests
 
 Run `pnpm test`. `test/setup.js` creates a fresh temporary database and upload folder for each run and adds an admin and a volunteer, so tests never touch `data/`.
+
+## Mails
+
+| Moment | Trigger | Klant | Arlette | Babytheek |
+|---|---|---|---|---|
+| Order placed | `POST /api/orders` | ✓ | ✓ | ✓ |
+| Ready at Arlette | rental → `klaar` | ✓ | | ✓ |
+| Picked up | rental → `opgehaald` | ✓ | ✓ | ✓ |
+| Back at Arlette | rental → `terug` | | ✓ | ✓ |
+| Inspection OK | the returned buggy becomes `beschikbaar` (inspection, maintenance or status change); not when scrapped | | | ✓ |
+
+The babytheek is the one of the volunteer who placed the order (copied onto the order). Arlette's address is the `arletteEmail` setting ("Overzicht Website"). Babytheken are managed at `/api/babytheken` (admin). Mails go out after the commit; a failed mail is logged and never fails the request.

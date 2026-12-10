@@ -7,6 +7,7 @@ import { serializeStaffRental } from '../utils/serialize.js';
 import { RENTAL_STATUSES, NEXT_RENTAL_STATUS, CANCELLABLE_RENTAL_STATUSES } from '../constants/rental.js';
 import { startDateError } from '../utils/dates.js';
 import { visibleFor, isLendable } from './buggies.js';
+import { rentalStep } from '../services/notify.js';
 
 // Contact fields shared by single rentals and orders
 export const contactRules = {
@@ -85,5 +86,6 @@ export async function setStatus(req, res) {
     await Rentals.setRentalStatus(rental.id, next, next === 'terug' ? today() : undefined);
     if (BUGGY_EFFECT[next]) await setBuggyState(rental.buggy_id, BUGGY_EFFECT[next]);
   });
+  await rentalStep(rental.id, next);
   res.json(serializeStaffRental(await Rentals.findRental(rental.id), req.user.role));
 }
