@@ -26,7 +26,7 @@ describe("labels", () => {
   });
 
   it("formats rental months", () => {
-    expect(formatRentalMonths(12)).toBe("Tot 1 jaar");
+    expect(formatRentalMonths(12)).toBe("Tot 12 maanden");
     expect(formatRentalMonths(1)).toBe("Tot 1 maand");
     expect(formatRentalMonths(6)).toBe("Tot 6 maanden");
   });

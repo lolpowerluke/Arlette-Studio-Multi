@@ -64,9 +64,8 @@ export function cartBadgeLabel(count: number): string {
   return count > 10 ? "+10" : String(count);
 }
 
-/** Rental length for a select option: "1 maand", "3 maanden", "1 jaar", "2 jaar". */
+/** Rental length for a select option: "1 maand", "3 maanden", "12 maanden". */
 export function formatMonths(months: number): string {
-  if (months % 12 === 0) return `${months / 12} jaar`;
   return months === 1 ? "1 maand" : `${months} maanden`;
 }
 
