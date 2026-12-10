@@ -46,10 +46,9 @@ export async function updateSettings(req, res) {
   await setSetting('bufferDays', req.body.bufferDays);
   await setSetting('maxBufferDays', req.body.maxBufferDays);
   await setSetting('maxRentalDays', req.body.maxRentalDays);
-  const minimumPrice = Math.round(req.body.minimumPrice * 100) / 100;
-  await setSetting('minimumPrice', minimumPrice);
+  const cents = toCents(req.body.minimumPrice);
+  await setSetting('minimumPrice', cents);
   // Raise buggies below the new minimum
-  const cents = toCents(minimumPrice);
   await db.run('UPDATE buggies SET price_per_day = ? WHERE price_per_day < ?', cents, cents);
   res.json(await readSettings());
 }

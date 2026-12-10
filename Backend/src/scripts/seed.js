@@ -142,7 +142,7 @@ await db.transaction(async () => {
   await setSetting('bufferDays', 28);
   await setSetting('maxBufferDays', 112);
   await setSetting('maxRentalDays', 365);
-  await setSetting('minimumPrice', 15.6);
+  await setSetting('minimumPrice', 1560);
   await setSetting('theme', theme);
 });
 
