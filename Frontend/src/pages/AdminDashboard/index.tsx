@@ -71,7 +71,7 @@ export default function AdminDashboard() {
 
             <section className={s.card}>
               <img src="/assets/cursor.svg" />
-              <h2>Website</h2>
+              <h2>Instellingen</h2>
               <p>
                 Hier kunt u de parameters van de website aanpassen
               </p>
