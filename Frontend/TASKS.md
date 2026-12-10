@@ -413,7 +413,7 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 **Found in the December 2026 review**
 - [x] BuggyForm has an Intake ID input (optional, first intake of a donation).
 - [x] Type manager and brand `short`: "Overzicht Website" has "Merken" (name + afkorting) and "Types" (name, prefix shown), both on the shared `pages/AdminWebsite/NamedListManager`. BuggyForm takes its types from `GET /api/buggy-types`. `renameBrand` was renamed to `updateBrand(id, name, short?)`.
-- [ ] No admin screen for feature categories and features (endpoints exist); the BuggyForm "Kenmerken Buggy" checkboxes are commented out.
+- [x] "Kenmerken" on Overzicht Website (`pages/AdminWebsite/FeatureManager`): add, rename and delete categories and features (label + uitleg). BuggyForm "Kenmerken Buggy" checkboxes are back, grouped by category, from `GET /api/features`. The product page's "Kenmerken Buggy" stays hidden until the design is confirmed.
 - [x] ImageAlbum's upload button: `aria-label="Afbeelding toevoegen"`, icon `alt=""`.
 - [x] BrandManager loading + empty state; CatalogData empty states.
 - [x] `includeLent` removed from `api/buggies.ts`, `lib/filters.ts` and the commented FilterPanel toggle (backend ignored it).

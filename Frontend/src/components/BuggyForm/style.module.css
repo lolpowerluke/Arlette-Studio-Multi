@@ -209,3 +209,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.featureGroup {
+  padding-bottom: 0.75rem;
+
+  h3 {
+    padding-bottom: 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+}

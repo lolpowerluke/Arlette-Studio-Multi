@@ -17,6 +17,7 @@ import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
 import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
+import FeatureManager from "./FeatureManager";
 import s from "./style.module.css";
 
 // Dutch labels for the seven "Website-Kleuren" (order = Figma order).
@@ -238,6 +239,7 @@ export default function AdminWebsite() {
 
         <BrandManager />
         <TypeManager />
+        <FeatureManager />
       </Container>
     </main>
   );

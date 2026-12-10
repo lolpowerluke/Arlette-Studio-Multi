@@ -120,6 +120,11 @@ export interface BuggyTypeEntry {
   buggyCount: number;         // a type in use cannot be deleted (409)
 }
 
+export interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...
+
+/** POST/PUT /api/features body. */
+export type FeatureInput = { categoryId: number; label: string; info?: string };
+
 export interface Feature {           // a buggy feature = an option in the "Wat zijn uw noden?" wizard
   id: FeatureId;
   label: string;              // "Opvouwbaar"

@@ -7,6 +7,7 @@ import {
   deleteBuggyImage,
   getBrands,
   getBuggyTypes,
+  getFeatures,
   getSettings,
   updateBuggy,
   uploadBuggyImage,
@@ -16,11 +17,14 @@ import type {
   BuggyColor,
   BuggyInput,
   BuggyStatus,
+  Feature,
+  FeatureId,
   SeatType,
 } from "@/api/types";
 import BackButton from "@/components/BackButton";
 import BuggyFrame from "@/components/BuggyFrame";
 import Container from "@/components/Container";
+import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
 import { useApi } from "@/hooks/useApi";
@@ -92,6 +96,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   );
   const { data: brandList } = useApi(getBrands, []);
   const { data: typeList } = useApi(getBuggyTypes, []);
+  const { data: featureList } = useApi(getFeatures, []);
   const { data: settings } = useApi(getSettings, []);
   const [addedBrands, setAddedBrands] = useState<string[]>([]);
   const [newBrand, setNewBrand] = useState("");
@@ -120,6 +125,19 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
     setInput((prev) => ({ ...prev, ...update }));
     setSaved(false);
   };
+
+  // Sorted ids, like the backend returns them, so saving an unchanged form is not "dirty".
+  const toggleFeature = (id: FeatureId, checked: boolean): void => {
+    set({
+      features: checked
+        ? [...input.features, id].sort((a, b) => a - b)
+        : input.features.filter((other) => other !== id),
+    });
+  };
+
+  // "Kenmerken Buggy": GET /api/features (already by category, then id), grouped by category.
+  const featureGroups = new Map<string, Feature[]>();
+  for (const f of featureList ?? []) featureGroups.set(f.category, [...(featureGroups.get(f.category) ?? []), f]);
 
   const toggleCompatible = (id: number, checked: boolean): void => {
     set({
@@ -421,20 +439,31 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
         </div>
 
         <div className={s.column}>
-          {/*<fieldset className={s.section}>*/}
-          {/*  <legend>Kenmerken Buggy</legend>*/}
-          {/*  <div className={s.pills}>*/}
-          {/*    {ALL_FEATURES.map((feature) => (*/}
-          {/*      <FeatureCheckbox*/}
-          {/*        key={feature}*/}
-          {/*        chip*/}
-          {/*        feature={feature}*/}
-          {/*        checked={input.features.includes(feature)}*/}
-          {/*        onChange={(checked) => toggleFeature(feature, checked)}*/}
-          {/*      />*/}
-          {/*    ))}*/}
-          {/*  </div>*/}
-          {/*</fieldset>*/}
+          <fieldset className={s.section}>
+            <legend>Kenmerken Buggy</legend>
+            {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
+            {[...featureGroups].map(([category, features]) => (
+              <div key={category} className={s.featureGroup}>
+                <h3>{category}</h3>
+                <div className={s.pills}>
+                  {features.map((feature) => (
+                    <FeatureCheckbox
+                      key={feature.id}
+                      chip
+                      label={feature.label}
+                      checked={input.features.includes(feature.id)}
+                      onChange={(checked) => toggleFeature(feature.id, checked)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+            {fieldErrors.features && (
+              <p className={s.fieldError} role="alert">
+                {fieldErrors.features}
+              </p>
+            )}
+          </fieldset>
 
           <fieldset className={s.section}>
             <legend>Past met</legend>

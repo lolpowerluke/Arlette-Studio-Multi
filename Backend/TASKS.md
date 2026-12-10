@@ -310,7 +310,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Features and needs merged (`10-features-table`): `feature_categories` → `features` (label, info) → `buggy_features` link table. The old `needs` table and hardcoded feature list are gone. Admins tick features on a buggy; the wizard shows the same features grouped by category.
 - [x] `POST /api/match`: score available buggies by number of chosen features they have, return best as `match`, next 4 as `alsoSee`.
 - [x] Frontend: FilterPanel, product page and wizard use `/api/features`.
-- [ ] Frontend: the "Kenmerken Buggy" checkboxes in BuggyForm are commented out and still need porting; an admin screen for categories and features is still missing. (Tracked in `Frontend/TASKS.md`.)
+- [x] Frontend: "Kenmerken Buggy" checkboxes in BuggyForm and an admin screen for categories and features (December 2026).
 
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
