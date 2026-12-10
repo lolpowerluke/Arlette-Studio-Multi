@@ -6,6 +6,8 @@ import db, { migrate } from '../config/db.js';
 import { setSetting } from '../models/settings.js';
 import { createBuggy, setBuggyImages } from '../models/buggies.js';
 import { imageUrl } from '../middleware/upload.js';
+import { rentalPrice } from '../constants/rental.js';
+import { addMonths } from '../utils/dates.js';
 
 if (!env.admin.password) {
   console.error('Set ADMIN_PASSWORD in .env before seeding');
@@ -26,7 +28,7 @@ const buggies = [
   ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'Oxford Cabin', 'beige', 'met_rijrichting', 'beschikbaar', '1B', 22, 12, 1.0, ['Opvouwbaar', 'Past in de auto', 'Trap- en stoeprandvriendelijk'], 0, []],
   ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'Lara2', 'blauw', 'met_rijrichting', 'uitgeleend', '1A', 22, 6, 0.9, ['Opvouwbaar', 'Past in de auto'], 0, []],
   ['Geo3', 'onderstel', 'Joolz', 'Geo3 Mono', 'groen', 'omkeerbaar', 'beschikbaar', '2A', 15, 12, 1.5, ['Uitneembare veiligheidsbeugel', 'Afneembare, wasbare bekleding'], 1, []],
-  ['Aer2', 'onderstel', 'Joolz', 'Aer+', 'bruin', 'omkeerbaar', 'beschikbaar', '2A', 22, 12, 1.4, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte'], 0, []],
+  ['Aer2', 'onderstel', 'Joolz', 'Aer+', 'bruin', 'omkeerbaar', 'uitgeleend', '2A', 22, 12, 1.4, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte'], 0, []],
   ['Fox 5', 'onderstel', 'Bugaboo', 'Fox 5', 'multi', 'omkeerbaar', 'beschikbaar', '2B', 22, 24, 2.0, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte', 'Afneembare, wasbare bekleding'], 0, []],
   ['Butterfly', 'plooibuggy', 'Bugaboo', 'Butterfly 2', 'oranje', 'met_rijrichting', 'te_herstellen', '3A', 22, 12, 1.1, ['Opvouwbaar', 'Past in de auto', 'Uitneembare veiligheidsbeugel'], 0, []],
   ['Balios S Lux', 'zitje', 'Cybex', 'Balios S Lux', 'grijs', 'omkeerbaar', 'beschikbaar', '3A', 22, 12, 0.8, ['Trap- en stoeprandvriendelijk', 'Afneembare, wasbare bekleding', 'Extra opbergruimte'], 1, [3]],
@@ -35,8 +37,11 @@ const buggies = [
 ];
 
 const rentals = [
-  // [buggy index, volunteer index, contact, email, phone, start]
-  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '0470 12 34 56', '2026-11-20'],
+  // [buggy index, volunteer index, contact, email, phone, start, months]
+  // Returns in a few months
+  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '0470 12 34 56', '2026-11-20', 4],
+  // Overdue: should have returned weeks ago
+  [4, 1, 'Lucas Dubois', 'lucas.dubois@example.com', '0485 98 76 54', '2026-08-15', 3],
 ];
 
 const SEED_IMAGE = path.join(import.meta.dirname, 'assets', 'example_buggy.png');
@@ -122,10 +127,15 @@ await db.transaction(async () => {
     buggyIds.push(id);
   }
 
-  for (const [buggy, volunteer, ...rest] of rentals) {
+  for (const [buggy, volunteer, contact, email, phone, start, months] of rentals) {
+    const pricePerDay = buggies[buggy][10];
+    const { days, price } = rentalPrice(pricePerDay, start, months);
     await db.run(`
-      INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date) VALUES (?, ?, ?, ?, ?, ?)
-    `, buggyIds[buggy], volunteerIds[volunteer], ...rest);
+      INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
+        price_per_day, days, price)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, buggyIds[buggy], volunteerIds[volunteer], contact, email, phone, start, addMonths(start, months), months,
+    pricePerDay, days, price);
   }
 
   await setSetting('bufferDays', 28);
