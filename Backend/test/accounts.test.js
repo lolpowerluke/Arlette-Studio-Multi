@@ -14,7 +14,7 @@ const countUsers = async () => (await db.get('SELECT COUNT(*) AS n FROM users'))
 const create = (body, agent = admin) => agent.post('/api/volunteers').send(body);
 
 before(async () => {
-  const a = await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
+  const a = await admin.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' });
   const v = await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   assert.equal(a.status, 200);
   assert.equal(v.status, 200);
@@ -87,8 +87,8 @@ describe('admin creates a vrijwilliger account', () => {
   test('extra admin fields never produce an admin', async () => {
     const res = await create({ role: 'admin', name: 'Sneaky', password: 'geheim', firstName: 'An', lastName: 'Maes' });
     assert.equal(res.status, 201);
-    const row = await db.get('SELECT role, name, password_hash FROM users WHERE id = ?', res.body.id);
-    assert.deepEqual({ ...row }, { role: 'vrijwilliger', name: null, password_hash: null });
+    const row = await db.get('SELECT role, email, password_hash FROM users WHERE id = ?', res.body.id);
+    assert.deepEqual({ ...row }, { role: 'vrijwilliger', email: null, password_hash: null });
   });
 });
 
@@ -145,7 +145,7 @@ describe('vrijwilliger profile', () => {
 });
 
 describe('admin creates an admin account', () => {
-  const input = { firstName: ' Kiara ', lastName: 'Test', name: ' Kiara ', password: 'geheim123' };
+  const input = { firstName: ' Kiara ', lastName: 'Test', email: 'kiara@example.com', password: 'geheim123' };
   const createAdmin = (body, agent = admin) => agent.post('/api/admins').send(body);
 
   test('the new admin can log in and the password never leaves the server', async () => {
@@ -159,7 +159,7 @@ describe('admin creates an admin account', () => {
     assert.ok(await bcrypt.compare(input.password, row.password_hash));
 
     const agent = request.agent(app);
-    const login = await agent.post('/api/login').send({ role: 'admin', name: 'Kiara', password: input.password });
+    const login = await agent.post('/api/login').send({ role: 'admin', email: 'kiara@example.com', password: input.password });
     assert.equal(login.status, 200);
     assert.equal((await agent.get('/api/volunteers')).status, 200);
   });
@@ -170,8 +170,8 @@ describe('admin creates an admin account', () => {
   });
 
   const invalid = [
-    ['empty body', {}, ['firstName', 'lastName', 'name', 'password']],
-    ['blank login name', { ...input, name: ' ' }, ['name']],
+    ['empty body', {}, ['email', 'firstName', 'lastName', 'password']],
+    ['invalid email', { ...input, email: 'geen-mail' }, ['email']],
     ['short password', { ...input, password: 'kort' }, ['password']],
     ['password over 72 bytes', { ...input, password: 'é'.repeat(40) }, ['password']],
     ['non-text password', { ...input, password: 12345678 }, ['password']],
@@ -186,9 +186,9 @@ describe('admin creates an admin account', () => {
     });
   }
 
-  test('rejects a login name that is already in use', async () => {
+  test('rejects an email that is already in use', async () => {
     const total = (await countUsers());
-    const res = await createAdmin({ ...input, name: 'Gwen' });
+    const res = await createAdmin({ ...input, email: 'Gwen@example.com' });
     assert.equal(res.status, 409);
     assert.equal(res.body.error.code, 'CONFLICT');
     assert.equal((await countUsers()), total);
@@ -196,7 +196,7 @@ describe('admin creates an admin account', () => {
 
   test('only admins may create admins', async () => {
     const total = (await countUsers());
-    const body = { ...input, name: 'Indringer' };
+    const body = { ...input, email: 'indringer@example.com' };
     assert.equal((await createAdmin(body, request(app))).status, 401);
     assert.equal((await createAdmin(body, volunteer)).status, 403);
     assert.equal((await countUsers()), total);

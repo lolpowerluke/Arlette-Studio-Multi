@@ -5,7 +5,7 @@ import { app } from './setup.js';
 
 test('admin logs in and gets a session cookie', async () => {
   const agent = request.agent(app);
-  const res = await agent.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
+  const res = await agent.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' });
 
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, { id: 1, role: 'admin', firstName: 'Gwen', lastName: 'Admin' });
@@ -23,7 +23,7 @@ test('volunteer logs in with code', async () => {
 });
 
 test('wrong password is rejected', async () => {
-  const res = await request(app).post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'nope' });
+  const res = await request(app).post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'nope' });
   assert.equal(res.status, 401);
   assert.equal(res.body.error.code, 'UNAUTHENTICATED');
 });

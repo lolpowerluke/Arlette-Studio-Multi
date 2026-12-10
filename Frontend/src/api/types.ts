@@ -61,7 +61,7 @@ export interface Volunteer {
 }
 export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
-export type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
+export type AdminInput = { firstName: string; lastName: string; email: string; password: string }; // password 8+ chars
 
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
@@ -104,7 +104,7 @@ export interface RentalRequest {
 
 /** POST /api/login body — one of the two login forms. */
 export type LoginBody =
-  | { role: "admin"; name: string; password: string }
+  | { role: "admin"; email: string; password: string }
   | { role: "vrijwilliger"; code: string };
 
 export interface Rental extends RentalRequest {

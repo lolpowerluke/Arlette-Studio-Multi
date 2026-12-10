@@ -11,7 +11,7 @@ const buggy = (type, brand) => ({
 });
 
 before(async () => {
-  await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
+  await admin.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' });
 });
 
 test('code is type prefix + brand short + per-brand counter', async () => {
