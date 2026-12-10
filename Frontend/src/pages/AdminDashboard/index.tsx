@@ -115,9 +115,9 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
 
       <section className={s.card}>
         <h2>Catalogusbeheer</h2>
-        <p>Merken, types en kenmerken voor de catalogus en de noden-wizard.</p>
+        <p>Buggy&rsquo;s in de catalogus toevoegen, aanpassen en verwijderen.</p>
         <div className={s.buttons}>
-          <Link className="btn" to="/admin/website">
+          <Link className="btn" to="/admin/buggies">
             Beheren
           </Link>
         </div>

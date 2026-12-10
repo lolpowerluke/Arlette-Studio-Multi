@@ -155,7 +155,8 @@ export default function CartPage() {
               </div>
 
               {errors.items && <p className={s.error} role="alert">{errors.items}</p>}
-              <button className={`btn ${s.submit}`} type="submit" disabled={submitting}>
+              <button className={`btn ${s.submit}`} type="submit" disabled={submitting} aria-busy={submitting}>
+                {submitting && <span className={s.spinner} aria-hidden="true" />}
                 {submitting ? "Versturen…" : "Reservering plaatsen"}
               </button>
             </section>
