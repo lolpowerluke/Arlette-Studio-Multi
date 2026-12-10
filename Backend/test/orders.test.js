@@ -11,13 +11,13 @@ const volunteer = request.agent(app);
 const buggyIds = [];
 
 const contact = { contactName: 'Sara Peeters', email: 'sara@example.com', phone: '0470 12 34 56' };
-const count = (table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+const count = async (table) => (await db.get(`SELECT COUNT(*) AS n FROM ${table}`)).n;
 
 before(async () => {
   await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
-  setSetting('bufferDays', 15);
-  setSetting('maxRentalDays', 365);
+  await setSetting('bufferDays', 15);
+  await setSetting('maxRentalDays', 365);
   for (const maxRentalMonths of [24, 3]) {
     const res = await admin.post('/api/buggies').send({
       name: 'Order test', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
@@ -50,7 +50,7 @@ test('an order creates one rental per item', async () => {
   assert.equal(res.status, 201);
   assert.equal(res.body.items.length, 2);
   assert.equal(res.body.items[1].endDate, addMonths(startDate, 2));
-  const rows = db.prepare('SELECT * FROM rentals WHERE order_id = ?').all(res.body.id);
+  const rows = await db.all('SELECT * FROM rentals WHERE order_id = ?', res.body.id);
   assert.equal(rows.length, 2);
 });
 
@@ -62,37 +62,37 @@ test('the period is at least 1 month and within maxRentalDays', async () => {
   assert.ok((await orderOne(0)).body.error.fields['items.0.months']);
   assert.equal((await orderOne(12)).status, 201);
 
-  setSetting('maxRentalDays', 100);
+  await setSetting('maxRentalDays', 100);
   try {
     assert.ok((await orderOne(4)).body.error.fields['items.0.months'], '4 months > 100 days');
     assert.equal((await orderOne(3)).status, 201);
   } finally {
-    setSetting('maxRentalDays', 365);
+    await setSetting('maxRentalDays', 365);
   }
 });
 
 test('the start date must be within maxBufferDays', async () => {
   assert.ok((await orderOne(1, earliestStartDate(113))).body.error.fields['items.0.startDate'], 'default 112 days');
-  setSetting('maxBufferDays', 60);
+  await setSetting('maxBufferDays', 60);
   try {
     assert.ok((await orderOne(1, earliestStartDate(61))).body.error.fields['items.0.startDate']);
     assert.equal((await orderOne(1, earliestStartDate(60))).status, 201);
   } finally {
-    setSetting('maxBufferDays', 112);
+    await setSetting('maxBufferDays', 112);
   }
 });
 
 test('settings defaults are stored: 16 weeks max buffer, 365 days max period', async () => {
-  const stored = (key) => JSON.parse(db.prepare('SELECT value FROM settings WHERE key = ?').get(key).value);
-  assert.equal(stored('maxBufferDays'), 112);
-  assert.equal(stored('maxRentalDays'), 365);
+  const stored = async (key) => JSON.parse((await db.get('SELECT value FROM settings WHERE `key` = ?', key)).value);
+  assert.equal((await stored('maxBufferDays')), 112);
+  assert.equal((await stored('maxRentalDays')), 365);
   const res = await volunteer.get('/api/settings');
   assert.equal(res.body.maxBufferDays, 112);
 });
 
 test('an invalid item rejects the whole order', async () => {
-  const orders = count('orders');
-  const rentals = count('rentals');
+  const orders = (await count('orders'));
+  const rentals = (await count('rentals'));
   const res = await volunteer.post('/api/orders').send({
     ...contact,
     items: [
@@ -103,8 +103,8 @@ test('an invalid item rejects the whole order', async () => {
   assert.equal(res.status, 400);
   assert.ok(res.body.error.fields['items.0.startDate']);
   assert.ok(res.body.error.fields['items.1.months'], 'buggy max is 3 months');
-  assert.equal(count('orders'), orders);
-  assert.equal(count('rentals'), rentals);
+  assert.equal((await count('orders')), orders);
+  assert.equal((await count('rentals')), rentals);
 });
 
 test('empty orders, duplicates and bad contact data are refused', async () => {

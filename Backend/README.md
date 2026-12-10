@@ -4,7 +4,7 @@ The REST API for Arlette Studio Multi. For the overview and quickstart, see the 
 
 ## Stack
 
-Express 5 (ES modules), better-sqlite3 (WAL mode, foreign keys on), bcrypt, multer (image uploads), cors, dotenv. Tests use the built-in `node:test` runner with supertest.
+Express 5 (ES modules), SQLite via better-sqlite3 (WAL mode, foreign keys on) or MySQL via mysql2, bcrypt, multer (image uploads), cors, dotenv. Tests use the built-in `node:test` runner with supertest.
 
 ## Scripts
 
@@ -24,7 +24,11 @@ Copy `.env.example` to `.env`. If a required variable is missing, the server sto
 | `NODE_ENV` | yes | | `development` / `production` |
 | `BASE_URL` | yes | | Public URL of this backend |
 | `FRONTEND_URL` | yes | | Allowed CORS origin(s). Comma-separated for more than one. |
-| `DB_PATH` | no | `data/data.db` | SQLite file. Its folder is created if missing. |
+| `DB_ENGINE` | no | `sqlite` | `sqlite` or `mysql` |
+| `DB_PATH` | no | `data/data.db` | SQLite only. Its folder is created if missing. |
+| `DB_HOST` / `DB_PORT` | no | `localhost` / `3306` | MySQL only |
+| `DB_USER` / `DB_NAME` | mysql only | | MySQL only. The database must exist. |
+| `DB_PASSWORD` | no | | MySQL only |
 | `UPLOAD_DIR` | no | `data/uploads` | Where uploaded images are stored |
 | `ADMIN_PASSWORD` | seed only | | Password for the seeded admin `Gwen` |
 | `SESSION_SECRET` | no | | Not used by the code at the moment. Sessions are stored in the database. |
@@ -39,7 +43,7 @@ src/
   controllers/       request handling and validation
   models/            SQL queries (brands, buggies, features, sessions, settings, types)
   middleware/        auth (loadUser / role guards), errorHandler, rateLimit (login: 10 tries per 15 min per IP), upload
-  migrations/        numbered schema migrations
+  migrations/        numbered schema migrations, one folder per engine (sqlite/, mysql/)
   utils/             ApiError, validate, serialize, codes (buggy codes), env
   views/passport.js  printable HTML "buggy paspoort"
   constants/buggy.js statuses, colours, seat types, default brands and types
@@ -49,9 +53,10 @@ test/                one file per area, plus setup.js
 
 ## Database and migrations
 
-- SQLite file at `DB_PATH`. The `data/` folder is gitignored.
-- `src/config/db.js` runs every `src/migrations/NN-name.js` that hasn't run yet, in order, each in its own transaction. This happens whenever the app starts. Applied migrations are recorded in the `migrations` table.
-- **Adding a migration:** create the next number, e.g. `11-something.js`, exporting `export function up(db) { db.exec(...) }`. Never edit a migration that has already run. Add a new one instead.
+- `DB_ENGINE` picks SQLite (file at `DB_PATH`, `data/` is gitignored) or MySQL 8 (`DB_HOST`, `DB_NAME`, ...).
+- `src/config/db.js` exposes one async API for both: `db.get`, `db.all`, `db.run` (returns `{ id, changes }`), `db.exec` and `db.transaction(async () => ...)`. Params are positional `?` or one object with `@name` placeholders. Write portable SQL; `COLLATE NOCASE` is fine (stripped on MySQL, whose tables are case-insensitive already). Quote the `settings.key` column as `` `key` ``.
+- On startup every `src/migrations/<engine>/NN-name.js` that hasn't run yet runs in order. Applied migrations are recorded in the `migrations` table.
+- **Adding a migration:** add it to **both** folders with the same next number. SQLite: `export function up(db)` gets the sync better-sqlite3 handle. MySQL: `export async function up(db)` gets the async API. Never edit a migration that has already run. `mysql/01-init.js` is the SQLite history 01–13 in one step.
 - **Reset local data:** stop the server, delete `data/data.db*`, then run `pnpm seed`.
 
 ## Uploads

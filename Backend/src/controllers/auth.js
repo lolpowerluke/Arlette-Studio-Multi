@@ -18,20 +18,20 @@ const badCredentials = () => new ApiError('UNAUTHENTICATED', 'Ongeldige inloggeg
 
 async function findUser(body) {
   if (body?.role === 'admin') {
-    validate(body, {
+    await validate(body, {
       name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
       password: (v) => !isNonEmptyString(v) && 'Wachtwoord is verplicht',
     });
-    const user = db.prepare("SELECT * FROM users WHERE role = 'admin' AND name = ?").get(body.name.trim());
+    const user = await db.get("SELECT * FROM users WHERE role = 'admin' AND name = ?", body.name.trim());
     if (!user || !(await bcrypt.compare(body.password, user.password_hash))) throw badCredentials();
     return user;
   }
 
   if (body?.role === 'vrijwilliger') {
-    validate(body, {
+    await validate(body, {
       code: (v) => !(typeof v === 'string' && /^\d{6}$/.test(v)) && 'Code moet 6 cijfers zijn',
     });
-    const user = db.prepare("SELECT * FROM users WHERE role = 'vrijwilliger' AND code = ?").get(body.code);
+    const user = await db.get("SELECT * FROM users WHERE role = 'vrijwilliger' AND code = ?", body.code);
     if (!user) throw badCredentials();
     return user;
   }
@@ -41,14 +41,14 @@ async function findUser(body) {
 
 export async function login(req, res) {
   const user = await findUser(req.body);
-  const sid = createSession(user.id);
+  const sid = await createSession(user.id);
   res.cookie('sid', sid, { ...cookieOptions, maxAge: SESSION_DAYS * 86400000 });
   res.json(serializeUser(user));
 }
 
-export function logout(req, res) {
+export async function logout(req, res) {
   const sid = readSid(req);
-  if (sid) deleteSession(sid);
+  if (sid) await deleteSession(sid);
   res.clearCookie('sid', cookieOptions);
   res.status(204).end();
 }

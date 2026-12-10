@@ -4,8 +4,8 @@ import { listFeatures } from '../models/features.js';
 const escape = (value) =>
   String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function renderPassport(buggy) {
-  const features = listFeatures()
+export async function renderPassport(buggy) {
+  const features = (await listFeatures())
     .filter((f) => buggy.features.includes(f.id))
     .map((f) => `<li>${escape(f.label)}</li>`)
     .join('');

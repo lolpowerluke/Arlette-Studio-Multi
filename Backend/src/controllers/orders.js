@@ -9,17 +9,18 @@ import { visibleFor } from './buggies.js';
 import { contactRules } from './rentals.js';
 
 // Checks every cart item; errors are keyed "items.<i>.<field>" so the UI can mark the row
-function checkItems(items, user) {
+async function checkItems(items, user) {
   if (!Array.isArray(items) || items.length === 0) {
     throw ApiError.validation({ items: 'Je lijst is leeg' });
   }
 
   const fields = {};
   const seen = new Set();
-  const { maxRentalDays } = readSettings();
-  const checked = items.map((item, i) => {
+  const { maxRentalDays } = await readSettings();
+  const checked = [];
+  for (const [i, item] of items.entries()) {
     const key = (field) => `items.${i}.${field}`;
-    const buggy = Number.isInteger(item?.buggyId) ? findBuggy(item.buggyId) : null;
+    const buggy = Number.isInteger(item?.buggyId) ? await findBuggy(item.buggyId) : null;
 
     if (!buggy || !visibleFor(user, buggy)) {
       fields[key('buggyId')] = 'Buggy niet gevonden';
@@ -28,7 +29,7 @@ function checkItems(items, user) {
     }
     if (buggy) seen.add(buggy.id);
 
-    const dateError = startDateError(item?.startDate, isIsoDate);
+    const dateError = await startDateError(item?.startDate, isIsoDate);
     if (dateError) fields[key('startDate')] = dateError;
 
     if (!dateError && buggy) {
@@ -40,16 +41,16 @@ function checkItems(items, user) {
       }
     }
 
-    return { buggy, startDate: item?.startDate, months: item?.months };
-  });
+    checked.push({ buggy, startDate: item?.startDate, months: item?.months });
+  }
 
   if (Object.keys(fields).length) throw ApiError.validation(fields);
   return checked;
 }
 
-export function create(req, res) {
-  validate(req.body, contactRules);
-  const items = checkItems(req.body.items, req.user);
+export async function create(req, res) {
+  await validate(req.body, contactRules);
+  const items = await checkItems(req.body.items, req.user);
 
   const contact = {
     contactName: req.body.contactName.trim(),
@@ -57,29 +58,30 @@ export function create(req, res) {
     phone: req.body.phone.trim(),
   };
 
-  const insertOrder = db.prepare(`
+  const INSERT_ORDER = `
     INSERT INTO orders (volunteer_id, contact_name, email, phone)
     VALUES (@volunteerId, @contactName, @email, @phone)
-  `);
-  const insertRental = db.prepare(`
+  `;
+  const INSERT_RENTAL = `
     INSERT INTO rentals (order_id, buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months)
     VALUES (@orderId, @buggyId, @volunteerId, @contactName, @email, @phone, @startDate, @endDate, @months)
-  `);
+  `;
 
   // All rentals or none
   // TODO: set buggies to uitgeleend once team confirms (same as POST /api/rentals)
-  const order = db.transaction(() => {
+  const order = await db.transaction(async () => {
     const volunteerId = req.user.id;
-    const orderId = Number(insertOrder.run({ ...contact, volunteerId }).lastInsertRowid);
-    const rentals = items.map(({ buggy, startDate, months }) => {
+    const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId });
+    const rentals = [];
+    for (const { buggy, startDate, months } of items) {
       const endDate = addMonths(startDate, months);
-      const { lastInsertRowid } = insertRental.run({
+      const { id } = await db.run(INSERT_RENTAL, {
         ...contact, orderId, volunteerId, buggyId: buggy.id, startDate, endDate, months,
       });
-      return { rentalId: Number(lastInsertRowid), buggyId: buggy.id, startDate, endDate, months };
-    });
+      rentals.push({ rentalId: id, buggyId: buggy.id, startDate, endDate, months });
+    }
     return { id: orderId, ...contact, items: rentals };
-  })();
+  });
 
   res.status(201).json(order);
 }

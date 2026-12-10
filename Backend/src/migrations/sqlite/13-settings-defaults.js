@@ -1,4 +1,4 @@
-import { SETTING_DEFAULTS } from '../constants/settings.js';
+import { SETTING_DEFAULTS } from '../../constants/settings.js';
 
 // Store the defaults for settings that were never saved (keeps existing values)
 export function up(db) {

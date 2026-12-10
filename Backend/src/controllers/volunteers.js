@@ -6,16 +6,16 @@ import { uniqueCode } from '../utils/codes.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
 
 const find = (id) =>
-  db.prepare("SELECT * FROM users WHERE id = ? AND role = 'vrijwilliger'").get(id);
+  db.get("SELECT * FROM users WHERE id = ? AND role = 'vrijwilliger'", id);
 
-function findOrFail(id) {
-  const row = find(Number(id));
+async function findOrFail(id) {
+  const row = await find(Number(id));
   if (!row) throw ApiError.notFound('Vrijwilliger niet gevonden');
   return row;
 }
 
-function validateInput(body) {
-  validate(body, {
+async function validateInput(body) {
+  await validate(body, {
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
     code: (v) => v !== undefined && !(typeof v === 'string' && /^\d{6}$/.test(v)) && 'Code moet 6 cijfers zijn',
@@ -23,56 +23,56 @@ function validateInput(body) {
   });
 }
 
-function assertCodeFree(code, exceptId) {
-  const taken = db.prepare('SELECT id FROM users WHERE code = ? AND id != ?').get(code, exceptId ?? 0);
+async function assertCodeFree(code, exceptId) {
+  const taken = await db.get('SELECT id FROM users WHERE code = ? AND id != ?', code, exceptId ?? 0);
   if (taken) throw new ApiError('CONFLICT', 'Deze code is al in gebruik');
 }
 
-export function list(req, res) {
-  const rows = db.prepare("SELECT * FROM users WHERE role = 'vrijwilliger' ORDER BY first_name, last_name").all();
+export async function list(req, res) {
+  const rows = await db.all("SELECT * FROM users WHERE role = 'vrijwilliger' ORDER BY first_name, last_name");
   res.json(rows.map(serializeVolunteer));
 }
 
-export function create(req, res) {
-  validateInput(req.body);
+export async function create(req, res) {
+  await validateInput(req.body);
   const { firstName, lastName, municipality = '' } = req.body;
-  const code = req.body.code ?? uniqueCode(db, 'users', 'code', 6);
-  assertCodeFree(code);
+  const code = req.body.code ?? (await uniqueCode(db, 'users', 'code', 6));
+  await assertCodeFree(code);
 
-  const { lastInsertRowid } = db.prepare(`
+  const { id } = await db.run(`
     INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
-  `).run(firstName.trim(), lastName.trim(), code, municipality.trim());
-  res.status(201).json(serializeVolunteer(find(lastInsertRowid)));
+  `, firstName.trim(), lastName.trim(), code, municipality.trim());
+  res.status(201).json(serializeVolunteer(await find(id)));
 }
 
-export function update(req, res) {
-  const current = findOrFail(req.params.id);
-  validateInput(req.body);
+export async function update(req, res) {
+  const current = await findOrFail(req.params.id);
+  await validateInput(req.body);
   const code = req.body.code ?? current.code;
   const municipality = req.body.municipality ?? current.municipality;
-  assertCodeFree(code, current.id);
+  await assertCodeFree(code, current.id);
 
-  db.prepare('UPDATE users SET first_name = ?, last_name = ?, code = ?, municipality = ? WHERE id = ?')
-    .run(req.body.firstName.trim(), req.body.lastName.trim(), code, municipality.trim(), current.id);
-  res.json(serializeVolunteer(find(current.id)));
+  await db.run('UPDATE users SET first_name = ?, last_name = ?, code = ?, municipality = ? WHERE id = ?',
+    req.body.firstName.trim(), req.body.lastName.trim(), code, municipality.trim(), current.id);
+  res.json(serializeVolunteer(await find(current.id)));
 }
 
 // Sessions are removed by ON DELETE CASCADE
-export function remove(req, res) {
-  const { id, photo } = findOrFail(req.params.id);
-  db.prepare('DELETE FROM users WHERE id = ?').run(id);
+export async function remove(req, res) {
+  const { id, photo } = await findOrFail(req.params.id);
+  await db.run('DELETE FROM users WHERE id = ?', id);
   if (photo) removeImageFile(photo);
   res.status(204).end();
 }
 
 // Replaces the previous photo
-export function setPhoto(req, res) {
-  const current = find(Number(req.params.id));
+export async function setPhoto(req, res) {
+  const current = await find(Number(req.params.id));
   if (!current) {
     removeImageFile(req.file.filename);
     throw ApiError.notFound('Vrijwilliger niet gevonden');
   }
-  db.prepare('UPDATE users SET photo = ? WHERE id = ?').run(imageUrl(req.file.filename), current.id);
+  await db.run('UPDATE users SET photo = ? WHERE id = ?', imageUrl(req.file.filename), current.id);
   if (current.photo) removeImageFile(current.photo);
-  res.json(serializeVolunteer(find(current.id)));
+  res.json(serializeVolunteer(await find(current.id)));
 }

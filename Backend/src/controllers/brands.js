@@ -4,8 +4,8 @@ import * as Brands from '../models/brands.js';
 import { defaultShort } from '../utils/codes.js';
 
 // Short is optional; derived from the name when missing
-function readInput(body, id) {
-  validate(body, {
+async function readInput(body, id) {
+  await validate(body, {
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     short: (v) =>
       v !== undefined && !(typeof v === 'string' && /^[a-zA-Z0-9]{1,3}$/.test(v.trim())) &&
@@ -13,49 +13,50 @@ function readInput(body, id) {
   });
   const name = body.name.trim();
   if (body.short === undefined) {
-    const current = id && Brands.findBrand(id).short;
-    return { name, short: current ?? defaultShort(name, (s) => Brands.shortTaken(s, id)) };
+    const current = id && (await Brands.findBrand(id)).short;
+    const taken = await Brands.takenShorts(id);
+    return { name, short: current ?? defaultShort(name, (s) => taken.has(s)) };
   }
   const short = body.short.trim().toUpperCase();
-  if (Brands.shortTaken(short, id)) throw ApiError.validation({ short: 'Deze afkorting is al in gebruik' });
+  if ((await Brands.takenShorts(id)).has(short)) throw ApiError.validation({ short: 'Deze afkorting is al in gebruik' });
   return { name, short };
 }
 
-function assertUnique(name, id) {
-  const existing = Brands.findBrandByName(name);
+async function assertUnique(name, id) {
+  const existing = await Brands.findBrandByName(name);
   if (existing && existing.id !== id) {
     throw ApiError.validation({ name: 'Dit merk bestaat al' });
   }
 }
 
-function getBrand(req) {
-  const brand = Brands.findBrand(Number(req.params.id));
+async function getBrand(req) {
+  const brand = await Brands.findBrand(Number(req.params.id));
   if (!brand) throw ApiError.notFound('Merk niet gevonden');
   return brand;
 }
 
-export function list(req, res) {
-  res.json(Brands.listBrands());
+export async function list(req, res) {
+  res.json(await Brands.listBrands());
 }
 
-export function create(req, res) {
-  const { name, short } = readInput(req.body);
-  assertUnique(name);
-  res.status(201).json(Brands.createBrand(name, short));
+export async function create(req, res) {
+  const { name, short } = await readInput(req.body);
+  await assertUnique(name);
+  res.status(201).json(await Brands.createBrand(name, short));
 }
 
-export function update(req, res) {
-  const brand = getBrand(req);
-  const { name, short } = readInput(req.body, brand.id);
-  assertUnique(name, brand.id);
-  res.json(Brands.updateBrand(brand.id, name, short));
+export async function update(req, res) {
+  const brand = await getBrand(req);
+  const { name, short } = await readInput(req.body, brand.id);
+  await assertUnique(name, brand.id);
+  res.json(await Brands.updateBrand(brand.id, name, short));
 }
 
-export function remove(req, res) {
-  const brand = getBrand(req);
-  if (Brands.brandInUse(brand.name)) {
+export async function remove(req, res) {
+  const brand = await getBrand(req);
+  if (await Brands.brandInUse(brand.name)) {
     throw new ApiError('CONFLICT', 'Dit merk wordt nog door een buggy gebruikt');
   }
-  Brands.deleteBrand(brand.id);
+  await Brands.deleteBrand(brand.id);
   res.status(204).end();
 }
