@@ -5,7 +5,7 @@
 // footer and shown as "nog in te vullen" on the privacy page.
 export const organisation = {
   name: "Arlette",
-  legalForm: "", // e.g. "vzw"
+  legalForm: "VZW", // e.g. "vzw"
   address: "", // registered office
   companyNumber: "", // ondernemingsnummer, e.g. "0123.456.789"
   rpr: "", // e.g. "RPR Antwerpen, afdeling Antwerpen"
