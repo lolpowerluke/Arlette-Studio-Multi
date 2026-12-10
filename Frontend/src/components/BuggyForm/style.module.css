@@ -39,20 +39,12 @@
   select {
     height: 38px;
     padding: 0 5px;
-    border: 2px solid var(--input-border);
-    border-radius: 5px;
-    background: var(--input-bg);
-    color: var(--input-txt);
     font: inherit;
   }
 }
 
 .field textarea {
   padding: 5px;
-  border: 2px solid var(--input-border);
-  border-radius: 5px;
-  background: var(--input-bg);
-  color: var(--input-txt);
   font: inherit;
   resize: vertical;
 }
@@ -148,11 +140,11 @@
     font-size: 0.9rem;
   }
 
-  input:checked + span {
+  input:checked+span {
     background-color: var(--pill-checked-bg);
   }
 
-  input:focus-visible + span {
+  input:focus-visible+span {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }

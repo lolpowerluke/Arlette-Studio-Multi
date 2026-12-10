@@ -19,7 +19,7 @@
   gap: 1.25rem;
   container-type: inline-size;
 
-  > * {
+  >* {
     flex-shrink: 0;
   }
 }
@@ -45,7 +45,7 @@
   }
 }
 
-.details > .gallery {
+.details>.gallery {
   flex-shrink: 1;
 }
 
@@ -138,10 +138,6 @@
   select {
     height: 38px;
     padding: 0 0.5rem;
-    border: 2px solid var(--input-border-accent);
-    border-radius: 5px;
-    background-color: var(--input-bg);
-    color: var(--input-txt);
     font: inherit;
   }
 }
