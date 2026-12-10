@@ -31,6 +31,7 @@ test('brand short is derived when missing and must be unique', async () => {
   assert.equal((await admin.post('/api/brands').send({ name: 'Abcdef' })).body.short, 'AB1');
   assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'CMK' })).status, 400);
   assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'TOOLONG' })).status, 400);
+  assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'AB' })).status, 400);
 });
 
 test('brand PUT keeps, changes or refuses the short', async () => {

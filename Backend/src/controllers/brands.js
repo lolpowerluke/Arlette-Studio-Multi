@@ -8,7 +8,7 @@ async function readInput(body, id) {
   await validate(body, {
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     short: (v) =>
-      v !== undefined && !(typeof v === 'string' && /^[a-zA-Z0-9]{1,3}$/.test(v.trim())) &&
+      v !== undefined && !(typeof v === 'string' && /^[a-zA-Z0-9]{3}$/.test(v.trim())) &&
       'Afkorting moet precies 3 letters of cijfers zijn',
   });
   const name = body.name.trim();

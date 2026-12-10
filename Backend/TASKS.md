@@ -372,7 +372,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 **Bugs / cleanup**
 - [x] `pnpm seed` uses `Maxi Cosi`, same as the default list.
 - [ ] `syncCompatible` reads every buggy on each save. That's fine for this data set, but worth knowing.
-- [ ] Brand `short`: `controllers/brands.js` accepts 1–3 characters (`/^[a-zA-Z0-9]{1,3}$/`), while its own message and the contract say exactly 3. `AB` gives a 7-character code. Decide: regex `{3}` or change the wording.
+- [x] Brand `short` must be exactly 3 letters or digits (decided December 2026). `controllers/brands.js` accepted 1–3; existing data was already 3 (migration `11-brand-short-length`).
 
 **Needs testing**
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.

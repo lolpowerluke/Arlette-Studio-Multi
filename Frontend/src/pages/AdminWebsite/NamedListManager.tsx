@@ -146,6 +146,7 @@ export default function NamedListManager<T extends Item>({
               id={`${id}-new-short`}
               className={s.shortInput}
               placeholder={code.label}
+              minLength={code.maxLength}
               maxLength={code.maxLength}
               value={newShort}
               onChange={(e) => setNewShort(e.target.value.toUpperCase())}
@@ -177,7 +178,8 @@ export default function NamedListManager<T extends Item>({
                     <input
                       aria-label={`${code.label} voor ${item.name}`}
                       className={s.shortInput}
-                      maxLength={code.maxLength}
+                      minLength={code.maxLength}
+              maxLength={code.maxLength}
                       value={editing.short}
                       onChange={(e) => setEditing({ ...editing, short: e.target.value.toUpperCase() })}
                       onKeyDown={keys}
