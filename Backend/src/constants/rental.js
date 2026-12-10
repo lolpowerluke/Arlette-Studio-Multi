@@ -16,6 +16,20 @@ export function rentalLength(a, b) {
 }
 
 /**
+ * Price of one rental period, in euros: pricePerDay × days (startDate up to startDate + months), rounded to cents.
+ * Same formula as Frontend/src/lib/rental.ts → rentalPrice(), so the cart shows what gets stored.
+ * TODO(pricing): placeholder until the client gives the real formula (and how minimumPrice fits in),
+ * see TASKS.md "Pricing formula for a rental period". Change both sides together.
+ */
+export function rentalPrice(pricePerDay, startDate, months) {
+  const days = daysBetween(startDate, addMonths(startDate, months));
+  return { days, price: Math.round(pricePerDay * days * 100) / 100 };
+}
+
+/** Sum of item prices, in cents first so floats don't drift (0.1 + 0.2). */
+export const sumPrices = (prices) => prices.reduce((cents, p) => cents + Math.round(p * 100), 0) / 100;
+
+/**
  * Month counts allowed for one buggy from startDate: MIN_RENTAL_MONTHS up to the buggy's own
  * maxRentalMonths, as long as the period stays within maxRentalDays ("Max huurtermijn", as stored).
  */
