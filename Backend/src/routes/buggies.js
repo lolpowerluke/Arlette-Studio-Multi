@@ -5,17 +5,19 @@ import { uploadImage } from '../middleware/upload.js';
 
 const router = Router();
 const admin = requireRole('admin');
+const staff = requireRole('admin', 'technieker');
 
 router.use(requireAuth);
 
 router.get('/', buggies.list);
-router.post('/', admin, buggies.create);
+router.post('/', staff, buggies.create);
 router.get('/:id', buggies.show);
-router.put('/:id', admin, buggies.update);
+router.put('/:id', staff, buggies.update);
+router.patch('/:id/status', staff, buggies.setStatus);
 router.delete('/:id', admin, buggies.remove);
 router.get('/:id/related', buggies.related);
 router.get('/:id/compatible', buggies.compatible);
-router.post('/:id/images', admin, uploadImage, buggies.addImage);
-router.delete('/:id/images/:index', admin, buggies.removeImage);
+router.post('/:id/images', staff, uploadImage, buggies.addImage);
+router.delete('/:id/images/:index', staff, buggies.removeImage);
 
 export default router;

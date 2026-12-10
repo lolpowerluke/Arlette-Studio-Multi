@@ -116,6 +116,16 @@
     --add-tile-hover-bg: var(--bg-raised);
     --row-card-bg: var(--accent-yellow);
     --dashboard-tile-bg: var(--accent-yellow);
+    --dashboard-card-bg: var(--bg-raised);
+    /* buggy status tiles and the repair-list status select */
+    --status-te_herstellen-bg: var(--accent-greenblue);
+    --status-te_herstellen-txt: var(--txt-dark);
+    --status-in_reparatie-bg: var(--accent-yellow);
+    --status-in_reparatie-txt: var(--txt-dark);
+    --status-beschikbaar-bg: var(--accent-pink);
+    --status-beschikbaar-txt: var(--white);
+    --status-uitgeleend-bg: var(--bg-raised);
+    --status-uitgeleend-txt: var(--txt-dark);
 
     /* ---------- images & media ---------- */
     --photo-border: var(--accent-greenblue);

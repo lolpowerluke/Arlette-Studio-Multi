@@ -37,6 +37,7 @@ const BuggyPassport = lazy(() => import("./pages/BuggyPassport"));
 const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
 const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
 const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
+const CatalogData = lazy(() => import("./pages/CatalogData"));
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -97,20 +98,29 @@ function AppRoutes() {
               <Route path="/winkelwagen/bevestiging" element={page(OrderResultPage)} />
             </Route>
 
-            {/* admin only */}
-            <Route element={<RequireRole role="admin" />}>
+            {/* admin and technieker; pages hide what a technieker may not change */}
+            <Route element={<RequireRole role={["admin", "technieker"]} />}>
               <Route element={<AdminBg />}>
                 <Route path="/admin" element={page(AdminDashboard)} />
-                <Route path="/admin/website" element={page(AdminWebsite)} />
                 <Route path="/admin/buggies" element={page(AdminBuggies)} />
                 <Route path="/admin/buggies/nieuw" element={page(BuggyAdd)} />
                 <Route path="/admin/buggies/:id" element={page(BuggyEdit)} />
                 <Route path="/admin/buggies/:id/paspoort" element={page(BuggyPassport)} />
+                <Route path="/admin/catalogusgegevens" element={page(CatalogData)} />
                 <Route path="/admin/vrijwilligers" element={page(AdminVolunteers)}>
-                  {/* dialogs over the overview */}
-                  <Route path="nieuw" element={page(VolunteerAdd)} />
-                  <Route path=":id" element={page(VolunteerEdit)} />
+                  {/* dialogs over the overview; the technieker only reads the list */}
+                  <Route element={<RequireRole role="admin" />}>
+                    <Route path="nieuw" element={page(VolunteerAdd)} />
+                    <Route path=":id" element={page(VolunteerEdit)} />
+                  </Route>
                 </Route>
+              </Route>
+            </Route>
+
+            {/* admin only */}
+            <Route element={<RequireRole role="admin" />}>
+              <Route element={<AdminBg />}>
+                <Route path="/admin/website" element={page(AdminWebsite)} />
               </Route>
             </Route>
 

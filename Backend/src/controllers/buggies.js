@@ -9,8 +9,7 @@ import { isFeatureIdList } from '../models/features.js';
 import * as Buggies from '../models/buggies.js';
 import { readSettings } from '../models/settings.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
-
-const isAdmin = (req) => req.user.role === 'admin';
+import { isStaff } from '../constants/roles.js';
 
 const toList = (value) =>
   [value].flat().filter(Boolean).flatMap((v) => String(v).split(',')).map((v) => v.trim()).filter(Boolean);
@@ -21,7 +20,7 @@ export const isLendable = (buggy) => buggy.status === LENDABLE_STATUS;
 
 // Volunteers only ever see buggies a family can borrow right now.
 export function visibleFor(user, buggy) {
-  return user.role === 'admin' || isLendable(buggy);
+  return isStaff(user) || isLendable(buggy);
 }
 
 async function getVisibleBuggy(req) {
@@ -69,8 +68,8 @@ export async function list(req, res) {
   let statuses = toList(req.query.status).filter((s) => BUGGY_STATUSES.includes(s));
 
   // The volunteer catalogue (also when an admin views it) only lists buggies
-  // that can be lent out. Only the admin buggy list (`all=true`) sees every status.
-  if (!(isAdmin(req) && parseBool(req.query.all))) {
+  // that can be lent out. Only the staff buggy list (`all=true`) sees every status.
+  if (!(isStaff(req.user) && parseBool(req.query.all))) {
     statuses = statuses.length ? statuses.filter((s) => s === LENDABLE_STATUS) : [LENDABLE_STATUS];
     if (!statuses.length) return res.json([]);
   }
@@ -111,13 +110,39 @@ export async function compatible(req, res) {
   res.json((await Buggies.findBuggies(buggy.compatibleWith)).filter(isLendable));
 }
 
+// Prices are set by admins: a technieker's new buggy gets the minimum price,
+// an edit keeps the current one, whatever the request says.
+async function withAllowedPrice(req, buggy) {
+  if (req.user.role === 'admin') return req.body;
+  const pricePerDay = buggy ? buggy.pricePerDay : (await readSettings()).minimumPrice;
+  return { ...req.body, pricePerDay };
+}
+
 export async function create(req, res) {
-  res.status(201).json(await Buggies.createBuggy(await validateInput(req.body)));
+  const input = await validateInput(await withAllowedPrice(req));
+  res.status(201).json(await Buggies.createBuggy(input));
 }
 
 export async function update(req, res) {
   const buggy = await getVisibleBuggy(req);
-  res.json(await Buggies.updateBuggy(buggy.id, await validateInput(req.body, buggy.id)));
+  const input = await validateInput(await withAllowedPrice(req, buggy), buggy.id);
+  res.json(await Buggies.updateBuggy(buggy.id, input));
+}
+
+// Statuses the repair list can switch between; "uitgeleend" comes from rentals
+const REPAIR_FLOW = [LENDABLE_STATUS, 'te_herstellen', 'in_reparatie'];
+
+/** Quick status change from the dashboard's repair list. */
+export async function setStatus(req, res) {
+  const buggy = await getVisibleBuggy(req);
+  await validate(req.body, {
+    status: (v) => !REPAIR_FLOW.includes(v) && 'Status moet beschikbaar, te herstellen of in reparatie zijn',
+  });
+  if (!REPAIR_FLOW.includes(buggy.status)) {
+    throw new ApiError('CONFLICT', 'Deze buggy is uitgeleend');
+  }
+  await Buggies.setBuggyStatus(buggy.id, req.body.status);
+  res.json(await Buggies.findBuggy(buggy.id));
 }
 
 export async function remove(req, res) {

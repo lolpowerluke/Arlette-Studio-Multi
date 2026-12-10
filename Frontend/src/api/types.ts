@@ -1,7 +1,9 @@
 // Shared API contract types — copied verbatim from Frontend/TASKS.md ("Shared types").
 // Keep in sync with Backend/TASKS.md; if the contract changes, change it in both files.
 
-export type Role = "admin" | "vrijwilliger";
+/** technieker: buggy maintenance; reads volunteers and catalogue data, no prices, settings or accounts. */
+export type Role = "admin" | "technieker" | "vrijwilliger";
+export type StaffRole = Exclude<Role, "vrijwilliger">;
 
 export interface User {
   id: number;
@@ -61,7 +63,7 @@ export interface Volunteer {
 }
 export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
-export type AdminInput = { firstName: string; lastName: string; email: string; password: string }; // password 8+ chars
+export type AdminInput = { role?: StaffRole; firstName: string; lastName: string; email: string; password: string }; // password 8+ chars; role defaults to admin
 
 export interface BelowMinimumBuggy {
   id: number;
@@ -88,8 +90,13 @@ export interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 }
 
 export interface DashboardStats {
-  volunteers: { used: number; total: number };   // "Gebruikte Accounts: 10 / Totaal aantal: 20"
-  buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
+  buggies: Record<BuggyStatus, number>;
+  accounts?: Record<Role, number>;              // admins only
+}
+
+export interface BuggyTypeEntry {
+  id: number;
+  name: string;
 }
 
 export interface Feature {           // a buggy feature = an option in the "Wat zijn uw noden?" wizard
@@ -111,7 +118,7 @@ export interface RentalRequest {
 
 /** POST /api/login body — one of the two login forms. */
 export type LoginBody =
-  | { role: "admin"; email: string; password: string }
+  | { role: StaffRole; email: string; password: string }   // admin and technieker share this login
   | { role: "vrijwilliger"; code: string };
 
 export interface Rental extends RentalRequest {

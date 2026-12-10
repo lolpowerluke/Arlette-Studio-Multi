@@ -40,6 +40,7 @@ interface Props {
 // Backend never returns the non-available statuses to a volunteer (LENDABLE_STATUS).
 const STATUSES: Record<Role, BuggyStatus[]> = {
     admin: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
+    technieker: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
     vrijwilliger: ["beschikbaar"],
 };
 

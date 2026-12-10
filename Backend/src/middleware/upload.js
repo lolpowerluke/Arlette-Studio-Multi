@@ -5,6 +5,7 @@ import multer from 'multer';
 import env from '../utils/env.js';
 import ApiError from '../utils/ApiError.js';
 import db from '../config/db.js';
+import { isStaff } from '../constants/roles.js';
 
 const EXTENSIONS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
@@ -42,11 +43,11 @@ export function removeImageFile(url) {
   fs.rm(file, { force: true }, () => {});
 }
 
-// User photos: only the owner or an admin
+// User photos: only the owner or staff (admin, technieker)
 export async function canSeeUpload(req, res, next) {
   const url = imageUrl(path.basename(req.path));
   const owner = await db.get('SELECT id FROM users WHERE photo = ?', url);
-  if (owner && owner.id !== req.user.id && req.user.role !== 'admin') {
+  if (owner && owner.id !== req.user.id && !isStaff(req.user)) {
     throw new ApiError('FORBIDDEN', 'Geen toegang');
   }
   next();
