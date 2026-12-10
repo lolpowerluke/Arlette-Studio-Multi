@@ -27,6 +27,7 @@
     border-radius: 999px;
     height: fit-content;
     position: relative;
+
     input {
         border: none;
         border-radius: 999px;
@@ -44,7 +45,8 @@
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
-    > span {
+
+    >span {
         padding-right: 1rem;
     }
 }
@@ -54,18 +56,18 @@
         flex-wrap: wrap;
         gap: 0.5rem 1rem;
     }
-    
+
     .searchForm {
         order: 3;
         flex-basis: 100%;
         max-width: 100%;
     }
-    
+
     .userProfile {
         order: 2;
     }
-    
-    .userProfile > span {
+
+    .userProfile>span {
         padding-right: 0;
     }
 }
@@ -112,10 +114,12 @@
     height: 3rem;
     justify-content: center;
     background-color: transparent;
+
     img {
         width: 1.25rem;
     }
 }
+
 /* SUGGESTIONS */
 .suggestions {
     position: absolute;
