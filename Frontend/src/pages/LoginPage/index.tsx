@@ -40,7 +40,7 @@ export default function LoginPage() {
           value={role}
           onChange={setRole}
           options={[
-            { value: "admin", label: "Admin" },
+            { value: "admin", label: "Medewerker" }, // admins and techniekers: the account decides the role
             { value: "vrijwilliger", label: "Vrijwilliger" },
           ]}
         />

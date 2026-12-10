@@ -37,7 +37,21 @@ interface User {
   lastName: string;
 }
 
-type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
+// gereserveerd/uitgeleend come from rentals, te_inspecteren from a return, af_te_schrijven/afgeschreven from scrapping.
+// Only beschikbaar, te_herstellen and in_reparatie are set by hand (BuggyInput, PATCH /status).
+type BuggyStatus = "beschikbaar" | "gereserveerd" | "uitgeleend" | "te_inspecteren" | "te_herstellen"
+  | "in_reparatie" | "af_te_schrijven" | "afgeschreven";
+
+type RentalStatus = "gereserveerd" | "klaar" | "opgehaald" | "terug" | "afgerond" | "geannuleerd";
+
+/** GET /api/rentals. A technieker gets no email or prices. */
+interface StaffRental {
+  id: number; orderId: number | null; status: RentalStatus;
+  startDate: string; endDate: string | null; returnedAt: string | null;   // YYYY-MM-DD
+  contactName: string; phone: string;
+  buggy: { id: number; code: string; name: string; intakeId: string; zone: string; status: BuggyStatus };
+  email?: string; months?: number | null; days?: number | null; pricePerDay?: number | null; price?: number | null; // admin only
+}
 
 type FeatureId = number;      // id from GET /api/features
 
@@ -61,10 +75,13 @@ interface Buggy {
   maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
   features: FeatureId[];
   compatibleWith: number[];   // "past met" buggy ids; mutual (saving A updates B's list too)
-  pricePerDay: number;        // euro per dag, >= 0
+  pricePerDay: number;        // euro per dag, >= 0 Left out for a technieker.
   description: string;        // "" = none
   images: string[];           // absolute-path URLs, e.g. "/api/uploads/abc.jpg"; [] = no image yet
   isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
+  needsRepair: boolean;       // werkplaats: repair still to do
+  needsCleaning: boolean;     // werkplaats: cleaning still to do
+  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 3 days later
   createdAt: string;
 }
 
@@ -103,7 +120,7 @@ interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 
 interface DashboardStats {
   accounts?: Record<Role, number>;              // admins only: number of accounts per role
-  buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
+  buggies: Record<BuggyStatus, number>;       // every status, 0 if none
 }
 
 interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...
@@ -176,7 +193,7 @@ interface Order {
 | DELETE | `/api/brands/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin | `BuggyInput` | `201` `Buggy` |
 | PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
-| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 if uitgeleend |
+| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 while the buggy is in the rental/inspection/scrap flow. beschikbaar clears repair + cleaning and closes a returned rental |
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
@@ -187,8 +204,16 @@ interface Order {
 | POST/PUT | `/api/features(/:id)` | admin | `{ categoryId, label, info? }` | `Feature` (400 if label taken in that category) |
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
-| POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
-| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
+| POST | `/api/rentals` | vrijwilliger/admin (reserves the buggy) | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`; every buggy becomes `gereserveerd`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
+| GET | `/api/rentals` | admin, technieker | – query `status` (comma separated `RentalStatus`; default: gereserveerd, klaar, opgehaald, terug) | `StaffRental[]` (soonest start first) |
+| PATCH | `/api/rentals/:id/status` | admin, technieker | `{ status }`: next step only (gereserveerd → klaar → opgehaald → terug); `geannuleerd` admin only, before pickup | `StaffRental`. 409 for any other step. opgehaald → buggy uitgeleend; terug → buggy te_inspecteren with repair + cleaning to do; geannuleerd → buggy beschikbaar |
+| POST | `/api/buggies/:id/inspection` | admin, technieker | `{ needsRepair, needsCleaning, proposeScrap? }` | `Buggy`: nothing → beschikbaar (rental afgerond); else te_herstellen; proposeScrap → af_te_schrijven. 409 unless te_inspecteren |
+| PATCH | `/api/buggies/:id/maintenance` | admin, technieker | `{ repaired?: true, cleaned?: true }` | `Buggy`; both done → beschikbaar (rental afgerond). 409 unless te_herstellen/in_reparatie |
+| POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | – | `Buggy` (af_te_schrijven), from te_inspecteren/te_herstellen/in_reparatie |
+| DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen) |
+| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 3 days later by a daily job, with its rentals |
+| DELETE | `/api/buggies/:id/scrap` | admin | – | `Buggy` (undo, back to te_herstellen) |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -279,14 +304,15 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 
 | Route | Screen | Figma | API |
 |---|---|---|---|
-| `/login` | Login, Admin tab: Naam + Wachtwoord | 208:14908 | `POST /api/login` |
-| `/admin` | Dashboard: "Welkom, {firstName}", cards Vrijwilligers (used/total), Buggy's (4 statuses), Website | 328:13287 (+ 328:14333/14347/14348), alt 208:15041 | `GET /api/dashboard` |
+| `/login` | Login, "Medewerker" tab (admin and technieker, email + wachtwoord) / "Vrijwilliger" tab (code) | 208:14908 | `POST /api/login` |
+| `/admin` | Dashboard: "Welkom, {firstName}", card Werkplaats (what is waiting), Accounts per role (admin) or Buggy's + Catalogusgegevens (technieker), status tiles | 328:13287 (+ 328:14333/14347/14348), alt 208:15041 | `GET /api/dashboard` |
 | `/admin/website` | Overzicht Website: Buffer periode, Minimum prijs, Kleuren (7 colours), Merken (brand list) | 331:14812 (Merken: no frame) | `GET/PUT /api/settings`, `GET/PUT /api/theme`, `/api/brands` |
 | `/admin/buggies` | Overzicht Buggy's: BuggyCardAdm grid, Admin Panel (filters + Globale Instellingen: buffer days), "Nieuwe buggy toevoegen" | 208:15202 | `GET /api/buggies`, `PUT /api/settings` |
 | `/admin/buggies/nieuw` | Add Buggy: Intake ID, Naam, Type, Merk (managed dropdown), Model, Kleur, Type zitje, Gewicht (15/22), Beschikbaarheid, Zone, Max. Huurtijd, Prijs per dag, features, Past met, Omschrijving, album | 208:14831 (no img) / 239:17473 (img) | `POST /api/buggies` then `POST /api/buggies/:id/images` |
 | `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Openen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images |
 | `/admin/buggies/:id/paspoort` | Buggy paspoort: inspection sheet for the buggy's type (A4), "Printen" button prints only the sheet | – (client sheets, December 2026) | `GET /api/buggies/:id` |
-| `/admin/vrijwilligers` | Overzicht Vrijwilligers: list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
+| `/admin/werkplaats` | Werkplaats (admin, technieker): tabs Klaarzetten, Klaar om op te halen, Uitgeleend, Te inspecteren, Onderhoud, Af te schrijven, Afgeschreven (admin) | – (no Figma frame) | `/api/rentals`, `/api/buggies/:id/inspection`, `/maintenance`, `/scrap-proposal`, `/scrap` |
+| `/admin/vrijwilligers` | Overzicht Vrijwilligers (admin only: the list holds login codes): list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
 
@@ -299,6 +325,10 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] Passport follow-ups: see "Open issues (passport)" below.
 - [x] Volunteer overview + one `AccountForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
+- [x] Werkplaats (`pages/Workshop`): rentals move one step at a time; inspection starts with repair and cleaning ticked ("not done"); a technieker proposes scrapping, an admin confirms, rejects or undoes it. The buggy form only offers beschikbaar / te herstellen / in reparatie; other statuses link to the werkplaats.
+- [x] Technieker: no catalogue, cart or volunteers routes; the price field is hidden (the backend leaves `pricePerDay` and `minimumPrice` out).
+- [ ] Obsolete: `VolunteerCard`'s `editable={false}` mode and the read-only branch in `AdminVolunteers` (techniekers no longer see volunteers). Left in place; remove when convenient.
+- [ ] No Figma frame for the Werkplaats yet: ask the designer.
 
 ### 4. Polish
 - [ ] Loading and empty states for every list ("Nog geen buggy's").

@@ -38,9 +38,13 @@ interface Props {
 }
 
 // Backend never returns the non-available statuses to a volunteer (LENDABLE_STATUS).
+// Scrapped buggies only for admins (the backend lists them only when asked by status).
+const STAFF_STATUSES: BuggyStatus[] = [
+    "beschikbaar", "gereserveerd", "uitgeleend", "te_inspecteren", "te_herstellen", "in_reparatie", "af_te_schrijven",
+];
 const STATUSES: Record<Role, BuggyStatus[]> = {
-    admin: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
-    technieker: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
+    admin: [...STAFF_STATUSES, "afgeschreven"],
+    technieker: STAFF_STATUSES,
     vrijwilliger: ["beschikbaar"],
 };
 

@@ -1,4 +1,4 @@
-import { before, test } from 'node:test';
+import { before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app, db } from './setup.js';
@@ -28,6 +28,11 @@ before(async () => {
   }
 });
 
+// Every order reserves its buggies: free them again for the next test
+beforeEach(() => db.run(
+  `UPDATE buggies SET status = 'beschikbaar' WHERE id IN (${buggyIds.map(() => '?').join(', ')})`, ...buggyIds,
+));
+
 test('allowedMonths follows the buggy and maxRentalDays', () => {
   assert.deepEqual(allowedMonths('2026-01-01', 24, 365), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.deepEqual(allowedMonths('2026-01-01', 24, 356), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
@@ -53,6 +58,15 @@ test('an order creates one rental per item', async () => {
   assert.equal(res.body.items[1].endDate, addMonths(startDate, 2));
   const rows = await db.all('SELECT * FROM rentals WHERE order_id = ?', res.body.id);
   assert.equal(rows.length, 2);
+});
+
+test('an order reserves its buggies, so they cannot be ordered twice', async () => {
+  const startDate = earliestStartDate(15);
+  const order = () => volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId: buggyIds[0], startDate, months: 1 }] });
+  assert.equal((await order()).status, 201);
+  assert.equal((await admin.get(`/api/buggies/${buggyIds[0]}`)).body.status, 'gereserveerd');
+  assert.equal((await volunteer.get(`/api/buggies/${buggyIds[0]}`)).status, 404, 'hidden from the catalogue');
+  assert.equal((await order()).status, 400);
 });
 
 test('rentalPrice is pricePerDay × days, rounded to cents', () => {
@@ -91,8 +105,11 @@ test('a price sent by the client is ignored', async () => {
   assert.equal(res.body.totalPrice, res.body.items[0].days);
 });
 
-const orderOne = (months, startDate = earliestStartDate(15), buggyId = buggyIds[0]) =>
-  volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId, startDate, months }] });
+// Frees the buggy first: every successful order reserves it
+const orderOne = async (months, startDate = earliestStartDate(15), buggyId = buggyIds[0]) => {
+  await db.run("UPDATE buggies SET status = 'beschikbaar' WHERE id = ?", buggyId);
+  return volunteer.post('/api/orders').send({ ...contact, items: [{ buggyId, startDate, months }] });
+};
 
 test('the period is at least 1 month and within maxRentalDays', async () => {
   assert.ok((await orderOne(13)).body.error.fields['items.0.months'], '365 days caps a 24-month buggy at 12');

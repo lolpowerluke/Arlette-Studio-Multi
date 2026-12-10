@@ -1,7 +1,7 @@
 import db from '../config/db.js';
 import ApiError from '../utils/ApiError.js';
 import { validate, isIsoDate } from '../utils/validate.js';
-import { findBuggy } from '../models/buggies.js';
+import { findBuggy, setBuggyStatus } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
 import { allowedMonths, rentalPrice, sumPrices } from '../constants/rental.js';
 import { readSettings } from '../models/settings.js';
@@ -83,8 +83,7 @@ export async function create(req, res) {
       @pricePerDay, @days, @price)
   `;
 
-  // All rentals or none
-  // TODO: set buggies to uitgeleend once team confirms (same as POST /api/rentals)
+  // All rentals or none. Each buggy is reserved, so the catalogue hides it until it is back and checked.
   const order = await db.transaction(async () => {
     const volunteerId = req.user.id;
     const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId, totalPrice: toCents(totalPrice) });
@@ -93,6 +92,7 @@ export async function create(req, res) {
       const { id } = await db.run(INSERT_RENTAL, {
         ...contact, ...item, orderId, volunteerId, pricePerDay: toCents(item.pricePerDay), price: toCents(item.price),
       });
+      await setBuggyStatus(item.buggyId, 'gereserveerd');
       rentals.push({ rentalId: id, ...item });
     }
     return { id: orderId, ...contact, totalPrice, items: rentals };

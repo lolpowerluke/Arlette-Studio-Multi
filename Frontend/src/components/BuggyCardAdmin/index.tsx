@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Buggy } from "@/api/types";
 import { assetUrl } from "@/api/client";
-import { statusLabels } from "@/lib/labels";
+import { SCRAPPED_RETENTION_DAYS, statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 interface Props {
@@ -36,6 +36,12 @@ export default function BuggyCardAdmin({ buggy, onDelete }: Props) {
         <div className={s.info}>
           <h3>{title}</h3>
           <p>Status: {statusLabels[buggy.status]}</p>
+          {buggy.scrappedAt && (
+            <p>
+              Wordt verwijderd op{" "}
+              {new Date(new Date(buggy.scrappedAt).getTime() + SCRAPPED_RETENTION_DAYS * 86_400_000).toLocaleDateString("nl-BE")}
+            </p>
+          )}
         </div>
         <div className={s.actions}>
           <Link className={s.icon} to={`/admin/buggies/${buggy.id}`} aria-label={`${title} aanpassen`}>

@@ -1,7 +1,7 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app } from './setup.js';
+import { app, db } from './setup.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -117,7 +117,8 @@ describe('minimum price', () => {
 
 describe('availability', () => {
   test('only available buggies are listed, shown to volunteers and lendable', async () => {
-    const lent = (await admin.post('/api/buggies').send(input({ name: 'Lent', status: 'uitgeleend' }))).body;
+    const lent = (await admin.post('/api/buggies').send(input({ name: 'Lent' }))).body;
+    await db.run("UPDATE buggies SET status = 'uitgeleend' WHERE id = ?", lent.id);
     const free = (await admin.post('/api/buggies').send(input({ name: 'Free' }))).body;
     const ids = (res) => res.body.map((b) => b.id);
 

@@ -37,7 +37,21 @@ interface User {
   lastName: string;
 }
 
-type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
+// gereserveerd/uitgeleend come from rentals, te_inspecteren from a return, af_te_schrijven/afgeschreven from scrapping.
+// Only beschikbaar, te_herstellen and in_reparatie are set by hand (BuggyInput, PATCH /status).
+type BuggyStatus = "beschikbaar" | "gereserveerd" | "uitgeleend" | "te_inspecteren" | "te_herstellen"
+  | "in_reparatie" | "af_te_schrijven" | "afgeschreven";
+
+type RentalStatus = "gereserveerd" | "klaar" | "opgehaald" | "terug" | "afgerond" | "geannuleerd";
+
+/** GET /api/rentals. A technieker gets no email or prices. */
+interface StaffRental {
+  id: number; orderId: number | null; status: RentalStatus;
+  startDate: string; endDate: string | null; returnedAt: string | null;   // YYYY-MM-DD
+  contactName: string; phone: string;
+  buggy: { id: number; code: string; name: string; intakeId: string; zone: string; status: BuggyStatus };
+  email?: string; months?: number | null; days?: number | null; pricePerDay?: number | null; price?: number | null; // admin only
+}
 
 type FeatureId = number;      // id from GET /api/features
 
@@ -61,10 +75,13 @@ interface Buggy {
   maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
   features: FeatureId[];      // sorted ids
   compatibleWith: number[];   // "past met" buggy ids; mutual (saving A updates B's list too)
-  pricePerDay: number;        // euro per dag, >= 0
+  pricePerDay: number;        // euro per dag, >= 0 Left out for a technieker.
   description: string;        // "" = none
   images: string[];           // absolute-path URLs, e.g. "/api/uploads/abc.jpg"; [] = no image yet
   isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
+  needsRepair: boolean;       // werkplaats: repair still to do
+  needsCleaning: boolean;     // werkplaats: cleaning still to do
+  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 3 days later
   createdAt: string;
 }
 
@@ -104,7 +121,7 @@ interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 
 interface DashboardStats {
   accounts?: Record<Role, number>;              // admins only: number of accounts per role
-  buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
+  buggies: Record<BuggyStatus, number>;       // every status, 0 if none
 }
 
 interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...
@@ -181,7 +198,7 @@ interface Order {
 | DELETE | `/api/buggy-types/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin | `BuggyInput` | `201` `Buggy` |
 | PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
-| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 if uitgeleend |
+| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 while the buggy is in the rental/inspection/scrap flow. beschikbaar clears repair + cleaning and closes a returned rental |
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
@@ -192,8 +209,16 @@ interface Order {
 | POST/PUT | `/api/features(/:id)` | admin | `{ categoryId, label, info? }` | `Feature` (400 if label taken in that category) |
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
-| POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
-| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
+| POST | `/api/rentals` | vrijwilliger/admin (reserves the buggy) | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`; every buggy becomes `gereserveerd`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
+| GET | `/api/rentals` | admin, technieker | – query `status` (comma separated `RentalStatus`; default: gereserveerd, klaar, opgehaald, terug) | `StaffRental[]` (soonest start first) |
+| PATCH | `/api/rentals/:id/status` | admin, technieker | `{ status }`: next step only (gereserveerd → klaar → opgehaald → terug); `geannuleerd` admin only, before pickup | `StaffRental`. 409 for any other step. opgehaald → buggy uitgeleend; terug → buggy te_inspecteren with repair + cleaning to do; geannuleerd → buggy beschikbaar |
+| POST | `/api/buggies/:id/inspection` | admin, technieker | `{ needsRepair, needsCleaning, proposeScrap? }` | `Buggy`: nothing → beschikbaar (rental afgerond); else te_herstellen; proposeScrap → af_te_schrijven. 409 unless te_inspecteren |
+| PATCH | `/api/buggies/:id/maintenance` | admin, technieker | `{ repaired?: true, cleaned?: true }` | `Buggy`; both done → beschikbaar (rental afgerond). 409 unless te_herstellen/in_reparatie |
+| POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | – | `Buggy` (af_te_schrijven), from te_inspecteren/te_herstellen/in_reparatie |
+| DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen) |
+| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 3 days later by a daily job, with its rentals |
+| DELETE | `/api/buggies/:id/scrap` | admin | – | `Buggy` (undo, back to te_herstellen) |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -276,11 +301,12 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
-- [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
+- [x] Store with `volunteer_id = req.user.id`. The buggy becomes `gereserveerd` (hidden from the catalogue); the werkplaats moves it on (see "Werkplaats" below).
 - [x] Setting defaults (`13-settings-defaults`): `maxBufferDays` 112 and `maxRentalDays` 365 are written into `settings` when missing (`constants/settings.js`, read through `readSettings()` in `models/settings.js`), so "Overzicht Website", the cart and `POST /api/orders` all use the stored values. Restart the backend after pulling.
 - [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 - [x] Rental price (`14-rental-price`, MySQL `02-rental-price`): `POST /api/orders` calculates each item's price itself from the buggy's stored `pricePerDay` (`constants/rental.js` → `rentalPrice`, same placeholder formula as the frontend: `pricePerDay × days`, rounded to cents) and stores it on the rental (`price_per_day`, `days`, `price`) plus the order total (`orders.total_price`). Prices sent by the client are ignored. The response includes them (see `Order`). Needed for the confirmation e-mail and to document the rental. Rentals made earlier, and the legacy `POST /api/rentals` (no period), have `NULL` prices. Restart the backend after pulling.
-- [x] Retention: rentals are deleted 24 months after the buggy is returned (`models/rentals.js` → `purgeOldRentals`, run at startup and then once a day from `server.js`). Orders left without rentals go too. **No return date is stored yet**, so `end_date` is used (`start_date` for legacy rentals without one); switch to a real `returned_at` once returns are recorded.
+- [x] Retention: finished rentals (`afgerond`, `geannuleerd`) are deleted 24 months after the buggy is returned (`models/rentals.js` → `purgeOldRentals`, run at startup and then once a day from `server.js` via `utils/daily.js`). Orders left without rentals go too. Uses `returned_at`, falling back to `end_date` (`start_date` for legacy rentals). Rentals still running are never deleted.
+- [x] **Werkplaats** (`18-rental-flow`, MySQL `06-rental-flow`): `rentals.status` + `returned_at`; buggies get the statuses `gereserveerd`, `te_inspecteren`, `af_te_schrijven`, `afgeschreven` and `needs_repair`, `needs_cleaning`, `scrapped_at`. Existing rentals are backfilled: started rentals of a lent buggy → `opgehaald`, other ended ones → `afgerond`, the rest → `gereserveerd` (and their buggy too). Flow: order → gereserveerd → klaar → opgehaald → terug (buggy te_inspecteren, repair + cleaning not done) → inspection → beschikbaar, te_herstellen (repair/cleaning ticked off) or af_te_schrijven. A technieker can propose scrapping, only an admin scraps (`afgeschreven`, undo possible) and a daily job deletes scrapped buggies after 3 days (`purgeScrappedBuggies`). Their rentals go with them (`ON DELETE CASCADE`); the order row and total stay.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
@@ -289,8 +315,17 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `POST /api/admins`: create another admin (bcrypt, unique `name`).
 
 ### 7. Admin dashboard / settings / theme
-- [x] `GET /api/dashboard`: counts (volunteers used = volunteers with at least one session/rental — **TODO define "gebruikt"** (now: has a session or a rental); total = all volunteers; buggies grouped by status, all 4 keys always present, 0 if none).
+- [x] `GET /api/dashboard`: buggies grouped by status (every status, 0 if none); admins also get `accounts` per role (Admins / Techniekers / Vrijwilligers). The old "gebruikte accounts / totaal aantal" counts are gone.
 - [x] `GET/PUT /api/settings`, `GET/PUT /api/theme` (validate hex `^#[0-9a-fA-F]{6}$`). `GET /api/theme` is public — the frontend `ThemeProvider` already polls it every 60s.
+
+### Technieker role: what a technieker gets
+- Werkplaats (`/api/rentals`, inspection, maintenance, scrap proposals), buggy create/edit and images, read-only brands, types and features, the dashboard's buggy counts.
+- **Not:** prices (`pricePerDay` is left out of every buggy response, `minimumPrice` out of `GET /api/settings`), customer email, ordering (`POST /api/orders` and `/api/rentals` are admin/vrijwilliger only), volunteers (the list holds login codes), volunteer photos, settings, theme, accounts, deleting or scrapping buggies.
+
+### Obsolete after the werkplaats change
+- `DashboardStats.volunteers` (`used` / `total`) and the "TODO define gebruikt": replaced by `accounts` per role.
+- The technieker's read-only volunteer list: `GET /api/volunteers` is admin only again, so `VolunteerCard`'s `editable={false}` mode and the read-only branch in `AdminVolunteers` are unused (left in place, can be removed).
+- `includeLent` on `GET /api/buggies` was already ignored; a reserved or lent buggy is never in the catalogue.
 
 ### 8. Quality
 - [x] A `requests.http` (or Bruno/Postman collection) with one example per endpoint — doubles as documentation for the frontend dev.
@@ -301,7 +336,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [ ] Admins can be created but not listed, edited or deleted. A lost password or departed admin now needs a manual database change.
 - [ ] `POST /api/admins`: a simultaneous duplicate `name` from a second backend process returns `INTERNAL` instead of `CONFLICT` (the unique column still refuses it). Not possible with a single process.
 - [ ] Restart the backend after pulling: migration `07-add-volunteer-profile` adds `municipality` and `photo`.
-- [ ] Dead code, remove or use: `setBuggyStatus` (waits on the rental TODO), `SESSION_SECRET` (never read).
+- [ ] Dead code, remove or use: `SESSION_SECRET` (never read). (`setBuggyStatus` is used again by orders.)
 
 ### 10. Open issues (product fiche)
 Checked with one-off requests against a test database (December 2026). "Confirmed" means the behaviour was seen, not guessed.

@@ -28,7 +28,8 @@ export default function AdminBuggies() {
   // Own state: the URL value is trimmed, which would eat spaces while typing.
   const [search, setSearch] = useState(filters.q ?? "");
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const isAdmin = useAuth().user?.role === "admin";
+  const role = useAuth().user?.role ?? "technieker";
+  const isAdmin = role === "admin";
   const remove = async (buggy: Buggy): Promise<void> => {
     if (!window.confirm(`Buggy "${buggy.name}" verwijderen?`)) return;
     setDeleteError(null);
@@ -57,7 +58,7 @@ export default function AdminBuggies() {
                 resetFilters();
               }}
               buggies={allBuggies}
-              role="admin"
+              role={role}
               title="Admin Panel"
               showRepairDetail
             />

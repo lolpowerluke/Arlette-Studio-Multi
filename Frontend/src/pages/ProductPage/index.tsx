@@ -155,7 +155,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                   {publicStatusLabels[buggy.status]}
                 </span>
                             )}
-                            {buggy.pricePerDay > 0 && (
+                            {buggy.pricePerDay !== undefined && buggy.pricePerDay > 0 && (
                                 <p className={s.price}>€ {formatEuros(buggy.pricePerDay)} per dag</p>
                             )}
                         </header>

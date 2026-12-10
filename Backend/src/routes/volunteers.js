@@ -5,11 +5,9 @@ import { uploadImage } from '../middleware/upload.js';
 
 const router = Router();
 
-const admin = requireRole('admin');
-
-// A technieker may look up volunteers, not change them
-router.get('/', requireRole('admin', 'technieker'), volunteers.list);
-router.use(admin);
+// Admins only: the list holds every volunteer's login code
+router.use(requireRole('admin'));
+router.get('/', volunteers.list);
 router.post('/', volunteers.create);
 router.put('/:id', volunteers.update);
 router.delete('/:id', volunteers.remove);

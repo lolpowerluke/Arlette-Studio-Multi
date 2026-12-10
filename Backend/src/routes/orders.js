@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import * as orders from '../controllers/orders.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
-router.post('/orders', requireAuth, orders.create);
+// Techniekers don't place orders (and never see prices)
+router.post('/orders', requireRole('admin', 'vrijwilliger'), orders.create);
 
 export default router;

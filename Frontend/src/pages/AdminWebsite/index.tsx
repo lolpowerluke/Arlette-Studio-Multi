@@ -69,7 +69,7 @@ export default function AdminWebsite() {
   // Buggies that saving would raise to the new minimum
   const pendingMinimum = settings?.minimumPrice ?? 0;
   const priceChanged =
-    settings !== null && loadedSettings !== null && pendingMinimum > loadedSettings.minimumPrice;
+    settings !== null && loadedSettings !== null && pendingMinimum > (loadedSettings.minimumPrice ?? 0);
   const { data: belowMinimum } = useApi<BelowMinimumBuggy[]>(
     () => (priceChanged ? getBuggiesBelowMinimum(pendingMinimum) : Promise.resolve([])),
     [priceChanged, pendingMinimum],
@@ -213,14 +213,14 @@ export default function AdminWebsite() {
             <div className={s.danger} role="alert">
               <p>
                 <strong>Let op:</strong> {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
-                Bij opslaan wordt hun prijs per dag verhoogd naar € {settings.minimumPrice.toFixed(2)}.
+                Bij opslaan wordt hun prijs per dag verhoogd naar € {pendingMinimum.toFixed(2)}.
                 Dit kan niet ongedaan gemaakt worden.
               </p>
             </div>
             <ul className={s.affected}>
               {affected.map((b) => (
                 <li key={b.id}>
-                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {settings.minimumPrice.toFixed(2)}
+                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {pendingMinimum.toFixed(2)}
                 </li>
               ))}
             </ul>

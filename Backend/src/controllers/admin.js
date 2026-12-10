@@ -32,7 +32,10 @@ export async function dashboard(req, res) {
 }
 
 export async function getSettings(req, res) {
-  res.json(await readSettings());
+  const settings = await readSettings();
+  // Prices are not for techniekers
+  if (req.user.role === 'technieker') delete settings.minimumPrice;
+  res.json(settings);
 }
 
 export async function updateSettings(req, res) {

@@ -1,17 +1,31 @@
 import { describe, expect, it } from "vitest";
-import type { BuggyStatus } from "@/api/types";
-import { formatRentalMonths, formatWeight, publicStatusLabels, statusLabels } from "./labels";
+import type { BuggyStatus, RentalStatus } from "@/api/types";
+import { formatRentalMonths, formatWeight, MANUAL_STATUSES, publicStatusLabels, rentalStatusLabels, statusChipClass, statusLabels } from "./labels";
 
 const ALL_STATUSES: BuggyStatus[] = [
   "beschikbaar",
+  "gereserveerd",
   "uitgeleend",
+  "te_inspecteren",
   "te_herstellen",
   "in_reparatie",
+  "af_te_schrijven",
+  "afgeschreven",
 ];
+const ALL_RENTAL_STATUSES: RentalStatus[] = ["gereserveerd", "klaar", "opgehaald", "terug", "afgerond", "geannuleerd"];
 
 describe("labels", () => {
   it("covers every BuggyStatus", () => {
     expect(Object.keys(statusLabels).sort()).toEqual([...ALL_STATUSES].sort());
+    expect(Object.keys(statusChipClass).sort()).toEqual([...ALL_STATUSES].sort());
+  });
+
+  it("covers every RentalStatus", () => {
+    expect(Object.keys(rentalStatusLabels).sort()).toEqual([...ALL_RENTAL_STATUSES].sort());
+  });
+
+  it("only the repair statuses are set by hand", () => {
+    expect(MANUAL_STATUSES).toEqual(["beschikbaar", "te_herstellen", "in_reparatie"]);
   });
 
   it("shows both repair statuses as 'In herstel' publicly", () => {

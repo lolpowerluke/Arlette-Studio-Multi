@@ -11,7 +11,7 @@ Express 5 (ES modules), SQLite via better-sqlite3 (WAL mode, foreign keys on) or
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Starts the server with `node --watch` (restarts on file changes) |
-| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen` (`ADMIN_EMAIL`, default `admin@example.com`), 3 volunteers, 10 buggies, features, settings. Needs `ADMIN_PASSWORD`. |
+| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen` (`ADMIN_EMAIL`, default `admin@example.com`), technieker `Jens` (`technieker@example.com`, same password), 3 volunteers, 10 buggies, rentals in each werkplaats step, features, settings. Needs `ADMIN_PASSWORD`. |
 | `pnpm test` | Runs `test/*.test.js` |
 
 ## Environment variables

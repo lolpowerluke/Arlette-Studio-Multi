@@ -1,12 +1,31 @@
 // Dutch labels for contract enums. Single source — every screen renders these.
-import type { BuggyColor, BuggyStatus, BuggyType, SeatType } from "@/api/types";
+import type { BuggyColor, BuggyStatus, BuggyType, RentalStatus, SeatType } from "@/api/types";
 
 export const statusLabels: Record<BuggyStatus, string> = {
   beschikbaar: "Beschikbaar",
+  gereserveerd: "Gereserveerd",
   uitgeleend: "Uitgeleend",
+  te_inspecteren: "Te inspecteren",
   te_herstellen: "Te herstellen",
   in_reparatie: "In reparatie",
+  af_te_schrijven: "Af te schrijven?",
+  afgeschreven: "Afgeschreven",
 };
+
+export const rentalStatusLabels: Record<RentalStatus, string> = {
+  gereserveerd: "Gereserveerd",
+  klaar: "Klaar om op te halen",
+  opgehaald: "Opgehaald",
+  terug: "Terug, te inspecteren",
+  afgerond: "Afgerond",
+  geannuleerd: "Geannuleerd",
+};
+
+/** Set by hand in the buggy form and repair list; the other statuses come from the werkplaats. */
+export const MANUAL_STATUSES: BuggyStatus[] = ["beschikbaar", "te_herstellen", "in_reparatie"];
+
+/** Scrapped buggies are deleted this many days after scrappedAt (Backend SCRAPPED_RETENTION_DAYS). */
+export const SCRAPPED_RETENTION_DAYS = 3;
 
 // Public side (catalogue, product page): both repair statuses read as one.
 export const publicStatusLabels: Record<BuggyStatus, string> = {
@@ -61,9 +80,13 @@ export function formatWeight(kg: number): string {
 // Chip colour per status — class names from css/cards.css (global).
 export const statusChipClass: Record<BuggyStatus, string> = {
   beschikbaar: "chipGreen",
+  gereserveerd: "chipYellow",
   uitgeleend: "chipYellow",
+  te_inspecteren: "chipPink",
   te_herstellen: "chipPink",
   in_reparatie: "chipPink",
+  af_te_schrijven: "chipPink",
+  afgeschreven: "chipPink",
 };
 
 // Wizard categories (Feature.category). Unknown names fall back to a capitalised raw id.

@@ -1,7 +1,7 @@
 // Shared API contract types — copied verbatim from Frontend/TASKS.md ("Shared types").
 // Keep in sync with Backend/TASKS.md; if the contract changes, change it in both files.
 
-/** technieker: buggy maintenance; reads volunteers and catalogue data, no prices, settings or accounts. */
+/** technieker: the werkplaats (rentals, inspection, repair) and buggy edits; reads catalogue data. No prices, volunteers, settings or accounts. */
 export type Role = "admin" | "technieker" | "vrijwilliger";
 export type StaffRole = Exclude<Role, "vrijwilliger">;
 
@@ -12,7 +12,15 @@ export interface User {
   lastName: string;
 }
 
-export type BuggyStatus = "beschikbaar" | "uitgeleend" | "te_herstellen" | "in_reparatie";
+export type BuggyStatus =
+  | "beschikbaar"
+  | "gereserveerd"      // ordered, waiting to be prepped and picked up
+  | "uitgeleend"
+  | "te_inspecteren"    // back from a family, not checked yet
+  | "te_herstellen"     // repair and/or cleaning still to do (needsRepair / needsCleaning)
+  | "in_reparatie"
+  | "af_te_schrijven"   // a technieker proposes scrapping, an admin decides
+  | "afgeschreven";     // scrapped, deleted SCRAPPED_RETENTION_DAYS after scrappedAt
 
 export type FeatureId = number;      // id from GET /api/features
 
@@ -38,14 +46,17 @@ export interface Buggy {
   maxRentalMonths: number;    // 12 => frontend renders "Tot 12 maanden"
   features: FeatureId[];      // sorted ids
   compatibleWith: number[];   // "past met": buggy ids, kept mutual by the backend
-  pricePerDay: number;        // euro per dag
+  pricePerDay?: number;       // euro per dag; left out for a technieker
   description: string;        // free text, "" = none
   images: string[];           // absolute-path URLs, e.g. "/api/uploads/abc.jpg"; [] = no image yet
   isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
+  needsRepair: boolean;       // werkplaats: repair still to do
+  needsCleaning: boolean;     // werkplaats: cleaning still to do
+  scrappedAt: string | null;  // ISO time an admin scrapped it
   createdAt: string;
 }
 
-export type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt">;
+export type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt" | "needsRepair" | "needsCleaning" | "scrappedAt">;
 
 export interface Brand {
   id: number;
@@ -76,7 +87,7 @@ export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
   maxBufferDays: number;
   maxRentalDays: number;
-  minimumPrice: number;       // "Minimum prijs 15,60"
+  minimumPrice?: number;      // "Minimum prijs 15,60"; left out for a technieker
 }
 
 export interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
@@ -123,6 +134,35 @@ export type LoginBody =
 
 export interface Rental extends RentalRequest {
   id: number;
+}
+
+/** gereserveerd → klaar → opgehaald → terug → afgerond, one step at a time; an admin can cancel before pickup. */
+export type RentalStatus = "gereserveerd" | "klaar" | "opgehaald" | "terug" | "afgerond" | "geannuleerd";
+
+/** A rental in the werkplaats (GET /api/rentals). A technieker gets name and phone, no email or prices. */
+export interface StaffRental {
+  id: number;
+  orderId: number | null;
+  status: RentalStatus;
+  startDate: string;
+  endDate: string | null;
+  returnedAt: string | null;
+  contactName: string;
+  phone: string;
+  buggy: { id: number; code: string; name: string; intakeId: string; zone: string; status: BuggyStatus };
+  // admins only
+  email?: string;
+  months?: number | null;
+  days?: number | null;
+  pricePerDay?: number | null;
+  price?: number | null;
+}
+
+/** POST /api/buggies/:id/inspection */
+export interface InspectionInput {
+  needsRepair: boolean;
+  needsCleaning: boolean;
+  proposeScrap?: boolean;
 }
 
 export interface MatchResult {

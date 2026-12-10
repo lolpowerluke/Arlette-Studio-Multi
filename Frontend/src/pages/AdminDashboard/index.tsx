@@ -45,14 +45,20 @@ export default function AdminDashboard() {
       <Container>
         <div className={s.heading}>
           <h1>Welkom{user ? `, ${user.firstName}` : ""}</h1>
-          <Link className="btn" to="/catalogus">
-            Naar catalogus
-          </Link>
+          {/* A technieker has no prices, so no catalogue */}
+          {isAdmin && (
+            <Link className="btn" to="/catalogus">
+              Naar catalogus
+            </Link>
+          )}
         </div>
 
         <div className={s.layout}>
           <div className={s.main}>
-            <div className={s.cards}>{isAdmin ? <AdminCards accounts={stats.data?.accounts} /> : <TechniekerCards />}</div>
+            <div className={s.cards}>
+              <WorkshopCard buggies={stats.data?.buggies} />
+              {isAdmin ? <AdminCards accounts={stats.data?.accounts} /> : <TechniekerCards />}
+            </div>
             <RepairList onChange={stats.retry} />
           </div>
 
@@ -100,10 +106,10 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
         <h2>Instellingen</h2>
         <dl className={s.settings}>
           <dt>Minimumprijs/dag</dt>
-          <dd>{settings ? formatEuros(settings.minimumPrice) : "–"}</dd>
-          <dt>Buffer</dt>
+          <dd>{settings ? formatEuros(settings.minimumPrice ?? 0) : "–"}</dd>
+          <dt>reservatietermijn</dt>
           <dd>{settings ? `${settings.bufferDays}–${settings.maxBufferDays} d` : "–"}</dd>
-          <dt>Max. termijn</dt>
+          <dt>Max. uitleentermijn</dt>
           <dd>{settings ? `${settings.maxRentalDays} d` : "–"}</dd>
         </dl>
         <div className={s.buttons}>
@@ -126,10 +132,37 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
   );
 }
 
+/** Shortcut to the werkplaats, with what is waiting there. */
+function WorkshopCard({ buggies }: { buggies?: Record<BuggyStatus, number> }) {
+  const waiting: [BuggyStatus, string][] = [
+    ["gereserveerd", "klaar te zetten of op te halen"],
+    ["te_inspecteren", "na te kijken"],
+    ["af_te_schrijven", "voorgesteld om af te schrijven"],
+  ];
+  return (
+    <section className={`${s.card} ${s.highlight}`}>
+      <h2>Werkplaats</h2>
+      <ul className={s.accounts}>
+        {waiting.map(([status, text]) => (
+          <li key={status}>
+            <span>{text}</span>
+            <strong>{buggies ? buggies[status] : "–"}</strong>
+          </li>
+        ))}
+      </ul>
+      <div className={s.buttons}>
+        <Link className="btn" to="/admin/werkplaats">
+          Openen
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function TechniekerCards() {
   return (
     <>
-      <section className={`${s.card} ${s.highlight}`}>
+      <section className={s.card}>
         <h2>Buggy&rsquo;s</h2>
         <p>Status, fiche en foto&rsquo;s bijwerken, nieuwe buggy&rsquo;s invoeren, paspoorten afdrukken.</p>
         <div className={s.buttons}>
@@ -138,19 +171,6 @@ function TechniekerCards() {
           </Link>
           <Link className="btn btnOutline" to="/admin/buggies">
             Alle
-          </Link>
-        </div>
-      </section>
-
-      <section className={s.card}>
-        <div className={s.cardTitle}>
-          <h2>Vrijwilligers</h2>
-          <span className={s.badge}>Alleen lezen</span>
-        </div>
-        <p>Zie wie een buggy heeft, om een herstelling of ophaling af te spreken.</p>
-        <div className={s.buttons}>
-          <Link className="btn" to="/admin/vrijwilligers">
-            Overzicht
           </Link>
         </div>
       </section>

@@ -1,8 +1,10 @@
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isPositiveNumber } from '../utils/validate.js';
 import {
-  BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, LENDABLE_STATUS,
+  BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, LENDABLE_STATUS, MANUAL_STATUSES, RENTED_STATUSES,
 } from '../constants/buggy.js';
+import db from '../config/db.js';
+import { finishReturnedRental } from '../models/rentals.js';
 import { findBrandByName } from '../models/brands.js';
 import { findTypeByName } from '../models/types.js';
 import { isFeatureIdList } from '../models/features.js';
@@ -19,8 +21,28 @@ const parseBool = (value) => (value === 'true' ? true : value === 'false' ? fals
 export const isLendable = (buggy) => buggy.status === LENDABLE_STATUS;
 
 // Volunteers only ever see buggies a family can borrow right now.
+// Scrapped buggies are only for admins (they can still undo it).
 export function visibleFor(user, buggy) {
+  if (buggy.status === 'afgeschreven') return user.role === 'admin';
   return isStaff(user) || isLendable(buggy);
+}
+
+const stripPrice = (value) => {
+  if (Array.isArray(value)) return value.map(stripPrice);
+  if (value && typeof value === 'object' && 'pricePerDay' in value) {
+    const { pricePerDay, ...rest } = value;
+    return rest;
+  }
+  return value;
+};
+
+/** Prices are for admins and volunteers: a technieker's buggy responses leave pricePerDay out. */
+export function hidePriceForTechnieker(req, res, next) {
+  if (req.user?.role === 'technieker') {
+    const json = res.json.bind(res);
+    res.json = (body) => json(stripPrice(body));
+  }
+  next();
 }
 
 async function getVisibleBuggy(req) {
@@ -72,6 +94,11 @@ export async function list(req, res) {
   if (!(isStaff(req.user) && parseBool(req.query.all))) {
     statuses = statuses.length ? statuses.filter((s) => s === LENDABLE_STATUS) : [LENDABLE_STATUS];
     if (!statuses.length) return res.json([]);
+  } else {
+    // Scrapped buggies only when an admin asks for them by status
+    const listed = statuses.length ? statuses : BUGGY_STATUSES.filter((s) => s !== 'afgeschreven');
+    statuses = listed.filter((s) => s !== 'afgeschreven' || req.user.role === 'admin');
+    if (!statuses.length) return res.json([]);
   }
 
   res.json(await Buggies.listBuggies({
@@ -118,30 +145,143 @@ async function withAllowedPrice(req, buggy) {
   return { ...req.body, pricePerDay };
 }
 
+// Only beschikbaar, te herstellen and in reparatie are set by hand; the other statuses come from
+// rentals (gereserveerd, uitgeleend), the inspection (te inspecteren) and scrapping.
+const MANUAL_STATUS_ERROR = 'Status moet beschikbaar, te herstellen of in reparatie zijn';
+const FLOW_STATUS_ERROR = 'Deze buggy zit in de verhuur, inspectie of afschrijving: verander de status in de werkplaats';
+
+function checkManualStatus(next, current) {
+  if (next === current) return;
+  if (!MANUAL_STATUSES.includes(next)) throw ApiError.validation({ status: MANUAL_STATUS_ERROR });
+  if (current && !MANUAL_STATUSES.includes(current)) throw new ApiError('CONFLICT', FLOW_STATUS_ERROR);
+}
+
+// Released: nothing left to do, and the rental it came back from is done.
+// Sent for repair by hand: at least the repair is still to do.
+async function applyManualStatus(buggy, status) {
+  if (status === LENDABLE_STATUS) {
+    await Buggies.setBuggyState(buggy.id, { status, needsRepair: false, needsCleaning: false });
+    await finishReturnedRental(buggy.id);
+  } else {
+    const nothingToDo = !buggy.needsRepair && !buggy.needsCleaning;
+    await Buggies.setBuggyState(buggy.id, { status, ...(nothingToDo && { needsRepair: true }) });
+  }
+}
+
 export async function create(req, res) {
   const input = await validateInput(await withAllowedPrice(req));
-  res.status(201).json(await Buggies.createBuggy(input));
+  checkManualStatus(input.status);
+  const buggy = await Buggies.createBuggy(input);
+  if (buggy.status !== LENDABLE_STATUS) await applyManualStatus(buggy, buggy.status);
+  res.status(201).json(await Buggies.findBuggy(buggy.id));
 }
 
 export async function update(req, res) {
   const buggy = await getVisibleBuggy(req);
   const input = await validateInput(await withAllowedPrice(req, buggy), buggy.id);
-  res.json(await Buggies.updateBuggy(buggy.id, input));
+  checkManualStatus(input.status, buggy.status);
+  await db.transaction(async () => {
+    await Buggies.updateBuggy(buggy.id, input);
+    if (input.status !== buggy.status) await applyManualStatus(buggy, input.status);
+  });
+  res.json(await Buggies.findBuggy(buggy.id));
 }
-
-// Statuses the repair list can switch between; "uitgeleend" comes from rentals
-const REPAIR_FLOW = [LENDABLE_STATUS, 'te_herstellen', 'in_reparatie'];
 
 /** Quick status change from the dashboard's repair list. */
 export async function setStatus(req, res) {
   const buggy = await getVisibleBuggy(req);
+  await validate(req.body, { status: (v) => !MANUAL_STATUSES.includes(v) && MANUAL_STATUS_ERROR });
+  checkManualStatus(req.body.status, buggy.status);
+  await db.transaction(() => applyManualStatus(buggy, req.body.status));
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+const isBool = (v) => typeof v === 'boolean';
+
+async function inStatus(req, statuses, message) {
+  const buggy = await getVisibleBuggy(req);
+  if (!statuses.includes(buggy.status)) throw new ApiError('CONFLICT', message);
+  return buggy;
+}
+
+/**
+ * Inspection of a returned buggy: what still has to happen before it can go out again.
+ * Nothing → beschikbaar; repair and/or cleaning → te_herstellen; proposeScrap → af_te_schrijven (an admin decides).
+ */
+export async function inspect(req, res) {
   await validate(req.body, {
-    status: (v) => !REPAIR_FLOW.includes(v) && 'Status moet beschikbaar, te herstellen of in reparatie zijn',
+    needsRepair: (v) => !isBool(v) && 'Kies of de buggy hersteld moet worden',
+    needsCleaning: (v) => !isBool(v) && 'Kies of de buggy gekuist moet worden',
+    proposeScrap: (v) => !(v === undefined || isBool(v)) && 'Ongeldige keuze',
   });
-  if (!REPAIR_FLOW.includes(buggy.status)) {
-    throw new ApiError('CONFLICT', 'Deze buggy is uitgeleend');
+  const buggy = await inStatus(req, ['te_inspecteren'], 'Deze buggy wacht niet op een inspectie');
+  const { needsRepair, needsCleaning, proposeScrap } = req.body;
+
+  await db.transaction(async () => {
+    if (proposeScrap) {
+      await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven', needsRepair, needsCleaning });
+    } else if (needsRepair || needsCleaning) {
+      await Buggies.setBuggyState(buggy.id, { status: 'te_herstellen', needsRepair, needsCleaning });
+    } else {
+      await applyManualStatus(buggy, LENDABLE_STATUS);
+    }
+  });
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+/** Marks repair and/or cleaning as done; once both are done the buggy is beschikbaar again. */
+export async function maintenance(req, res) {
+  await validate(req.body, {
+    repaired: (v) => !(v === undefined || v === true) && 'repaired kan enkel true zijn',
+    cleaned: (v) => !(v === undefined || v === true) && 'cleaned kan enkel true zijn',
+  });
+  const buggy = await inStatus(req, ['te_herstellen', 'in_reparatie'], 'Deze buggy is niet in onderhoud');
+  const needsRepair = buggy.needsRepair && !req.body.repaired;
+  const needsCleaning = buggy.needsCleaning && !req.body.cleaned;
+
+  await db.transaction(async () => {
+    if (needsRepair || needsCleaning) await Buggies.setBuggyState(buggy.id, { needsRepair, needsCleaning });
+    else await applyManualStatus(buggy, LENDABLE_STATUS);
+  });
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+/** Technieker or admin: this buggy isn't worth repairing. Only an admin scraps it. */
+export async function proposeScrap(req, res) {
+  const buggy = await inStatus(req, ['te_inspecteren', 'te_herstellen', 'in_reparatie'],
+    'Alleen een buggy in inspectie of onderhoud kan voorgesteld worden om af te schrijven');
+  await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven' });
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+/** Admin: keep the buggy after all, it goes back to the repair list. */
+export async function rejectScrap(req, res) {
+  const buggy = await inStatus(req, ['af_te_schrijven'], 'Deze buggy is niet voorgesteld om af te schrijven');
+  await applyManualStatus(buggy, 'te_herstellen');
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+/** Admin: scrap the buggy. It is deleted after SCRAPPED_RETENTION_DAYS; until then this can be undone. */
+export async function scrap(req, res) {
+  const buggy = await getVisibleBuggy(req);
+  if (RENTED_STATUSES.includes(buggy.status)) {
+    throw new ApiError('CONFLICT', 'Deze buggy is gereserveerd of uitgeleend');
   }
-  await Buggies.setBuggyStatus(buggy.id, req.body.status);
+  if (buggy.status === 'afgeschreven') throw new ApiError('CONFLICT', 'Deze buggy is al afgeschreven');
+  await db.transaction(async () => {
+    await Buggies.setBuggyState(buggy.id, { status: 'afgeschreven', scrappedAt: new Date().toISOString() });
+    await finishReturnedRental(buggy.id);
+  });
+  res.json(await Buggies.findBuggy(buggy.id));
+}
+
+/** Admin: undo a scrap before the buggy is deleted. */
+export async function unscrap(req, res) {
+  const buggy = await inStatus(req, ['afgeschreven'], 'Deze buggy is niet afgeschreven');
+  await db.transaction(async () => {
+    await Buggies.setBuggyState(buggy.id, { scrappedAt: null });
+    await applyManualStatus(buggy, 'te_herstellen');
+  });
   res.json(await Buggies.findBuggy(buggy.id));
 }
 

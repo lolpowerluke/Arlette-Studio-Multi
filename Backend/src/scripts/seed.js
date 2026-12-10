@@ -25,24 +25,31 @@ const volunteers = [
 
 // [name, type, brand, model, color, seatType, status, zone, kg, months, price, labels, isNew, compatible (indexes)]
 const buggies = [
-  ['Mood', 'plooibuggy', 'Mutsy', 'Mood 2023', 'grijs', 'met_rijrichting', 'beschikbaar', '1A', 15, 12, 1.2, ['Opvouwbaar', 'Past in de auto', 'Extra opbergruimte'], 1, []],
+  ['Mood', 'plooibuggy', 'Mutsy', 'Mood 2023', 'grijs', 'met_rijrichting', 'gereserveerd', '1A', 15, 12, 1.2, ['Opvouwbaar', 'Past in de auto', 'Extra opbergruimte'], 1, []],
   ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'Oxford Cabin', 'beige', 'met_rijrichting', 'beschikbaar', '1B', 22, 12, 1.0, ['Opvouwbaar', 'Past in de auto', 'Trap- en stoeprandvriendelijk'], 0, []],
   ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'Lara2', 'blauw', 'met_rijrichting', 'uitgeleend', '1A', 22, 6, 0.9, ['Opvouwbaar', 'Past in de auto'], 0, []],
   ['Geo3', 'onderstel', 'Joolz', 'Geo3 Mono', 'groen', 'omkeerbaar', 'beschikbaar', '2A', 15, 12, 1.5, ['Uitneembare veiligheidsbeugel', 'Afneembare, wasbare bekleding'], 1, []],
   ['Aer2', 'onderstel', 'Joolz', 'Aer+', 'bruin', 'omkeerbaar', 'uitgeleend', '2A', 22, 12, 1.4, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte'], 0, []],
-  ['Fox 5', 'onderstel', 'Bugaboo', 'Fox 5', 'multi', 'omkeerbaar', 'beschikbaar', '2B', 22, 24, 2.0, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte', 'Afneembare, wasbare bekleding'], 0, []],
+  ['Fox 5', 'onderstel', 'Bugaboo', 'Fox 5', 'multi', 'omkeerbaar', 'gereserveerd', '2B', 22, 24, 2.0, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte', 'Afneembare, wasbare bekleding'], 0, []],
   ['Butterfly', 'plooibuggy', 'Bugaboo', 'Butterfly 2', 'oranje', 'met_rijrichting', 'te_herstellen', '3A', 22, 12, 1.1, ['Opvouwbaar', 'Past in de auto', 'Uitneembare veiligheidsbeugel'], 0, []],
-  ['Balios S Lux', 'zitje', 'Cybex', 'Balios S Lux', 'grijs', 'omkeerbaar', 'beschikbaar', '3A', 22, 12, 0.8, ['Trap- en stoeprandvriendelijk', 'Afneembare, wasbare bekleding', 'Extra opbergruimte'], 1, [3]],
+  ['Balios S Lux', 'zitje', 'Cybex', 'Balios S Lux', 'grijs', 'omkeerbaar', 'te_inspecteren', '3A', 22, 12, 0.8, ['Trap- en stoeprandvriendelijk', 'Afneembare, wasbare bekleding', 'Extra opbergruimte'], 1, [3]],
   ['Eezy S Twist+ 2', 'zitje', 'Cybex', 'Eezy S Twist+ 2', 'blauw', 'omkeerbaar', 'in_reparatie', '3B', 22, 6, 0.8, ['Opvouwbaar', 'Uitneembare veiligheidsbeugel'], 0, [4]],
   ['Sleek Bassinet', 'draagmand', 'Thule', 'Sleek Bassinet', 'beige', 'tegen_rijrichting', 'beschikbaar', '3B', 9, 6, 0.7, ['Opvouwbaar', 'Past in de auto', 'Afneembare, wasbare bekleding'], 0, [3, 5]],
 ];
 
+// One rental per werkplaats step; the buggy statuses above match
 const rentals = [
-  // [buggy index, volunteer index, contact, email, phone, start, months]
+  // [buggy index, volunteer index, contact, email, phone, start, months, status]
   // Returns in a few months
-  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '0470 12 34 56', '2026-11-20', 4],
+  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '0470 12 34 56', '2026-11-20', 4, 'opgehaald'],
   // Overdue: should have returned weeks ago
-  [4, 1, 'Lucas Dubois', 'lucas.dubois@example.com', '0485 98 76 54', '2026-08-15', 3],
+  [4, 1, 'Lucas Dubois', 'lucas.dubois@example.com', '0485 98 76 54', '2026-08-15', 3, 'opgehaald'],
+  // Still to prep
+  [0, 2, 'Amira Haddad', 'amira.haddad@example.com', '0476 55 44 33', '2027-01-04', 6, 'gereserveerd'],
+  // Prepped, waiting for pickup
+  [5, 0, 'Tom Janssens', 'tom.janssens@example.com', '0498 11 22 33', '2026-12-14', 3, 'klaar'],
+  // Back, waiting for inspection
+  [7, 1, 'Nora Claes', 'nora.claes@example.com', '0479 66 77 88', '2026-09-01', 3, 'terug'],
 ];
 
 const SEED_IMAGE = path.join(import.meta.dirname, 'assets', 'example_buggy.png');
@@ -95,6 +102,11 @@ await db.transaction(async () => {
     INSERT INTO users (role, first_name, last_name, email, password_hash, photo)
     VALUES ('admin', 'Gwen', 'Admin', ?, ?, ?)
   `, env.admin.email, passwordHash, seedImage('admin'));
+  // Same password as the admin
+  await db.run(`
+    INSERT INTO users (role, first_name, last_name, email, password_hash)
+    VALUES ('technieker', 'Jens', 'Technieker', 'technieker@example.com', ?)
+  `, passwordHash);
 
   const volunteerIds = [];
   for (const [i, v] of volunteers.entries()) {
@@ -128,16 +140,20 @@ await db.transaction(async () => {
     buggyIds.push(id);
   }
 
-  for (const [buggy, volunteer, contact, email, phone, start, months] of rentals) {
+  for (const [buggy, volunteer, contact, email, phone, start, months, status] of rentals) {
     const pricePerDay = buggies[buggy][10];
     const { days, price } = rentalPrice(pricePerDay, start, months);
+    const returnedAt = status === 'terug' ? addMonths(start, months) : null;
     await db.run(`
       INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
-        price_per_day, days, price)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        price_per_day, days, price, status, returned_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, buggyIds[buggy], volunteerIds[volunteer], contact, email, phone, start, addMonths(start, months), months,
-    toCents(pricePerDay), days, toCents(price));
+    toCents(pricePerDay), days, toCents(price), status, returnedAt);
   }
+  // Repair and cleaning are not done until the inspection says so
+  await db.run("UPDATE buggies SET needs_repair = 1, needs_cleaning = 1 WHERE status = 'te_inspecteren'");
+  await db.run("UPDATE buggies SET needs_repair = 1 WHERE status IN ('te_herstellen', 'in_reparatie')");
 
   await setSetting('bufferDays', 28);
   await setSetting('maxBufferDays', 112);

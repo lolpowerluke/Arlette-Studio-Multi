@@ -40,7 +40,7 @@ export function useRentalForm(buggy: Buggy, settings: Settings | null) {
       name: buggy.name,
       brand: buggy.brand,
       image: buggy.images[0],
-      pricePerDay: buggy.pricePerDay,
+      pricePerDay: buggy.pricePerDay ?? 0, // only a technieker gets none, and techniekers do not order
       maxRentalMonths: buggy.maxRentalMonths,
       startDate,
       months,

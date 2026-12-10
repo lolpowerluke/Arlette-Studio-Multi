@@ -1,5 +1,12 @@
 import { addMonths, daysBetween } from '../utils/dates.js';
 
+// One rental = one buggy for one family. It moves forward one step at a time:
+// gereserveerd → klaar (prepped) → opgehaald → terug (back, buggy to inspect) → afgerond (buggy released or scrapped).
+// An admin can cancel it (geannuleerd) before pickup.
+export const RENTAL_STATUSES = ['gereserveerd', 'klaar', 'opgehaald', 'terug', 'afgerond', 'geannuleerd'];
+export const NEXT_RENTAL_STATUS = { gereserveerd: 'klaar', klaar: 'opgehaald', opgehaald: 'terug' };
+export const CANCELLABLE_RENTAL_STATUSES = ['gereserveerd', 'klaar'];
+
 // Rental period limits for an order item. Keep Frontend/src/lib/rental.ts in sync.
 // The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;

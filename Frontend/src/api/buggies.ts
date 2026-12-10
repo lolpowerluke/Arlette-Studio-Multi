@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, BuggyTypeEntry, FeatureId } from "./types";
+import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, BuggyTypeEntry, FeatureId, InspectionInput } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
@@ -73,6 +73,36 @@ export function updateBuggy(id: number, input: BuggyInput): Promise<Buggy> {
 /** Quick status change from the dashboard's repair list (admin, technieker). */
 export function setBuggyStatus(id: number, status: BuggyStatus): Promise<Buggy> {
   return api<Buggy>(`/api/buggies/${id}/status`, { method: "PATCH", json: { status } });
+}
+
+/** Werkplaats: what a returned buggy still needs (te_inspecteren → beschikbaar, te_herstellen or af_te_schrijven). */
+export function inspectBuggy(id: number, input: InspectionInput): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/inspection`, { method: "POST", json: input });
+}
+
+/** Werkplaats: repair and/or cleaning done; once both are done the buggy is beschikbaar. */
+export function finishMaintenance(id: number, done: { repaired?: true; cleaned?: true }): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/maintenance`, { method: "PATCH", json: done });
+}
+
+/** Technieker or admin: propose scrapping; only an admin scraps. */
+export function proposeScrap(id: number): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/scrap-proposal`, { method: "POST" });
+}
+
+/** Admin: keep the buggy after all (back to te_herstellen). */
+export function rejectScrap(id: number): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/scrap-proposal`, { method: "DELETE" });
+}
+
+/** Admin: scrap; the buggy is deleted SCRAPPED_RETENTION_DAYS later. */
+export function scrapBuggy(id: number): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/scrap`, { method: "POST" });
+}
+
+/** Admin: undo a scrap before the buggy is deleted. */
+export function unscrapBuggy(id: number): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/scrap`, { method: "DELETE" });
 }
 
 export function getBuggyTypes(): Promise<BuggyTypeEntry[]> {

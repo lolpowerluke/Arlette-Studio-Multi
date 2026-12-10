@@ -42,6 +42,43 @@ export function serializeBuggy(row) {
     description: row.description,
     images: JSON.parse(row.images),
     isNew: Boolean(row.is_new),
+    needsRepair: Boolean(row.needs_repair),
+    needsCleaning: Boolean(row.needs_cleaning),
+    scrappedAt: row.scrapped_at ?? null,
     createdAt: row.created_at,
+  };
+}
+
+/**
+ * A rental for the werkplaats, joined with its buggy (columns prefixed `buggy_`).
+ * A technieker gets what is needed to hand over the buggy: name and phone, no email or prices.
+ */
+export function serializeStaffRental(row, role) {
+  const rental = {
+    id: row.id,
+    orderId: row.order_id,
+    status: row.status,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    returnedAt: row.returned_at,
+    contactName: row.contact_name,
+    phone: row.phone,
+    buggy: {
+      id: row.buggy_id,
+      code: row.buggy_code,
+      name: row.buggy_name,
+      intakeId: row.buggy_intake_id,
+      zone: row.buggy_zone,
+      status: row.buggy_status,
+    },
+  };
+  if (role !== 'admin') return rental;
+  return {
+    ...rental,
+    email: row.email,
+    months: row.months,
+    days: row.days,
+    pricePerDay: row.price_per_day == null ? null : toEuros(row.price_per_day),
+    price: row.price == null ? null : toEuros(row.price),
   };
 }

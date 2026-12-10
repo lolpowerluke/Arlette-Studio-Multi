@@ -2,6 +2,8 @@ import db from '../config/db.js';
 import { serializeBuggy } from '../utils/serialize.js';
 import { buggyCode } from '../utils/codes.js';
 import { toCents } from '../utils/money.js';
+import { SCRAPPED_RETENTION_DAYS } from '../constants/buggy.js';
+import { removeImageFile } from '../middleware/upload.js';
 
 const SELECT = 'SELECT * FROM buggies';
 
@@ -123,6 +125,30 @@ async function syncCompatible(id, ids) {
 
 export function setBuggyStatus(id, status) {
   return db.run('UPDATE buggies SET status = ? WHERE id = ?', status, id);
+}
+
+const STATE_COLUMNS = { status: 'status', needsRepair: 'needs_repair', needsCleaning: 'needs_cleaning', scrappedAt: 'scrapped_at' };
+
+/** Updates the werkplaats fields that are given: status, needsRepair, needsCleaning, scrappedAt. */
+export function setBuggyState(id, state) {
+  const keys = Object.keys(STATE_COLUMNS).filter((k) => state[k] !== undefined);
+  const value = (k) => (typeof state[k] === 'boolean' ? Number(state[k]) : state[k]);
+  return db.run(
+    `UPDATE buggies SET ${keys.map((k) => `${STATE_COLUMNS[k]} = ?`).join(', ')} WHERE id = ?`,
+    ...keys.map(value), id,
+  );
+}
+
+/** Deletes buggies scrapped more than SCRAPPED_RETENTION_DAYS ago, with their images. Returns how many. */
+export async function purgeScrappedBuggies(now = new Date()) {
+  const cutoff = new Date(now.getTime() - SCRAPPED_RETENTION_DAYS * 86_400_000).toISOString();
+  const rows = await db.all("SELECT id FROM buggies WHERE status = 'afgeschreven' AND scrapped_at < ?", cutoff);
+  for (const { id } of rows) {
+    const buggy = await findBuggy(id);
+    await deleteBuggy(id);
+    buggy.images.forEach(removeImageFile);
+  }
+  return rows.length;
 }
 
 export async function setBuggyImages(id, images) {

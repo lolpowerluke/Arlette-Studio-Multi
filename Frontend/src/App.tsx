@@ -38,6 +38,7 @@ const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
 const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
 const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
 const CatalogData = lazy(() => import("./pages/CatalogData"));
+const Workshop = lazy(() => import("./pages/Workshop"));
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -88,8 +89,8 @@ function AppRoutes() {
 
           {/* header */}
           <Route element={<AppShell />}>
-            {/* any logged-in role (admins also browse the catalogue) */}
-            <Route element={<RequireRole />}>
+            {/* volunteers order; admins also browse the catalogue. A technieker has no prices, so no catalogue */}
+            <Route element={<RequireRole role={["admin", "vrijwilliger"]} />}>
               <Route path="/catalogus" element={page(Catalog)} />
               <Route path="/noden" element={page(NeedsWizard)} />
               <Route path="/noden/resultaat" element={page(MatchResult)} />
@@ -107,20 +108,19 @@ function AppRoutes() {
                 <Route path="/admin/buggies/:id" element={page(BuggyEdit)} />
                 <Route path="/admin/buggies/:id/paspoort" element={page(BuggyPassport)} />
                 <Route path="/admin/catalogusgegevens" element={page(CatalogData)} />
-                <Route path="/admin/vrijwilligers" element={page(AdminVolunteers)}>
-                  {/* dialogs over the overview; the technieker only reads the list */}
-                  <Route element={<RequireRole role="admin" />}>
-                    <Route path="nieuw" element={page(VolunteerAdd)} />
-                    <Route path=":id" element={page(VolunteerEdit)} />
-                  </Route>
-                </Route>
+                <Route path="/admin/werkplaats" element={page(Workshop)} />
               </Route>
             </Route>
 
-            {/* admin only */}
+            {/* admin only; the volunteer list holds every login code */}
             <Route element={<RequireRole role="admin" />}>
               <Route element={<AdminBg />}>
                 <Route path="/admin/website" element={page(AdminWebsite)} />
+                <Route path="/admin/vrijwilligers" element={page(AdminVolunteers)}>
+                  {/* dialogs over the overview */}
+                  <Route path="nieuw" element={page(VolunteerAdd)} />
+                  <Route path=":id" element={page(VolunteerEdit)} />
+                </Route>
               </Route>
             </Route>
 

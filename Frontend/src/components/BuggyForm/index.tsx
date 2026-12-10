@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   createBrand,
   createBuggy,
@@ -29,6 +29,7 @@ import { errorFields, errorMessage } from "@/lib/errors";
 import {
   colorLabels,
   formatWeight,
+  MANUAL_STATUSES,
   seatTypeLabels,
   statusLabels,
   typeLabels,
@@ -36,12 +37,6 @@ import {
 } from "@/lib/labels";
 import s from "./style.module.css";
 
-const STATUSES: BuggyStatus[] = [
-  "beschikbaar",
-  "uitgeleend",
-  "te_herstellen",
-  "in_reparatie",
-];
 // const RENTAL_MONTHS = [1, 3, 6, 12];
 const TYPES = Object.keys(typeLabels) as BuggyType[];
 const COLORS = Object.keys(colorLabels) as BuggyColor[];
@@ -267,18 +262,19 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
           {/*    </p>*/}
           {/*  )}*/}
           {/*</fieldset>*/}
-          <FormField
-            label="Prijs per dag (€)"
-            type="number"
-            min={minimumPrice}
-            step="0.01"
-            required
-            disabled={!isAdmin}
-            title={isAdmin ? undefined : "Alleen een admin kan de prijs aanpassen"}
-            value={input.pricePerDay}
-            error={fieldErrors.pricePerDay}
-            onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
-          />
+          {/* Prices are for admins: a technieker never gets them from the backend */}
+          {isAdmin && (
+            <FormField
+              label="Prijs per dag (€)"
+              type="number"
+              min={minimumPrice}
+              step="0.01"
+              required
+              value={input.pricePerDay}
+              error={fieldErrors.pricePerDay}
+              onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
+            />
+          )}
         </div>
 
         <div className={s.column}>
@@ -359,14 +355,24 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               options={TYPES.map((type) => [type, typeLabels[type]])}
               onChange={(type) => set({ type: type as BuggyType })}
           />
-          <SelectField
-              id="status"
-              label="Status"
-              value={input.status}
-              error={fieldErrors.status}
-              options={STATUSES.map((status) => [status, statusLabels[status]])}
-              onChange={(status) => set({ status: status as BuggyStatus })}
-          />
+          {/* Reserved, lent, inspected or scrapped buggies change status in the werkplaats */}
+          {MANUAL_STATUSES.includes(buggy?.status ?? "beschikbaar") ? (
+            <SelectField
+                id="status"
+                label="Status"
+                value={input.status}
+                error={fieldErrors.status}
+                options={MANUAL_STATUSES.map((status) => [status, statusLabels[status]])}
+                onChange={(status) => set({ status: status as BuggyStatus })}
+            />
+          ) : (
+            <div className={s.field}>
+              <span>Status</span>
+              <p>
+                {statusLabels[input.status]} (<Link to="/admin/werkplaats">aanpassen in de werkplaats</Link>)
+              </p>
+            </div>
+          )}
           <SelectField
             id="color"
             label="Kleur"
