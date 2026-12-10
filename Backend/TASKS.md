@@ -144,7 +144,14 @@ interface Order {
   contactName: string;
   email: string;
   phone: string;
-  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+  totalPrice: number;         // euro, sum of the item prices (calculated by the backend)
+  items: (OrderItemRequest & {
+    rentalId: number;
+    endDate: string;          // startDate + months (clamped to month end)
+    pricePerDay: number;      // euro, the buggy's price when the order was placed
+    days: number;             // startDate..endDate
+    price: number;            // euro, pricePerDay × days rounded to cents (placeholder formula, TODO(pricing))
+  })[];
 }
 ```
 
@@ -272,6 +279,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
 - [x] Setting defaults (`13-settings-defaults`): `maxBufferDays` 112 and `maxRentalDays` 365 are written into `settings` when missing (`constants/settings.js`, read through `readSettings()` in `models/settings.js`), so "Overzicht Website", the cart and `POST /api/orders` all use the stored values. Restart the backend after pulling.
 - [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
+- [x] Rental price (`14-rental-price`, MySQL `02-rental-price`): `POST /api/orders` calculates each item's price itself from the buggy's stored `pricePerDay` (`constants/rental.js` → `rentalPrice`, same placeholder formula as the frontend: `pricePerDay × days`, rounded to cents) and stores it on the rental (`price_per_day`, `days`, `price`) plus the order total (`orders.total_price`). Prices sent by the client are ignored. The response includes them (see `Order`). Needed for the confirmation e-mail and to document the rental. Rentals made earlier, and the legacy `POST /api/rentals` (no period), have `NULL` prices. Restart the backend after pulling.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
@@ -299,9 +307,9 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 
 **Ask the client**
 - [ ] Should a buggy get its real `code` only once it is uitleenklaar? Today the code is generated on create, so a buggy entered at intake (status `te_herstellen`) already has its sticker code. One option: generate it on the first switch to `beschikbaar`.
-- [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them, and rentals don't use the price at all yet.
+- [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them; the stored rental price ignores `minimumPrice` for now.
 - [ ] Should "past met" follow type rules (onderstel ↔ draagmand/zitje)? Any pair is allowed now, including plooibuggy ↔ plooibuggy.
-- [ ] **Pricing formula for a rental period.** The cart now shows a placeholder total (`pricePerDay × days`) from `Frontend/src/lib/rental.ts` → `rentalPrice()`, marked `TODO(pricing)` (also in `Frontend/src/pages/CartPage`). Once the client gives the real formula (and how `minimumPrice` fits in): calculate it in `POST /api/orders`, store it on the rental, return a price per item plus an order total (update the contract), and maybe add `GET /api/price?buggyId&startDate&months` for the cart preview. **Then wire the frontend to the backend value** (`CartPage`, `rentalPrice`) and remove the placeholder.
+- [ ] **Pricing formula for a rental period.** The backend now calculates, stores and returns the price (see "Rental price" above), but with the same placeholder formula as the cart (`pricePerDay × days`): `Backend/src/constants/rental.js` and `Frontend/src/lib/rental.ts` → `rentalPrice()`, both marked `TODO(pricing)`. Once the client gives the real formula (and how `minimumPrice` fits in): change both together (or add `GET /api/price?buggyId&startDate&months` for the cart preview and remove the frontend copy). Note: the day count includes 29 February, unlike `rentalLength` for the max period.
 
 **Decide in the team**
 - [ ] `intakeId` is neither unique nor searchable. Confirmed: two buggies can share `INT-77`, and `?q=INT-77` finds nothing (`q` searches name, brand and model). Make it unique and add it to `q`?

@@ -133,6 +133,9 @@ export interface OrderRequest {
 export interface OrderItem extends OrderItemRequest {
   rentalId: number;
   endDate: string;            // startDate + months (computed by the backend)
+  pricePerDay: number;        // euro, the buggy's price when the order was placed
+  days: number;               // startDate..endDate
+  price: number;              // euro, calculated and stored by the backend (same formula as lib/rental.ts)
 }
 
 export interface Order {
@@ -140,5 +143,6 @@ export interface Order {
   contactName: string;
   email: string;
   phone: string;
+  totalPrice: number;         // euro, sum of the item prices (backend)
   items: OrderItem[];
 }

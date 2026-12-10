@@ -143,7 +143,14 @@ interface Order {
   contactName: string;
   email: string;
   phone: string;
-  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+  totalPrice: number;         // euro, sum of the item prices (calculated by the backend)
+  items: (OrderItemRequest & {
+    rentalId: number;
+    endDate: string;          // startDate + months (clamped to month end)
+    pricePerDay: number;      // euro, the buggy's price when the order was placed
+    days: number;             // startDate..endDate
+    price: number;            // euro, pricePerDay × days rounded to cents (placeholder formula, TODO(pricing))
+  })[];
 }
 ```
 

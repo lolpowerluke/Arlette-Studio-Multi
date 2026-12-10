@@ -84,6 +84,7 @@ Images are saved in `UPLOAD_DIR` and served at `/api/uploads/<file>`. The API re
 - **Brands and types** are admin-managed. Renaming one updates every buggy that uses it. You can't delete one while a buggy still uses it (409).
 - **"Past met"** (`compatibleWith`) works both ways: saving buggy A also updates buggy B.
 - **Rentals** check that the start date is at least `bufferDays` from today. Creating a rental does not yet set the buggy to `uitgeleend` (TODO in `controllers/rentals.js`).
+- **Prices** are calculated by the backend when an order is placed (`constants/rental.js` → `rentalPrice`, from the buggy's stored `pricePerDay`) and saved on each rental and on the order (`total_price`). The client never sends a price. The formula is still a placeholder (`TODO(pricing)`).
 
 ## Tests
 
