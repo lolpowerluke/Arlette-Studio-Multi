@@ -86,9 +86,9 @@ await db.transaction(async () => {
   }
 
   await db.run(`
-    INSERT INTO users (role, first_name, last_name, name, password_hash, photo)
-    VALUES ('admin', 'Gwen', 'Admin', 'Gwen Admin', ?, ?)
-  `, passwordHash, seedImage('admin'));
+    INSERT INTO users (role, first_name, last_name, email, password_hash, photo)
+    VALUES ('admin', 'Gwen', 'Admin', ?, ?, ?)
+  `, env.admin.email, passwordHash, seedImage('admin'));
 
   const volunteerIds = [];
   for (const [i, v] of volunteers.entries()) {

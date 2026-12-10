@@ -27,7 +27,7 @@ const input = (overrides = {}) => ({
 });
 
 before(async () => {
-  assert.equal((await admin.post('/api/login').send({ role: 'admin', name: 'Gwen Admin', password: 'secret' })).status, 200);
+  assert.equal((await admin.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' })).status, 200);
   assert.equal((await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' })).status, 200);
 });
 

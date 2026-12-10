@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             <h3>Vrijwilligers</h3>
             <p>Voornaam, achternaam, gemeente, een foto (als je die opgeeft) en je inlogcode.</p>
             <h3>Beheerders</h3>
-            <p>Voornaam, achternaam en een versleuteld wachtwoord.</p>
+            <p>Voornaam, achternaam, e-mailadres en een versleuteld wachtwoord.</p>
 
             <h2>Waarvoor en op welke basis?</h2>
             <ul>

@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import db from '../config/db.js';
 import ApiError from '../utils/ApiError.js';
-import { validate, isNonEmptyString } from '../utils/validate.js';
+import { validate, isNonEmptyString, isEmail } from '../utils/validate.js';
 import { serializeUser } from '../utils/serialize.js';
 
 function checkPassword(v) {
@@ -14,19 +14,19 @@ export async function create(req, res) {
   await validate(req.body, {
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
+    email: (v) => !isEmail(v?.trim?.()) && 'Geldig e-mailadres is verplicht',
     password: checkPassword,
   });
   const { firstName, lastName, password } = req.body;
-  // Login name is the full name
-  const name = `${firstName.trim()} ${lastName.trim()}`;
+  const email = req.body.email.trim().toLowerCase();
   const passwordHash = await bcrypt.hash(password, 12);
 
   // Check after hashing to avoid a race
-  if (await db.get('SELECT id FROM users WHERE name = ?', name)) {
-    throw new ApiError('CONFLICT', 'Er bestaat al een admin met deze naam');
+  if (await db.get('SELECT id FROM users WHERE email = ?', email)) {
+    throw new ApiError('CONFLICT', 'Dit e-mailadres is al in gebruik');
   }
   const { id } = await db.run(`
-    INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', ?, ?, ?, ?)
-  `, firstName.trim(), lastName.trim(), name, passwordHash);
+    INSERT INTO users (role, first_name, last_name, email, password_hash) VALUES ('admin', ?, ?, ?, ?)
+  `, firstName.trim(), lastName.trim(), email, passwordHash);
   res.status(201).json(serializeUser(await db.get('SELECT * FROM users WHERE id = ?', id)));
 }

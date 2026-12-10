@@ -40,6 +40,7 @@ const env = {
     dir: process.env.UPLOAD_DIR || "data/uploads",
   },
   admin: {
+    email: process.env.ADMIN_EMAIL || 'admin@example.com',
     password: process.env.ADMIN_PASSWORD,
   },
 };

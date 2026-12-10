@@ -9,7 +9,7 @@ import s from "./style.module.css";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
-  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setError("");
     try {
       if (role === "admin") {
-        await login({ role: "admin", name, password });
+        await login({ role: "admin", email, password });
       } else {
         await login({ role: "vrijwilliger", code });
       }
@@ -50,7 +50,7 @@ export default function LoginPage() {
         <div className={s.textInputs}>
           {role == "admin" ? (
             <>
-              <FormField label="Voor- en achternaam" name="name" value={name} onChange={(e) => setName(e.target.value)} />
+              <FormField label="E-mailadres" name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
               <FormField label="Wachtwoord" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
           ) : (

@@ -12,7 +12,7 @@ const buggy = (features) => ({
 });
 
 before(async () => {
-  await admin.post('/api/login').send({ role: 'admin', name: 'Gwen Admin', password: 'secret' });
+  await admin.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
 });
 

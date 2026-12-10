@@ -36,7 +36,7 @@ describe("api()", () => {
   it("serializes a json body with the JSON content type", async () => {
     const fetchMock = okFetch();
     vi.stubGlobal("fetch", fetchMock);
-    const payload = { role: "admin", name: "arlette", password: "geheim" };
+    const payload = { role: "admin", email: "arlette@example.com", password: "geheim" };
     await api("/api/login", { method: "POST", json: payload });
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect(init.headers).toMatchObject({ "Content-Type": "application/json" });

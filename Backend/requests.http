@@ -7,7 +7,7 @@ GET {{api}}/health
 POST {{api}}/login
 Content-Type: application/json
 
-{ "role": "admin", "name": "Gwen Admin", "password": "changeme" }
+{ "role": "admin", "email": "admin@example.com", "password": "changeme" }
 
 ### Login as volunteer
 POST {{api}}/login
@@ -186,4 +186,4 @@ DELETE {{api}}/volunteers/2
 POST {{api}}/admins
 Content-Type: application/json
 
-{ "firstName": "Kim", "lastName": "Maes", "password": "changeme" }
+{ "firstName": "Kim", "lastName": "Maes", "email": "kim@example.com", "password": "changeme" }

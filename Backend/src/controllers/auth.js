@@ -19,10 +19,10 @@ const badCredentials = () => new ApiError('UNAUTHENTICATED', 'Ongeldige inloggeg
 async function findUser(body) {
   if (body?.role === 'admin') {
     await validate(body, {
-      name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
+      email: (v) => !isNonEmptyString(v) && 'E-mailadres is verplicht',
       password: (v) => !isNonEmptyString(v) && 'Wachtwoord is verplicht',
     });
-    const user = await db.get("SELECT * FROM users WHERE role = 'admin' AND name = ?", body.name.trim());
+    const user = await db.get("SELECT * FROM users WHERE role = 'admin' AND email = ?", body.email.trim().toLowerCase());
     if (!user || !(await bcrypt.compare(body.password, user.password_hash))) throw badCredentials();
     return user;
   }
