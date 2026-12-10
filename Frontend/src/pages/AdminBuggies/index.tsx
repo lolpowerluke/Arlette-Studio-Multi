@@ -3,6 +3,7 @@ import { deleteBuggy, getBuggies } from "@/api";
 import type { Buggy } from "@/api/types";
 import AdminList from "@/components/AdminList";
 import BuggyCardAdmin from "@/components/BuggyCardAdmin";
+import BuggyCardAdminGrid from "@/components/BuggyCardAdminGrid";
 import FilterPanel from "@/components/FilterPanel";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
@@ -18,15 +19,28 @@ export default function AdminBuggies() {
   const { filters, setFilters, toggleValue, resetFilters } = useBuggyFilters();
   const filtersKey = JSON.stringify(filters);
 
-  const { data: fetched, error, loading, retry } = useApi(
-    () => getBuggies({ ...filters, all: true }),
-    [filtersKey],
+  const {
+    data: fetched,
+    error,
+    loading,
+    retry,
+  } = useApi(() => getBuggies({ ...filters, all: true }), [filtersKey]);
+  const buggies =
+    fetched?.filter((b) => matchesListFilters(b, filters)) ?? null;
+  const { data: allBuggies, retry: retryAll } = useApi(
+    () => getBuggies({ all: true }),
+    [],
   );
-  const buggies = fetched?.filter((b) => matchesListFilters(b, filters)) ?? null;
-  const { data: allBuggies, retry: retryAll } = useApi(() => getBuggies({ all: true }), []);
 
   // Own state: the URL value is trimmed, which would eat spaces while typing.
   const [search, setSearch] = useState(filters.q ?? "");
+  const [view, setView] = useState<"list" | "grid">(() =>
+    localStorage.getItem("adminBuggiesView") === "grid" ? "grid" : "list",
+  );
+  const changeView = (next: "list" | "grid"): void => {
+    setView(next);
+    localStorage.setItem("adminBuggiesView", next);
+  };
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const role = useAuth().user?.role ?? "technieker";
   const isAdmin = role === "admin";
@@ -69,28 +83,89 @@ export default function AdminBuggies() {
             title="Bestaande Buggy’s"
             addTo="/admin/buggies/nieuw"
             addLabel="Nieuwe buggy toevoegen"
+            grid={view === "grid"}
             toolbar={
-              <input
-                className={s.search}
-                type="search"
-                aria-label="Buggy's opzoeken"
-                placeholder="Buggy's Opzoeken"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setFilters({ q: e.target.value.trim() || undefined });
-                }}
-              />
+              <div className={s.toolbar}>
+                <input
+                  className={s.search}
+                  type="search"
+                  aria-label="Buggy's opzoeken"
+                  placeholder="Buggy's Opzoeken"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setFilters({ q: e.target.value.trim() || undefined });
+                  }}
+                />
+                <div
+                  className={s.viewToggle}
+                  role="group"
+                  aria-label="Weergave"
+                >
+                  <button
+                    type="button"
+                    className={view === "list" ? s.active : ""}
+                    aria-pressed={view === "list"}
+                    aria-label="Lijstweergave"
+                    onClick={() => changeView("list")}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="4" width="18" height="4" rx="1" />
+                      <rect x="3" y="10" width="18" height="4" rx="1" />
+                      <rect x="3" y="16" width="18" height="4" rx="1" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className={view === "grid" ? s.active : ""}
+                    aria-pressed={view === "grid"}
+                    aria-label="Rasterweergave"
+                    onClick={() => changeView("grid")}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="8" height="8" rx="1" />
+                      <rect x="13" y="3" width="8" height="8" rx="1" />
+                      <rect x="3" y="13" width="8" height="8" rx="1" />
+                      <rect x="13" y="13" width="8" height="8" rx="1" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             }
             loading={loading}
             error={error ?? deleteError}
             emptyText={
-              buggies?.length === 0 ? (allBuggies?.length ? "Geen buggy's gevonden." : "Nog geen buggy's.") : null
+              buggies?.length === 0
+                ? allBuggies?.length
+                  ? "Geen buggy's gevonden."
+                  : "Nog geen buggy's."
+                : null
             }
           >
-            {buggies?.map((buggy) => (
-              <BuggyCardAdmin key={buggy.id} buggy={buggy} onDelete={isAdmin ? () => void remove(buggy) : undefined} />
-            ))}
+            {buggies?.map((buggy) => {
+              const onDelete = isAdmin ? () => void remove(buggy) : undefined;
+              return view === "grid" ? (
+                <BuggyCardAdminGrid
+                  key={buggy.id}
+                  buggy={buggy}
+                  onDelete={onDelete}
+                />
+              ) : (
+                <BuggyCardAdmin
+                  key={buggy.id}
+                  buggy={buggy}
+                  onDelete={onDelete}
+                />
+              );
+            })}
           </AdminList>
         </div>
       </Container>
