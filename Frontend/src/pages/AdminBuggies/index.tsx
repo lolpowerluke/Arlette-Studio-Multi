@@ -7,6 +7,7 @@ import FilterPanel from "@/components/FilterPanel";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
+import { useAuth } from "@/context/AuthContext";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
 import { matchesListFilters } from "@/lib/filters";
 import { errorMessage } from "@/lib/errors";
@@ -27,6 +28,7 @@ export default function AdminBuggies() {
   // Own state: the URL value is trimmed, which would eat spaces while typing.
   const [search, setSearch] = useState(filters.q ?? "");
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const isAdmin = useAuth().user?.role === "admin";
   const remove = async (buggy: Buggy): Promise<void> => {
     if (!window.confirm(`Buggy "${buggy.name}" verwijderen?`)) return;
     setDeleteError(null);
@@ -86,7 +88,7 @@ export default function AdminBuggies() {
             }
           >
             {buggies?.map((buggy) => (
-              <BuggyCardAdmin key={buggy.id} buggy={buggy} onDelete={() => void remove(buggy)} />
+              <BuggyCardAdmin key={buggy.id} buggy={buggy} onDelete={isAdmin ? () => void remove(buggy) : undefined} />
             ))}
           </AdminList>
         </div>

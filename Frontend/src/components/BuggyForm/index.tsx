@@ -24,6 +24,7 @@ import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import ImageAlbum from "@/components/ImageAlbum";
 import { useApi } from "@/hooks/useApi";
+import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
 import {
   colorLabels,
@@ -90,6 +91,8 @@ interface Props {
  */
 export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const navigate = useNavigate();
+  // A technieker can't set prices, add brands or delete buggies (the backend enforces it too)
+  const isAdmin = useAuth().user?.role === "admin";
   const [input, setInput] = useState<BuggyInput>(
     buggy ? toInput(buggy) : EMPTY_INPUT,
   );
@@ -270,6 +273,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             min={minimumPrice}
             step="0.01"
             required
+            disabled={!isAdmin}
+            title={isAdmin ? undefined : "Alleen een admin kan de prijs aanpassen"}
             value={input.pricePerDay}
             error={fieldErrors.pricePerDay}
             onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
@@ -330,7 +335,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
                         {brand}
                       </option>
                   ))}
-                  <option value="__custom__">+ Nieuw merk toevoegen…</option>
+                  {isAdmin && <option value="__custom__">+ Nieuw merk toevoegen…</option>}
                 </select>
             )}
             {(brandError ?? fieldErrors.brand) && (
@@ -503,7 +508,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
               Annuleren
             </button>
-            {mode === "edit" && buggy && (
+            {isAdmin && mode === "edit" && buggy && (
               <button className={s.delete} type="button" onClick={() => void remove()}>
                 Verwijderen
               </button>

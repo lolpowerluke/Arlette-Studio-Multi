@@ -23,6 +23,10 @@ await db.run(`
   VALUES ('admin', 'Gwen', 'Admin', 'gwen@example.com', ?)
 `, await bcrypt.hash('secret', 4));
 await db.run(`
+  INSERT INTO users (role, first_name, last_name, email, password_hash)
+  VALUES ('technieker', 'Jens', 'Tech', 'jens@example.com', ?)
+`, await bcrypt.hash('secret', 4));
+await db.run(`
   INSERT INTO users (role, first_name, last_name, code) VALUES ('vrijwilliger', 'Jan', 'Allen', '075647')
 `);
 

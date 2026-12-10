@@ -2,6 +2,7 @@ import db from '../config/db.js';
 import { validate, isHexColor } from '../utils/validate.js';
 import { getSetting, readSettings, setSetting } from '../models/settings.js';
 import { BUGGY_STATUSES } from '../constants/buggy.js';
+import { ROLES } from '../constants/roles.js';
 import { toCents, toEuros } from '../utils/money.js';
 
 const THEME_KEYS = [
@@ -14,22 +15,20 @@ const THEME_KEYS = [
   'accent2',
 ];
 
+// Buggy counts per status for all staff; account counts only for admins
 export async function dashboard(req, res) {
-  // "Used" = has logged in or made a rental
-  const volunteers = await db.get(`
-    SELECT
-      COUNT(*) AS total,
-      SUM(EXISTS (SELECT 1 FROM sessions WHERE user_id = users.id)
-        OR EXISTS (SELECT 1 FROM rentals WHERE volunteer_id = users.id)) AS used
-    FROM users WHERE role = 'vrijwilliger'
-  `);
-
   const buggies = Object.fromEntries(BUGGY_STATUSES.map((s) => [s, 0]));
   for (const { status, count } of await db.all('SELECT status, COUNT(*) AS count FROM buggies GROUP BY status')) {
     buggies[status] = Number(count);
   }
 
-  res.json({ volunteers: { used: Number(volunteers.used ?? 0), total: Number(volunteers.total) }, buggies });
+  if (req.user.role !== 'admin') return res.json({ buggies });
+
+  const accounts = Object.fromEntries(ROLES.map((r) => [r, 0]));
+  for (const { role, count } of await db.all('SELECT role, COUNT(*) AS count FROM users GROUP BY role')) {
+    accounts[role] = Number(count);
+  }
+  res.json({ buggies, accounts });
 }
 
 export async function getSettings(req, res) {

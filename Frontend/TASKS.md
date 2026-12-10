@@ -102,7 +102,7 @@ interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 }
 
 interface DashboardStats {
-  volunteers: { used: number; total: number };   // "Gebruikte Accounts: 10 / Totaal aantal: 20"
+  accounts?: Record<Role, number>;              // admins only: number of accounts per role
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
@@ -165,7 +165,7 @@ interface Order {
 | PUT | `/api/theme` | admin | `Theme` | `Theme` |
 | GET | `/api/settings` | any | – | `Settings` |
 | PUT | `/api/settings` | admin | `Settings` | `Settings` |
-| GET | `/api/dashboard` | admin | – | `DashboardStats` |
+| GET | `/api/dashboard` | admin, technieker | – | `DashboardStats` |
 | GET | `/api/buggies` | any | – query below | `Buggy[]` |
 | GET | `/api/buggies/:id` | any | – | `Buggy` |
 | GET | `/api/buggies/:id/related` | any | – | `Buggy[]` (max 4, "Zie ook" / "Bekijk ook") |
@@ -175,7 +175,8 @@ interface Order {
 | PUT | `/api/brands/:id` | admin | `{ name }` | `Brand` (also renames it on every buggy) |
 | DELETE | `/api/brands/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin | `BuggyInput` | `201` `Buggy` |
-| PUT | `/api/buggies/:id` | admin | `BuggyInput` | `Buggy` |
+| PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
+| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 if uitgeleend |
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
@@ -193,7 +194,7 @@ interface Order {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
-| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
+| POST | `/api/admins` | admin | `AdminInput` (optional `role`: admin \| technieker) | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.

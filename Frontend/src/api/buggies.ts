@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, FeatureId } from "./types";
+import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, BuggyTypeEntry, FeatureId } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
@@ -68,6 +68,15 @@ export function createBuggy(input: BuggyInput): Promise<Buggy> {
 
 export function updateBuggy(id: number, input: BuggyInput): Promise<Buggy> {
   return api<Buggy>(`/api/buggies/${id}`, { method: "PUT", json: input });
+}
+
+/** Quick status change from the dashboard's repair list (admin, technieker). */
+export function setBuggyStatus(id: number, status: BuggyStatus): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/status`, { method: "PATCH", json: { status } });
+}
+
+export function getBuggyTypes(): Promise<BuggyTypeEntry[]> {
+  return api<BuggyTypeEntry[]>("/api/buggy-types");
 }
 
 export function deleteBuggy(id: number): Promise<void> {

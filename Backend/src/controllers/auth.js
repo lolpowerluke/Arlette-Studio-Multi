@@ -6,6 +6,7 @@ import { validate, isNonEmptyString } from '../utils/validate.js';
 import { serializeUser } from '../utils/serialize.js';
 import { createSession, deleteSession, SESSION_DAYS } from '../models/sessions.js';
 import { readSid } from '../middleware/auth.js';
+import { STAFF_ROLES } from '../constants/roles.js';
 
 const cookieOptions = {
   httpOnly: true,
@@ -17,12 +18,16 @@ const cookieOptions = {
 const badCredentials = () => new ApiError('UNAUTHENTICATED', 'Ongeldige inloggegevens');
 
 async function findUser(body) {
-  if (body?.role === 'admin') {
+  // Admins and techniekers share the email login; the account decides the role
+  if (STAFF_ROLES.includes(body?.role)) {
     await validate(body, {
       email: (v) => !isNonEmptyString(v) && 'E-mailadres is verplicht',
       password: (v) => !isNonEmptyString(v) && 'Wachtwoord is verplicht',
     });
-    const user = await db.get("SELECT * FROM users WHERE role = 'admin' AND email = ?", body.email.trim().toLowerCase());
+    const user = await db.get(
+      "SELECT * FROM users WHERE role IN ('admin', 'technieker') AND email = ?",
+      body.email.trim().toLowerCase(),
+    );
     if (!user || !(await bcrypt.compare(body.password, user.password_hash))) throw badCredentials();
     return user;
   }
@@ -36,7 +41,7 @@ async function findUser(body) {
     return user;
   }
 
-  throw ApiError.validation({ role: 'Rol moet admin of vrijwilliger zijn' });
+  throw ApiError.validation({ role: 'Rol moet admin, technieker of vrijwilliger zijn' });
 }
 
 export async function login(req, res) {

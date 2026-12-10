@@ -7,7 +7,8 @@ import s from "./style.module.css";
 
 interface Props {
   buggy: Buggy;
-  onDelete: () => void;
+  /** Omit to hide the delete button (technieker). */
+  onDelete?: () => void;
 }
 
 /** Admin overview row ("BuggyCardAdm" in Figma). */
@@ -42,11 +43,13 @@ export default function BuggyCardAdmin({ buggy, onDelete }: Props) {
               <path d="M3 17.2V21h3.8L17.8 10 14 6.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z" />
             </svg>
           </Link>
+          {onDelete && (
           <button className={`${s.icon} ${s.delete}`} type="button" onClick={onDelete} aria-label={`${title} verwijderen`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 4 20 20M20 4 4 20" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
           </button>
+          )}
         </div>
       </div>
       <div className={s.bottom}>
