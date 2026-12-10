@@ -184,3 +184,15 @@ POST {{api}}/admins
 Content-Type: application/json
 
 { "firstName": "Kim", "lastName": "Maes", "email": "kim@example.com", "password": "changeme" }
+
+### List admins and techniekers
+GET {{api}}/admins
+
+### Edit an admin or technieker (password optional; a new password or role logs them out)
+PUT {{api}}/admins/2
+Content-Type: application/json
+
+{ "role": "technieker", "firstName": "Kim", "lastName": "Maes", "email": "kim@example.com", "password": "nieuwwachtwoord" }
+
+### Delete an admin or technieker (not yourself)
+DELETE {{api}}/admins/2

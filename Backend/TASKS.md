@@ -107,6 +107,7 @@ interface Volunteer {
 type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
 type AdminInput = { role?: StaffRole; firstName: string; lastName: string; email: string; password: string }; // password 8+ chars; role defaults to admin
+type StaffAccountInput = { role: StaffRole; firstName: string; lastName: string; email: string; password?: string }; // PUT: password left out = unchanged
 
 interface Settings {
   bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
@@ -236,6 +237,8 @@ interface Order {
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
 | GET | `/api/admins` | admin | – | `StaffAccount[]`: every admin and technieker, by role then name (account overview) |
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `email` is taken |
+| PUT | `/api/admins/:id` | admin | `StaffAccountInput` | `StaffAccount`. 404 unless admin/technieker; 409 for your own role or a taken `email`. A new password or role deletes that account's other sessions |
+| DELETE | `/api/admins/:id` | admin | – | `204`. 404 unless admin/technieker; 409 for yourself. Sessions go with it; their rentals and orders keep `volunteer_id = NULL` |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name, brand, model, code, intake ID, or `#id`) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `all=true` (staff only: every status, for the admin buggy list; otherwise only `beschikbaar` is returned) · `isNew=true|false`.
@@ -346,7 +349,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### 9. Open issues (accounts)
 - [x] ~~**Decide:** `/api/uploads` is public.~~ It is behind `requireAuth` + `canSeeUpload` now (`src/routes/index.js:23`).
-- [ ] Admins and techniekers can be created and listed (`GET /api/admins`), but not edited or deleted. A lost password or departed admin now needs a manual database change.
+- [x] `PUT`/`DELETE /api/admins/:id` (December 2026): edit name, email, role and password; delete. You can't change your own role or delete yourself, which also keeps the last admin. Tests: `test/staff-accounts.test.js` (one admin login for the file, because of the login rate limit).
 - [ ] `POST /api/admins`: a simultaneous duplicate `email` returns `INTERNAL` instead of `CONFLICT` (`controllers/admins.js` checks, then inserts without catching the unique error; the column still refuses it).
 - [ ] Dead code, remove or use: `SESSION_SECRET` (never read). (`setBuggyStatus` is used again by orders.)
 
@@ -369,6 +372,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 **Bugs / cleanup**
 - [x] `pnpm seed` uses `Maxi Cosi`, same as the default list.
 - [ ] `syncCompatible` reads every buggy on each save. That's fine for this data set, but worth knowing.
+- [ ] Brand `short`: `controllers/brands.js` accepts 1–3 characters (`/^[a-zA-Z0-9]{1,3}$/`), while its own message and the contract say exactly 3. `AB` gives a 7-character code. Decide: regex `{3}` or change the wording.
 
 **Needs testing**
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.

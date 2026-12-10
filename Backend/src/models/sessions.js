@@ -21,3 +21,8 @@ export function findSessionUser(id) {
 export function deleteSession(id) {
   return db.run('DELETE FROM sessions WHERE id = ?', id);
 }
+
+/** Logs a user out everywhere, except the session in `keepId` (the one making the request). */
+export function deleteUserSessions(userId, keepId = '') {
+  return db.run('DELETE FROM sessions WHERE user_id = ? AND id <> ?', userId, keepId);
+}

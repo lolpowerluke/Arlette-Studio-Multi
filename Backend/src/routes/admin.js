@@ -15,5 +15,7 @@ router.put('/settings', isAdmin, admin.updateSettings);
 router.get('/dashboard', isStaff, admin.dashboard);
 router.get('/admins', isAdmin, admins.list);
 router.post('/admins', isAdmin, admins.create);
+router.put('/admins/:id', isAdmin, admins.update);
+router.delete('/admins/:id', isAdmin, admins.remove);
 
 export default router;

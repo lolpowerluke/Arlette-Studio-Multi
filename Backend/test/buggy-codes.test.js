@@ -33,6 +33,19 @@ test('brand short is derived when missing and must be unique', async () => {
   assert.equal((await admin.post('/api/brands').send({ name: 'Q', short: 'TOOLONG' })).status, 400);
 });
 
+test('brand PUT keeps, changes or refuses the short', async () => {
+  const brand = (await admin.post('/api/brands').send({ name: 'Putmerk', short: 'PUT' })).body;
+  const other = (await admin.post('/api/brands').send({ name: 'Andermerk', short: 'AND' })).body;
+  const put = (body) => admin.put(`/api/brands/${brand.id}`).send(body);
+
+  assert.equal((await put({ name: 'Putmerk 2' })).body.short, 'PUT');
+  assert.equal((await put({ name: 'Putmerk 2', short: 'PUT' })).status, 200);
+  assert.equal((await put({ name: 'Putmerk 2', short: 'xyz' })).body.short, 'XYZ');
+  const taken = await put({ name: 'Putmerk 2', short: other.short });
+  assert.equal(taken.status, 400);
+  assert.ok(taken.body.error.fields.short);
+});
+
 test('types are managed like brands', async () => {
   const type = (await admin.post('/api/buggy-types').send({ name: 'Wandelwagen' })).body;
   assert.equal(type.prefix, 'WA');

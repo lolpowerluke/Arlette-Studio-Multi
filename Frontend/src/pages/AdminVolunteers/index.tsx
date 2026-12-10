@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Outlet, useSearchParams } from "react-router-dom";
-import { deleteVolunteer, getStaffAccounts, getVolunteers } from "@/api";
+import { deleteStaffAccount, deleteVolunteer, getStaffAccounts, getVolunteers } from "@/api";
 import type { Role, StaffAccount, StaffRole, Volunteer } from "@/api/types";
 import AdminList from "@/components/AdminList";
 import AdminRow from "@/components/AdminRow";
@@ -10,12 +10,14 @@ import Container from "@/components/Container";
 import PageHeading from "@/components/PageHeading";
 import SegmentedControl from "@/components/SegmentedControl";
 import { useApi } from "@/hooks/useApi";
+import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
 /** For the add/edit dialogs rendered in the Outlet. */
 export interface AccountsContext {
   volunteers: Volunteer[] | null;
+  staff: StaffAccount[] | null;
   reload: () => void;
 }
 
@@ -36,12 +38,14 @@ const STAFF_SECTIONS: { role: StaffRole; title: string; empty: string }[] = [
 
 /**
  * "Overzicht Accounts" (admin only): admins, techniekers and vrijwilligers.
- * Admin and technieker accounts can be created here but not yet changed or deleted (see TASKS.md).
+ * Every account can be created, changed and deleted here; an admin can't delete their own account.
  */
 export default function AdminVolunteers() {
   const volunteers = useApi(() => getVolunteers(), []);
   const staff = useApi(() => getStaffAccounts(), []);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [staffError, setStaffError] = useState<string | null>(null);
+  const me = useAuth().user;
   // In the URL, so the dashboard can link to one role and the filter survives the add/edit dialogs
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.find((f) => f.value === params.get("rol"))?.value ?? "alle";
@@ -64,6 +68,17 @@ export default function AdminVolunteers() {
       volunteers.retry();
     } catch (err) {
       setDeleteError(errorMessage(err));
+    }
+  };
+
+  const removeStaff = async (account: StaffAccount): Promise<void> => {
+    if (!window.confirm(`Account van ${account.firstName} ${account.lastName} verwijderen?`)) return;
+    setStaffError(null);
+    try {
+      await deleteStaffAccount(account.id);
+      staff.retry();
+    } catch (err) {
+      setStaffError(errorMessage(err));
     }
   };
 
@@ -106,7 +121,7 @@ export default function AdminVolunteers() {
             addTo={filter === role ? addTo : undefined}
             addLabel="Account aanmaken"
             loading={staff.loading}
-            error={staff.error}
+            error={staff.error ?? staffError}
             emptyText={ofRole(role)?.length === 0 ? empty : null}
           >
             {ofRole(role)?.map((account) => (
@@ -114,6 +129,8 @@ export default function AdminVolunteers() {
                 key={account.id}
                 media={<Avatar className={s.avatar} src={null} />}
                 title={`${account.firstName} ${account.lastName}`}
+                editTo={`/admin/vrijwilligers/medewerker/${account.id}${params.size ? `?${params}` : ""}`}
+                onDelete={account.id === me?.id ? undefined : () => void removeStaff(account)}
               >
                 <p>E-mailadres: {account.email}</p>
               </AdminRow>
@@ -121,7 +138,7 @@ export default function AdminVolunteers() {
           </AdminList>
         ))}
 
-        <Outlet context={{ volunteers: volunteers.data, reload } satisfies AccountsContext} />
+        <Outlet context={{ volunteers: volunteers.data, staff: staff.data, reload } satisfies AccountsContext} />
       </Container>
     </main>
   );

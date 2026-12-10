@@ -107,6 +107,7 @@ interface Volunteer {
 type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
 type AdminInput = { role?: StaffRole; firstName: string; lastName: string; email: string; password: string }; // password 8+ chars; role defaults to admin
+type StaffAccountInput = { role: StaffRole; firstName: string; lastName: string; email: string; password?: string }; // PUT: password left out = unchanged
 
 interface Settings {
   bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
@@ -236,6 +237,8 @@ interface Order {
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
 | GET | `/api/admins` | admin | – | `StaffAccount[]`: every admin and technieker, by role then name (account overview) |
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `email` is taken |
+| PUT | `/api/admins/:id` | admin | `StaffAccountInput` | `StaffAccount`. 404 unless admin/technieker; 409 for your own role or a taken `email`. A new password or role deletes that account's other sessions |
+| DELETE | `/api/admins/:id` | admin | – | `204`. 404 unless admin/technieker; 409 for yourself. Sessions go with it; their rentals and orders keep `volunteer_id = NULL` |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name, brand, model, code, intake ID, or `#id`) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `all=true` (staff only: every status, for the admin buggy list; otherwise only `beschikbaar` is returned) · `isNew=true|false`.
@@ -344,7 +347,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] Werkplaats (`pages/Workshop`): rentals move one step at a time; inspection starts with repair and cleaning ticked ("not done"); a technieker proposes scrapping, an admin confirms, rejects or undoes it. The buggy form only offers beschikbaar / te herstellen / in reparatie; other statuses link to the werkplaats.
 - [x] Technieker: no catalogue, cart or volunteers routes; the price field is hidden (the backend leaves `pricePerDay` and `minimumPrice` out).
 - [x] `/admin/vrijwilligers` is "Overzicht Accounts" (admin only): Vrijwilligers (add, edit, delete), Admins and Techniekers (read-only, `GET /api/admins`), so the dashboard's "Alle accounts" link shows every account. A filter (Alle / Vrijwilligers / Admins / Techniekers, `?rol=`) shows one role; the dashboard's role names link to it, and the add/edit dialogs keep it ("Account aanmaken" preselects that role). Removed: `VolunteerCard`'s read-only `editable` mode (techniekers no longer see volunteers).
-- [ ] Editing or deleting admin and technieker accounts (no endpoint yet).
+- [x] Editing or deleting admin and technieker accounts: pencil opens `/admin/vrijwilligers/medewerker/:id` (`pages/StaffEdit`, `AccountForm` with `staff`): name, email, role (not your own), new password (optional). Delete on every staff row except your own.
 - [ ] No Figma frame for the Werkplaats yet: ask the designer.
 
 ### 4. Polish
@@ -374,7 +377,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] **Designer:** the Admin account form has no Figma frame; it reuses the vrijwilliger dialog.
 - [ ] **Designer:** the edit frame (208:15153) says "Account Toevoegen"; the app says "Opslaan".
 - [ ] **Decide:** Gemeente is optional, because existing accounts have none.
-- [ ] Admins and techniekers are listed (read-only), but cannot be edited or deleted (backend endpoints are missing too).
+- [x] Admins and techniekers can be edited and deleted (`PUT`/`DELETE /api/admins/:id`).
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
 - [x] `npm run build` failed when npm's script shell is PowerShell 5 (`&&`). Fixed: `prebuild` runs `tsc -b`, `build` runs `vite build`.
 - [x] Dead code removed (December 2026): `CtaBanner`, `--bg-blue`, `public/assets/` `Header1.svg`, `full_logo.svg`, `VrijwilligerIcon.png`. (`Header2.svg` was already gone.)
@@ -419,7 +422,8 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 - [x] `includeLent` removed from `api/buggies.ts`, `lib/filters.ts` and the commented FilterPanel toggle (backend ignored it).
 
 **Tests**
-- [ ] No component tests for `BuggyForm`, `BrandManager` or the "In herstel" grouping in `FilterPanel`. Only the labels are unit-tested.
+- [ ] No component tests for `BuggyForm`, `NamedListManager`, `FeatureManager` or `AccountForm` (needs `@testing-library/react` + jsdom). The "In herstel" count is unit-tested (`lib/filters.test.ts`), and `src/api/endpoints.test.ts` pins url, method and body of the brand, type, feature and staff-account endpoints.
+- [ ] After an admin edits their own name, the header still shows the old name until reload (`AuthContext` user is not refreshed).
 
 ### Open issues (passport)
 The passport is the inspection sheet for a buggy that comes back from a rental (`pages/BuggyPassport`, checklists in `lib/passport.ts`, route `/admin/buggies/:id/paspoort`), added December 2026 on `f/buggy-passport-checklist`. Checked in the browser as admin: all four types, the print-only view (print rules applied on screen) and the "Paspoort Openen" links.

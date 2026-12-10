@@ -83,6 +83,9 @@ export interface StaffAccount extends User {
 
 export type AdminInput = { role?: StaffRole; firstName: string; lastName: string; email: string; password: string }; // password 8+ chars; role defaults to admin
 
+/** PUT /api/admins/:id. password left out = unchanged; a new password or role logs the account out. */
+export type StaffAccountInput = { role: StaffRole; firstName: string; lastName: string; email: string; password?: string };
+
 export interface BelowMinimumBuggy {
   id: number;
   code: string;

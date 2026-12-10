@@ -37,6 +37,7 @@ const BuggyPassport = lazy(() => import("./pages/BuggyPassport"));
 const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
 const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
 const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
+const StaffEdit = lazy(() => import("./pages/StaffEdit"));
 const CatalogData = lazy(() => import("./pages/CatalogData"));
 const Workshop = lazy(() => import("./pages/Workshop"));
 
@@ -120,6 +121,7 @@ function AppRoutes() {
                   {/* dialogs over the overview */}
                   <Route path="nieuw" element={page(VolunteerAdd)} />
                   <Route path=":id" element={page(VolunteerEdit)} />
+                  <Route path="medewerker/:id" element={page(StaffEdit)} />
                 </Route>
               </Route>
             </Route>
