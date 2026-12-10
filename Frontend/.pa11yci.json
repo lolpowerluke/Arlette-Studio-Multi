@@ -1,0 +1,13 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "runners": ["axe", "htmlcs"],
+    "timeout": 30000,
+    "wait": 1000
+  },
+  "urls": [
+    "http://localhost:5173/login",
+    "http://localhost:5173/privacy",
+    "http://localhost:5173/bestaat-niet"
+  ]
+}
