@@ -7,29 +7,38 @@
     text-decoration: none;
     box-sizing: border-box;
     padding: 0 30px;
-    border: none;
+    border: 2px solid transparent; /* reserve border space so hover doesn't shift content */
     cursor: pointer;
     width: 160px;
     height: 48px;
     border-radius: 100px;
     background-color: var(--button-bg);
     color: var(--button-txt);
-    scale: .94;
-    animation: scale .2s ease-in-out;
+    scale: 1;
+    transition:
+        scale 180ms cubic-bezier(.2, .8, .2, 1),
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
 }
 
 .btn:hover {
     background-color: var(--button-hover-bg);
     color: var(--button-hover-txt);
-    border: 2px solid var(--button-hover-border);
-    scale: 1;
+    border-color: var(--button-hover-border);
+    scale: 1.03;
 }
 
 .btn:active {
     background-color: var(--button-active-bg);
     color: var(--button-active-txt);
     border-color: var(--button-active-border);
-    scale: .94;
+    scale: .97;
+    transition-duration: 80ms; /* snappy press, smooth release */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
 }
 
 
