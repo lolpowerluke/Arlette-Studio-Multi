@@ -89,3 +89,28 @@ describe('brands', () => {
     assert.equal((await admin.delete(`/api/brands/${brand.id}`)).status, 204);
   });
 });
+
+describe('minimum price', () => {
+  const settings = { bufferDays: 0, maxBufferDays: 112, maxRentalDays: 365 };
+
+  test('lists, then raises buggies below a new minimum; rejects lower prices', async () => {
+    const { body: cheap } = await admin.post('/api/buggies').send(input({ pricePerDay: 0.25 }));
+
+    const check = await admin.get('/api/settings/below-minimum-price?price=1');
+    assert.equal(check.status, 200);
+    assert.ok(check.body.some((b) => b.id === cheap.id));
+
+    assert.equal((await admin.put('/api/settings').send({ ...settings, minimumPrice: 1 })).status, 200);
+    assert.equal((await admin.get(`/api/buggies/${cheap.id}`)).body.pricePerDay, 1);
+
+    const low = await admin.post('/api/buggies').send(input({ pricePerDay: 0.5 }));
+    assert.equal(low.status, 400);
+    assert.ok(low.body.error.fields.pricePerDay);
+
+    await admin.put('/api/settings').send({ ...settings, minimumPrice: 0 });
+  });
+
+  test('check endpoint is admin only', async () => {
+    assert.equal((await volunteer.get('/api/settings/below-minimum-price?price=1')).status, 403);
+  });
+});

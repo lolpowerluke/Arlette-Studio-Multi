@@ -7,6 +7,7 @@ import { findBrandByName } from '../models/brands.js';
 import { findTypeByName } from '../models/types.js';
 import { isFeatureIdList } from '../models/features.js';
 import * as Buggies from '../models/buggies.js';
+import { readSettings } from '../models/settings.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
 
 const isAdmin = (req) => req.user.role === 'admin';
@@ -44,7 +45,11 @@ async function validateInput(body, id) {
     compatibleWith: async (v) =>
       !(Array.isArray(v) && v.every((x) => Number.isInteger(x) && x !== id) &&
         (await Buggies.existingIds([...new Set(v)])).length === new Set(v).size) && 'Ongeldige "past met" selectie',
-    pricePerDay: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
+    pricePerDay: async (v) => {
+      const { minimumPrice } = await readSettings();
+      return !(typeof v === 'number' && Number.isFinite(v) && v >= minimumPrice) &&
+        `Prijs moet minstens € ${minimumPrice.toFixed(2)} zijn`;
+    },
     description: (v) => !isOptionalString(v) && 'Ongeldige omschrijving',
     status: (v) => !BUGGY_STATUSES.includes(v) && 'Ongeldige status',
     zone: (v) => !isNonEmptyString(v) && 'Zone is verplicht',

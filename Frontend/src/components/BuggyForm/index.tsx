@@ -267,7 +267,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
           <FormField
             label="Prijs per dag (€)"
             type="number"
-            min={0}
+            min={minimumPrice}
             step="0.01"
             required
             value={input.pricePerDay}

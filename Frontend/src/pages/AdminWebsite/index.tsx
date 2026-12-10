@@ -11,6 +11,7 @@ import type { BelowMinimumBuggy, Settings, Theme } from "@/api/types";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
+import Modal from "@/components/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
@@ -86,14 +87,17 @@ export default function AdminWebsite() {
       loadedTheme !== null &&
       JSON.stringify(theme) !== JSON.stringify(loadedTheme));
 
-  const save = async (e: SyntheticEvent): Promise<void> => {
+  const [confirming, setConfirming] = useState(false);
+
+  const submit = (e: SyntheticEvent): void => {
     e.preventDefault();
+    if (affected.length) setConfirming(true);
+    else void save();
+  };
+
+  const save = async (): Promise<void> => {
+    setConfirming(false);
     if (!settings || !theme) return;
-    if (
-      affected.length &&
-      !window.confirm(`${affected.length} buggy('s) worden verhoogd naar € ${settings.minimumPrice.toFixed(2)} per dag. Doorgaan?`)
-    )
-      return;
     setSaving(true);
     setGeneralError(null);
     setSaved(false);
@@ -131,7 +135,7 @@ export default function AdminWebsite() {
         {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
         {settings && theme && (
-          <form className={s.form} onSubmit={(e) => void save(e)}>
+          <form className={s.form} onSubmit={submit}>
             <fieldset className={s.section}>
               <legend>Instellingen</legend>
               <FormField
@@ -159,18 +163,6 @@ export default function AdminWebsite() {
                 value={settings.minimumPrice}
                 onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
               />
-              {affected.length > 0 && (
-                <div className={s.warning} role="status">
-                  <p>Deze buggies zitten onder de nieuwe minimumprijs en worden verhoogd bij opslaan:</p>
-                  <ul>
-                    {affected.map((b) => (
-                      <li key={b.id}>
-                        {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
               <FormField
                 label="Max huurtermijn (dagen)"
                 type="number"
@@ -214,6 +206,33 @@ export default function AdminWebsite() {
               </button>
             </div>
           </form>
+        )}
+
+        {confirming && settings && (
+          <Modal title="Buggyprijzen verhogen" onClose={() => setConfirming(false)}>
+            <div className={s.danger} role="alert">
+              <p>
+                <strong>Let op:</strong> {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
+                Bij opslaan wordt hun prijs per dag verhoogd naar € {settings.minimumPrice.toFixed(2)}.
+                Dit kan niet ongedaan gemaakt worden.
+              </p>
+            </div>
+            <ul className={s.affected}>
+              {affected.map((b) => (
+                <li key={b.id}>
+                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {settings.minimumPrice.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+            <div className={s.actions}>
+              <button className={`btn ${s.dangerButton}`} type="button" onClick={() => void save()}>
+                Prijzen verhogen en opslaan
+              </button>
+              <button className="btn btnOutline" type="button" onClick={() => setConfirming(false)}>
+                Annuleren
+              </button>
+            </div>
+          </Modal>
         )}
 
         <BrandManager />
