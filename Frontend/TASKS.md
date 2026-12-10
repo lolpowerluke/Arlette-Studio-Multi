@@ -465,7 +465,7 @@ Correction (December 2026): this used to say there were no third-party fonts, bu
 - [ ] Organisation details for the footer and privacy page (`Frontend/src/lib/organisation.ts`): legal form, registered office, ondernemingsnummer and RPR (required on a legal person's website, WVV art. 2:20), contact email for privacy requests, name of the host. Until filled in, the privacy page shows yellow "nog in te vullen" marks.
 - [ ] Confirm the legal basis on the privacy page (we wrote art. 6.1.b for rentals, 6.1.f for accounts) and the retention period.
 - [ ] Do families need a printed version of the privacy notice? Volunteers fill in the form for them; right now the cart only tells the volunteer to inform the family and links to `/privacy`.
-- [ ] No confirmation email is sent (there is no mailer). The cart and confirmation page no longer promise one; if a mailer is added, restore that copy and add the mail provider to the privacy page as a processor.
+- [x] Mails (December 2026): nodemailer over SMTP (Combell mailprotect, same processor as the host). The confirmation page promises the mail again and the privacy page says who gets which mail. Babytheken are managed under "E-mails babytheken" in Overzicht Website; each volunteer belongs to one. Which werkplaats step sends what: `Backend/README.md` → Mails.
 
 ### Open issues (TODOs in the code)
 Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick here and remove the comment when done.

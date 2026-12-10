@@ -91,7 +91,10 @@ export default function PrivacyPage() {
                             Alleen vrijwilligers en beheerders die inloggen. De website draait bij een hostingbedrijf
                             dat de
                             gegevens binnen de Europese Economische Ruimte (EER) voor ons bewaart (verwerker):{" "}
-                            <Fill value={organisation.host}/>. We geven ze aan niemand anders door en gebruiken geen
+                            <Fill value={organisation.host}/>. Via diezelfde verwerker sturen we e-mails over je
+                            reservering (bevestiging, ophalen, terugbrengen) naar jou, naar Arlette en naar de
+                            babytheek van je vrijwilliger; die babytheek krijgt daarvoor je naam, contactgegevens en welke buggy je
+                            leent. We geven ze aan niemand anders door en gebruiken geen
                             geautomatiseerde besluitvorming.
                         </p>
 
