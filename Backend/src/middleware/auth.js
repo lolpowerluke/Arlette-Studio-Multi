@@ -7,9 +7,9 @@ export function readSid(req) {
   return match?.[1];
 }
 
-export function loadUser(req, res, next) {
+export async function loadUser(req, res, next) {
   const sid = readSid(req);
-  req.user = sid ? findSessionUser(sid) : undefined;
+  req.user = sid ? await findSessionUser(sid) : undefined;
   next();
 }
 

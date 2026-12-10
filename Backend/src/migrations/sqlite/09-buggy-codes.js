@@ -1,5 +1,5 @@
-import { BUGGY_TYPES, BRAND_SHORTS } from '../constants/buggy.js';
-import { typePrefix, defaultShort } from '../utils/codes.js';
+import { BUGGY_TYPES, BRAND_SHORTS } from '../../constants/buggy.js';
+import { typePrefix, defaultShort } from '../../utils/codes.js';
 
 // Buggy ID = type prefix + brand short + per-brand counter
 export function up(db) {

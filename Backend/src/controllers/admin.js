@@ -13,50 +13,50 @@ const THEME_KEYS = [
   'accent2',
 ];
 
-export function dashboard(req, res) {
+export async function dashboard(req, res) {
   // "Used" = has logged in or made a rental
-  const volunteers = db.prepare(`
+  const volunteers = await db.get(`
     SELECT
       COUNT(*) AS total,
       SUM(EXISTS (SELECT 1 FROM sessions WHERE user_id = users.id)
         OR EXISTS (SELECT 1 FROM rentals WHERE volunteer_id = users.id)) AS used
     FROM users WHERE role = 'vrijwilliger'
-  `).get();
+  `);
 
   const buggies = Object.fromEntries(BUGGY_STATUSES.map((s) => [s, 0]));
-  for (const { status, count } of db.prepare('SELECT status, COUNT(*) AS count FROM buggies GROUP BY status').all()) {
-    buggies[status] = count;
+  for (const { status, count } of await db.all('SELECT status, COUNT(*) AS count FROM buggies GROUP BY status')) {
+    buggies[status] = Number(count);
   }
 
-  res.json({ volunteers: { used: volunteers.used ?? 0, total: volunteers.total }, buggies });
+  res.json({ volunteers: { used: Number(volunteers.used ?? 0), total: Number(volunteers.total) }, buggies });
 }
 
-export function getSettings(req, res) {
-  res.json(readSettings());
+export async function getSettings(req, res) {
+  res.json(await readSettings());
 }
 
-export function updateSettings(req, res) {
-  validate(req.body, {
+export async function updateSettings(req, res) {
+  await validate(req.body, {
     bufferDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Buffer moet een geheel getal ≥ 0 zijn',
     maxBufferDays: (v, b) => !(Number.isInteger(v) && v >= b.bufferDays) && 'Maximum buffer moet ≥ minimum buffer zijn',
     maxRentalDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Termijn moet een geheel getal ≥ 0 zijn',
     minimumPrice: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
   });
-  setSetting('bufferDays', req.body.bufferDays);
-  setSetting('maxBufferDays', req.body.maxBufferDays);
-  setSetting('maxRentalDays', req.body.maxRentalDays);
-  setSetting('minimumPrice', Math.round(req.body.minimumPrice * 100) / 100);
-  res.json(readSettings());
+  await setSetting('bufferDays', req.body.bufferDays);
+  await setSetting('maxBufferDays', req.body.maxBufferDays);
+  await setSetting('maxRentalDays', req.body.maxRentalDays);
+  await setSetting('minimumPrice', Math.round(req.body.minimumPrice * 100) / 100);
+  res.json(await readSettings());
 }
 
-export function getTheme(req, res) {
-  res.json(getSetting('theme') ?? {});
+export async function getTheme(req, res) {
+  res.json((await getSetting('theme')) ?? {});
 }
 
-export function updateTheme(req, res) {
-  validate(req.body, Object.fromEntries(
+export async function updateTheme(req, res) {
+  await validate(req.body, Object.fromEntries(
     THEME_KEYS.map((key) => [key, (v) => !isHexColor(v) && 'Kleur moet #RRGGBB zijn'])
   ));
   const theme = Object.fromEntries(THEME_KEYS.map((key) => [key, req.body[key].toUpperCase()]));
-  res.json(setSetting('theme', theme));
+  res.json(await setSetting('theme', theme));
 }

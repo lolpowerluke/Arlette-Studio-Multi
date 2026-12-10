@@ -78,58 +78,62 @@ const theme = {
   accent2: '#95CBBD',
 };
 
-const seed = db.transaction((passwordHash) => {
-  db.exec('DELETE FROM rentals; DELETE FROM sessions; DELETE FROM buggies; DELETE FROM users; DELETE FROM features; DELETE FROM feature_categories; DELETE FROM settings;');
+const passwordHash = await bcrypt.hash(env.admin.password, 12);
 
-  db.prepare(`
-    INSERT INTO users (role, first_name, last_name, name, password_hash, photo)
-    VALUES ('admin', 'Gwen', 'Admin', 'Gwen', ?, ?)
-  `).run(passwordHash, seedImage('admin'));
-
-  const insertVolunteer = db.prepare(`
-    INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
-  `);
-  const setPhoto = db.prepare('UPDATE users SET photo = ? WHERE id = ?');
-  const volunteerIds = volunteers.map((v, i) => {
-    const id = Number(insertVolunteer.run(...v).lastInsertRowid);
-    setPhoto.run(seedImage(`volunteer-${i + 1}`), id);
-    return id;
-  });
-
-  const featureIds = {};
-  const insertCategory = db.prepare('INSERT INTO feature_categories (name) VALUES (?)');
-  const insertFeature = db.prepare('INSERT INTO features (category_id, label, info) VALUES (?, ?, ?)');
-  for (const [category, list] of Object.entries(features)) {
-    const categoryId = insertCategory.run(category).lastInsertRowid;
-    for (const [label, info] of list) featureIds[label] = Number(insertFeature.run(categoryId, label, info).lastInsertRowid);
+await db.transaction(async () => {
+  for (const table of ['rentals', 'orders', 'sessions', 'buggy_features', 'buggies', 'users', 'features', 'feature_categories', 'settings']) {
+    await db.run(`DELETE FROM ${table}`);
   }
 
-  db.exec('UPDATE brands SET last_number = 0');
+  await db.run(`
+    INSERT INTO users (role, first_name, last_name, name, password_hash, photo)
+    VALUES ('admin', 'Gwen', 'Admin', 'Gwen', ?, ?)
+  `, passwordHash, seedImage('admin'));
+
+  const volunteerIds = [];
+  for (const [i, v] of volunteers.entries()) {
+    const { id } = await db.run(`
+      INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
+    `, ...v);
+    await db.run('UPDATE users SET photo = ? WHERE id = ?', seedImage(`volunteer-${i + 1}`), id);
+    volunteerIds.push(id);
+  }
+
+  const featureIds = {};
+  for (const [category, list] of Object.entries(features)) {
+    const { id: categoryId } = await db.run('INSERT INTO feature_categories (name) VALUES (?)', category);
+    for (const [label, info] of list) {
+      ({ id: featureIds[label] } = await db.run('INSERT INTO features (category_id, label, info) VALUES (?, ?, ?)', categoryId, label, info));
+    }
+  }
+
+  await db.run('UPDATE brands SET last_number = 0');
   const buggyIds = [];
-  buggies.forEach(([name, type, brand, model, color, seatType, status, zone, maxWeightKg, maxRentalMonths,
-    pricePerDay, labels, isNew, compatible], i) => {
-    const { id } = createBuggy({
+  for (const [i, [name, type, brand, model, color, seatType, status, zone, maxWeightKg, maxRentalMonths,
+    pricePerDay, labels, isNew, compatible]] of buggies.entries()) {
+    const { id } = await createBuggy({
       intakeId: `INT-${String(i + 1).padStart(3, '0')}`,
       name, type, brand, model, color, seatType, status, zone, maxWeightKg, maxRentalMonths, pricePerDay, isNew,
       description: `${brand} ${model}: ${labels.join(', ').toLowerCase()}.`,
       features: labels.map((label) => featureIds[label]),
       compatibleWith: compatible.map((j) => buggyIds[j]),
     });
-    setBuggyImages(id, [seedImage(`buggy-${i + 1}`)]);
+    await setBuggyImages(id, [seedImage(`buggy-${i + 1}`)]);
     buggyIds.push(id);
-  });
+  }
 
-  const insertRental = db.prepare(`
-    INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date) VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  for (const [buggy, volunteer, ...rest] of rentals) insertRental.run(buggyIds[buggy], volunteerIds[volunteer], ...rest);
+  for (const [buggy, volunteer, ...rest] of rentals) {
+    await db.run(`
+      INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date) VALUES (?, ?, ?, ?, ?, ?)
+    `, buggyIds[buggy], volunteerIds[volunteer], ...rest);
+  }
 
-  setSetting('bufferDays', 28);
-  setSetting('maxBufferDays', 112);
-  setSetting('maxRentalDays', 365);
-  setSetting('minimumPrice', 15.6);
-  setSetting('theme', theme);
+  await setSetting('bufferDays', 28);
+  await setSetting('maxBufferDays', 112);
+  await setSetting('maxRentalDays', 365);
+  await setSetting('minimumPrice', 15.6);
+  await setSetting('theme', theme);
 });
 
-seed(await bcrypt.hash(env.admin.password, 12));
+await db.close();
 console.log('Seed complete');

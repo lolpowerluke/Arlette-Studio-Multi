@@ -1,10 +1,10 @@
 import ApiError from './ApiError.js';
 
 // Runs each rule, throws all failures at once
-export function validate(body, rules) {
+export async function validate(body, rules) {
   const fields = {};
   for (const [key, check] of Object.entries(rules)) {
-    const message = check(body?.[key], body);
+    const message = await check(body?.[key], body);
     if (message) fields[key] = message;
   }
   if (Object.keys(fields).length) throw ApiError.validation(fields);

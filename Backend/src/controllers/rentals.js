@@ -13,14 +13,14 @@ export const contactRules = {
 };
 
 // Legacy single-buggy rental; the UI now uses POST /api/orders
-export function create(req, res) {
-  validate(req.body, {
+export async function create(req, res) {
+  await validate(req.body, {
     buggyId: (v) => !Number.isInteger(v) && 'Kies een buggy',
     ...contactRules,
     startDate: (v) => startDateError(v, isIsoDate),
   });
 
-  const buggy = findBuggy(req.body.buggyId);
+  const buggy = await findBuggy(req.body.buggyId);
   if (!buggy || !visibleFor(req.user, buggy)) throw ApiError.notFound('Buggy niet gevonden');
 
   // TODO: set buggy to uitgeleend once team confirms
@@ -32,10 +32,10 @@ export function create(req, res) {
     startDate: req.body.startDate,
   };
 
-  const { lastInsertRowid } = db.prepare(`
+  const { id } = await db.run(`
     INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date)
     VALUES (@buggyId, @volunteerId, @contactName, @email, @phone, @startDate)
-  `).run({ ...rental, volunteerId: req.user.id });
+  `, { ...rental, volunteerId: req.user.id });
 
-  res.status(201).json({ id: Number(lastInsertRowid), ...rental });
+  res.status(201).json({ id, ...rental });
 }

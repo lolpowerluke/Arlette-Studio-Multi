@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import bcrypt from 'bcrypt';
+import { after } from 'node:test';
 
 // Isolated database per test run
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arlette-test-'));
@@ -17,12 +18,15 @@ Object.assign(process.env, {
 const { default: app } = await import('../src/app.js');
 const { default: db } = await import('../src/config/db.js');
 
-db.prepare(`
+await db.run(`
   INSERT INTO users (role, first_name, last_name, name, password_hash)
   VALUES ('admin', 'Gwen', 'Admin', 'Gwen', ?)
-`).run(await bcrypt.hash('secret', 4));
-db.prepare(`
+`, await bcrypt.hash('secret', 4));
+await db.run(`
   INSERT INTO users (role, first_name, last_name, code) VALUES ('vrijwilliger', 'Jan', 'Allen', '075647')
-`).run();
+`);
+
+// MySQL pool keeps the process alive
+after(() => db.close());
 
 export { app, db };

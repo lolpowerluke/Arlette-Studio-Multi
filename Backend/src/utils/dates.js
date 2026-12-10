@@ -23,8 +23,8 @@ export function daysBetween(a, b) {
 
 // Returns an error message for a start date, or undefined when it is allowed.
 // Between today + bufferDays and today + maxBufferDays (admin settings).
-export function startDateError(value, isIsoDate) {
-  const { bufferDays, maxBufferDays } = readSettings();
+export async function startDateError(value, isIsoDate) {
+  const { bufferDays, maxBufferDays } = await readSettings();
   if (!isIsoDate(value)) return 'Ongeldige datum';
   if (value < earliestStartDate(bufferDays)) {
     return `U kunt alleen een startdatum kiezen die ${bufferDays} dagen vanaf vandaag ligt.`;

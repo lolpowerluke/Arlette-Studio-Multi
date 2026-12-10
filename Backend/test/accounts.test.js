@@ -10,7 +10,7 @@ import { app, db } from './setup.js';
 const admin = request.agent(app);
 const volunteer = request.agent(app);
 
-const countUsers = () => db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
+const countUsers = async () => (await db.get('SELECT COUNT(*) AS n FROM users')).n;
 const create = (body, agent = admin) => agent.post('/api/volunteers').send(body);
 
 before(async () => {
@@ -59,35 +59,35 @@ describe('admin creates a vrijwilliger account', () => {
   ];
   for (const [label, body, fields] of invalid) {
     test(`rejects ${label}`, async () => {
-      const total = countUsers();
+      const total = (await countUsers());
       const res = await create(body);
       assert.equal(res.status, 400);
       assert.equal(res.body.error.code, 'VALIDATION_ERROR');
       assert.deepEqual(Object.keys(res.body.error.fields).sort(), fields);
-      assert.equal(countUsers(), total);
+      assert.equal((await countUsers()), total);
     });
   }
 
   test('rejects a code that is already in use', async () => {
-    const total = countUsers();
+    const total = (await countUsers());
     const res = await create({ firstName: 'Piet', lastName: 'Maes', code: '075647' });
     assert.equal(res.status, 409);
     assert.equal(res.body.error.code, 'CONFLICT');
-    assert.equal(countUsers(), total);
+    assert.equal((await countUsers()), total);
   });
 
   test('only admins may create accounts', async () => {
-    const total = countUsers();
+    const total = (await countUsers());
     const body = { firstName: 'Piet', lastName: 'Maes' };
     assert.equal((await create(body, request(app))).status, 401);
     assert.equal((await create(body, volunteer)).status, 403);
-    assert.equal(countUsers(), total);
+    assert.equal((await countUsers()), total);
   });
 
   test('extra admin fields never produce an admin', async () => {
     const res = await create({ role: 'admin', name: 'Sneaky', password: 'geheim', firstName: 'An', lastName: 'Maes' });
     assert.equal(res.status, 201);
-    const row = db.prepare('SELECT role, name, password_hash FROM users WHERE id = ?').get(res.body.id);
+    const row = await db.get('SELECT role, name, password_hash FROM users WHERE id = ?', res.body.id);
     assert.deepEqual({ ...row }, { role: 'vrijwilliger', name: null, password_hash: null });
   });
 });
@@ -153,7 +153,7 @@ describe('admin creates an admin account', () => {
     assert.equal(res.status, 201);
     assert.deepEqual(res.body, { id: res.body.id, role: 'admin', firstName: 'Kiara', lastName: 'Test' });
 
-    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(res.body.id);
+    const row = await db.get('SELECT * FROM users WHERE id = ?', res.body.id);
     assert.equal(row.role, 'admin');
     assert.equal(row.code, null);
     assert.ok(await bcrypt.compare(input.password, row.password_hash));
@@ -178,27 +178,27 @@ describe('admin creates an admin account', () => {
   ];
   for (const [label, body, fields] of invalid) {
     test(`rejects ${label}`, async () => {
-      const total = countUsers();
+      const total = (await countUsers());
       const res = await createAdmin(body);
       assert.equal(res.status, 400);
       assert.deepEqual(Object.keys(res.body.error.fields).sort(), fields);
-      assert.equal(countUsers(), total);
+      assert.equal((await countUsers()), total);
     });
   }
 
   test('rejects a login name that is already in use', async () => {
-    const total = countUsers();
+    const total = (await countUsers());
     const res = await createAdmin({ ...input, name: 'Gwen' });
     assert.equal(res.status, 409);
     assert.equal(res.body.error.code, 'CONFLICT');
-    assert.equal(countUsers(), total);
+    assert.equal((await countUsers()), total);
   });
 
   test('only admins may create admins', async () => {
-    const total = countUsers();
+    const total = (await countUsers());
     const body = { ...input, name: 'Indringer' };
     assert.equal((await createAdmin(body, request(app))).status, 401);
     assert.equal((await createAdmin(body, volunteer)).status, 403);
-    assert.equal(countUsers(), total);
+    assert.equal((await countUsers()), total);
   });
 });

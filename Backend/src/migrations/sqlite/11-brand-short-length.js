@@ -1,5 +1,5 @@
-import { BRAND_SHORTS } from '../constants/buggy.js';
-import { defaultShort } from '../utils/codes.js';
+import { BRAND_SHORTS } from '../../constants/buggy.js';
+import { defaultShort } from '../../utils/codes.js';
 
 // Brand shorts must be exactly 3 chars
 export function up(db) {

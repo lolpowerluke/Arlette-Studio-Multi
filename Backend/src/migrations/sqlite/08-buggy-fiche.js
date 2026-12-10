@@ -1,4 +1,4 @@
-import { DEFAULT_BRANDS } from '../constants/buggy.js';
+import { DEFAULT_BRANDS } from '../../constants/buggy.js';
 
 // Product fiche: intake ID, type, model, kleur, type zitje, past met, prijs per dag, omschrijving.
 // Brands move to their own admin-managed table (buggies keep the brand name as text).

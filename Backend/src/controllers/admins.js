@@ -11,7 +11,7 @@ function checkPassword(v) {
 }
 
 export async function create(req, res) {
-  validate(req.body, {
+  await validate(req.body, {
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
     name: (v) => !isNonEmptyString(v) && 'Gebruikersnaam is verplicht',
@@ -22,11 +22,11 @@ export async function create(req, res) {
   const passwordHash = await bcrypt.hash(password, 12);
 
   // Check after hashing to avoid a race
-  if (db.prepare('SELECT id FROM users WHERE name = ?').get(name)) {
+  if (await db.get('SELECT id FROM users WHERE name = ?', name)) {
     throw new ApiError('CONFLICT', 'Deze gebruikersnaam is al in gebruik');
   }
-  const { lastInsertRowid } = db.prepare(`
+  const { id } = await db.run(`
     INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', ?, ?, ?, ?)
-  `).run(firstName.trim(), lastName.trim(), name, passwordHash);
-  res.status(201).json(serializeUser(db.prepare('SELECT * FROM users WHERE id = ?').get(lastInsertRowid)));
+  `, firstName.trim(), lastName.trim(), name, passwordHash);
+  res.status(201).json(serializeUser(await db.get('SELECT * FROM users WHERE id = ?', id)));
 }

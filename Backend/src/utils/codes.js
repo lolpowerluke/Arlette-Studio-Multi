@@ -7,11 +7,10 @@ export function randomDigits(length) {
 }
 
 // Retries until the code is unused in table.column
-export function uniqueCode(db, table, column, length) {
-  const exists = db.prepare(`SELECT 1 FROM ${table} WHERE ${column} = ?`);
+export async function uniqueCode(db, table, column, length) {
   let code;
   do code = randomDigits(length);
-  while (exists.get(code));
+  while (await db.get(`SELECT 1 FROM ${table} WHERE ${column} = ?`, code));
   return code;
 }
 
