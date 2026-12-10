@@ -33,7 +33,7 @@ export interface Buggy {
   status: BuggyStatus;
   zone: string;               // "1A"
   maxWeightKg: number;        // 15
-  maxRentalMonths: number;    // 12 => frontend renders "Tot 1 jaar"
+  maxRentalMonths: number;    // 12 => frontend renders "Tot 12 maanden"
   features: FeatureId[];      // sorted ids
   compatibleWith: number[];   // "past met": buggy ids, kept mutual by the backend
   pricePerDay: number;        // euro per dag

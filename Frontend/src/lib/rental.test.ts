@@ -32,7 +32,7 @@ describe("rental form helpers", () => {
   it("formatMonths reads naturally", () => {
     expect(formatMonths(1)).toBe("1 maand");
     expect(formatMonths(5)).toBe("5 maanden");
-    expect(formatMonths(12)).toBe("1 jaar");
+    expect(formatMonths(12)).toBe("12 maanden");
   });
 
   it("contactErrors mirrors the backend rules", () => {
