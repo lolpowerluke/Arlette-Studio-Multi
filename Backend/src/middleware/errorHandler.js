@@ -1,8 +1,9 @@
 import ApiError from '../utils/ApiError.js';
 import env from '../utils/env.js';
 
+// No method or URL in the message: it ends up on the customer's screen.
 export function notFound(req, res, next) {
-  next(ApiError.notFound(`Route ${req.method} ${req.originalUrl} bestaat niet`));
+  next(ApiError.notFound('Deze pagina of gegevens bestaan niet'));
 }
 
 export function errorHandler(err, req, res, next) {
@@ -13,6 +14,7 @@ export function errorHandler(err, req, res, next) {
 
   if (!(err instanceof ApiError)) {
     console.error(err.stack);
+    // Real error text only in development; elsewhere it may reach a customer.
     const message = env.server.environment === 'development' ? err.message : 'Er ging iets mis';
     err = new ApiError('INTERNAL', message);
   }

@@ -130,6 +130,7 @@
   --cart-remove: var(--accent-pink);
   --order-success-icon: var(--accent-greenblue);
   --order-error-icon: var(--accent-pink);
+  --error-page-accent: var(--accent-pink);   /* ErrorPage icon + tag */
 
   /* ---------- needs wizard (WizardBuggy) ---------- */
   --wizard-line: var(--bg-dark);

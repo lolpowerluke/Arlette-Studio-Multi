@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api, assetUrl, normalizeApiUrl } from "./client";
+import { ApiError, NetworkError, api, assetUrl, normalizeApiUrl } from "./client";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -78,6 +78,11 @@ describe("api()", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(500);
     expect(err.code).toBe("INTERNAL");
+  });
+
+  it("throws a NetworkError when the server cannot be reached", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(api("/api/me")).rejects.toBeInstanceOf(NetworkError);
   });
 });
 

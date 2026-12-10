@@ -2,12 +2,28 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app } from './setup.js';
+import { errorHandler } from '../src/middleware/errorHandler.js';
 
 test('unknown route returns NOT_FOUND shape', async () => {
   const res = await request(app).get('/api/does-not-exist');
   assert.equal(res.status, 404);
   assert.deepEqual(Object.keys(res.body.error).sort(), ['code', 'message']);
   assert.equal(res.body.error.code, 'NOT_FOUND');
+  // the message reaches customers: no method or URL in it
+  assert.doesNotMatch(res.body.error.message, /does-not-exist|GET|\/api/);
+});
+
+test('unexpected errors outside development hide the real message', (t) => {
+  t.mock.method(console, 'error', () => {});
+  let status;
+  let body;
+  const res = {
+    status(code) { status = code; return this; },
+    json(data) { body = data; return this; },
+  };
+  errorHandler(new Error('SQLITE_ERROR: no such table: users'), {}, res, () => {});
+  assert.equal(status, 500);
+  assert.deepEqual(body, { error: { code: 'INTERNAL', message: 'Er ging iets mis' } });
 });
 
 test('validation errors include fields', async () => {

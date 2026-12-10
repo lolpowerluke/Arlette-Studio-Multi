@@ -4,6 +4,8 @@ import type {Buggy, Feature, Settings} from "@/api/types";
 import BuggyCard from "@/components/BuggyCard";
 import BuggyFrame from "@/components/BuggyFrame";
 import BackButton from "@/components/BackButton";
+import ErrorPage from "@/components/ErrorPage";
+import {ApiError} from "@/api/client";
 import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
 import {PeriodPanel} from "./RentalForm";
@@ -23,11 +25,11 @@ export default function ProductPage() {
     const buggyId = Number(id);
     const valid = Number.isInteger(buggyId) && buggyId > 0;
 
-    const {data: buggy, error, loading} = useApi(
+    const {data: buggy, errorKind, loading, retry} = useApi(
         () =>
             valid
                 ? getBuggy(buggyId)
-                : Promise.reject(new Error("Ongeldige buggy.")),
+                : Promise.reject(new ApiError(404, "NOT_FOUND", "Buggy niet gevonden")),
         [buggyId, valid],
     );
     const {data: related} = useApi(
@@ -41,14 +43,25 @@ export default function ProductPage() {
     const {data: settings} = useApi(getSettings, []);
     const {data: features} = useApi(getFeatures, []);
 
+    if (errorKind === "notFound") {
+        return (
+            <ErrorPage
+                kind="notFound"
+                title="Buggy niet gevonden"
+                text="Deze buggy bestaat niet (meer) of is uit de catalogus gehaald."
+                homeTo="/catalogus"
+                homeLabel="Naar catalogus"
+            />
+        );
+    }
+    if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/catalogus" homeLabel="Naar catalogus"/>;
+
     if (loading || !buggy) {
         return (
             <main>
                 <Container>
                     <BackButton to="/catalogus" label="Terug"/>
-                    <p className={s.message} role={error ? "alert" : undefined}>
-                        {error ?? "Buggy laden…"}
-                    </p>
+                    <p className={s.message}>Buggy laden…</p>
                 </Container>
             </main>
         );

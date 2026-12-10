@@ -59,7 +59,7 @@ The `@` import alias points to `src/`.
 | `/admin/buggies`, `/nieuw`, `/:id` | admin | Buggy overview, add, edit |
 | `/admin/vrijwilligers`, `/nieuw`, `/:id` | admin | Accounts (add and edit open as dialogs over the overview) |
 
-`/` redirects to the user's home page (`ROLE_HOME` in `src/lib/routes.ts`). Access is enforced by `components/RequireRole.tsx`. Every page has its own `ErrorBoundary`.
+`/` redirects to the user's home page (`ROLE_HOME` in `src/lib/routes.ts`). Access is enforced by `components/RequireRole.tsx`. Every page has its own `ErrorBoundary`, which shows the friendly crash page (`components/ErrorPage`); unknown URLs show its 404 variant. Error text from the server is only shown for 4xx contract errors (`lib/errors.ts`); stack traces, 5xx text and browser errors never reach the screen.
 
 ## Theming
 
