@@ -10,6 +10,8 @@ import s from "./style.module.css";
 
 const OVERVIEW = "/admin/vrijwilligers";
 
+const ROLE_LABELS: Record<Role, string> = { admin: "Admin", technieker: "Technieker", vrijwilliger: "Vrijwilliger" };
+
 interface Props {
   /** The volunteer being edited. Omit to create an account. */
   volunteer?: Volunteer;
@@ -49,8 +51,9 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
     };
   }, [photo]);
 
-  const isAdmin = role === "admin";
-  const title = `${isAdmin ? "Admin" : "Vrijwilliger"} Account ${volunteer ? "Aanpassen" : "Aanmaken"}`;
+  // Admin and technieker both log in with email + password
+  const isAdmin = role !== "vrijwilliger";
+  const title = `${ROLE_LABELS[role]} Account ${volunteer ? "Aanpassen" : "Aanmaken"}`;
   const dirty =
     firstName !== (volunteer?.firstName ?? "") ||
     lastName !== (volunteer?.lastName ?? "") ||
@@ -73,9 +76,9 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   };
 
   const saveAdmin = async (): Promise<void> => {
-    const created = await createAdmin({ firstName, lastName, email, password });
+    const created = await createAdmin({ role: role === "technieker" ? "technieker" : "admin", firstName, lastName, email, password });
     setPassword("");
-    setDone({ message: `${created.firstName} kan nu inloggen als admin met ${email.trim()}.` });
+    setDone({ message: `${created.firstName} kan nu inloggen als ${role} met ${email.trim()}.` });
   };
 
   const addVolunteer = async (): Promise<void> => {
@@ -144,10 +147,10 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
       {!volunteer && (
         <fieldset className={s.roles}>
           <h3><legend>Soort account</legend></h3>
-          {(["admin", "vrijwilliger"] as const).map((r) => (
+          {(["admin", "technieker", "vrijwilliger"] as const).map((r) => (
             <label key={r} className={s.radio}>
               <input type="radio" name="role" value={r} checked={role === r} onChange={() => changeRole(r)} />
-              {r === "admin" ? "Admin" : "Vrijwilliger"}
+              {ROLE_LABELS[r]}
             </label>
           ))}
         </fieldset>

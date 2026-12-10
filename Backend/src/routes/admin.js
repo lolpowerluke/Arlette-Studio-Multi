@@ -5,12 +5,14 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 const isAdmin = requireRole('admin');
+const isStaff = requireRole('admin', 'technieker');
 
 router.get('/theme', admin.getTheme);
 router.put('/theme', isAdmin, admin.updateTheme);
 router.get('/settings', requireAuth, admin.getSettings);
+router.get('/settings/below-minimum-price', isAdmin, admin.belowMinimumPrice);
 router.put('/settings', isAdmin, admin.updateSettings);
-router.get('/dashboard', isAdmin, admin.dashboard);
+router.get('/dashboard', isStaff, admin.dashboard);
 router.post('/admins', isAdmin, admins.create);
 
 export default router;

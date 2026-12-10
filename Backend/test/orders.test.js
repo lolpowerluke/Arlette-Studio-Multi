@@ -2,9 +2,10 @@ import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app, db } from './setup.js';
-import { addMonths, earliestStartDate } from '../src/utils/dates.js';
+import { addMonths, daysBetween, earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
-import { allowedMonths, rentalLength } from '../src/constants/rental.js';
+import { allowedMonths, rentalLength, rentalPrice, sumPrices } from '../src/constants/rental.js';
+import { toCents } from '../src/utils/money.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -18,10 +19,10 @@ before(async () => {
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   await setSetting('bufferDays', 15);
   await setSetting('maxRentalDays', 365);
-  for (const maxRentalMonths of [24, 3]) {
+  for (const [maxRentalMonths, pricePerDay] of [[24, 1], [3, 2.75]]) {
     const res = await admin.post('/api/buggies').send({
       name: 'Order test', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
-      maxWeightKg: 22, maxRentalMonths, features: [], compatibleWith: [], pricePerDay: 1, isNew: false,
+      maxWeightKg: 22, maxRentalMonths, features: [], compatibleWith: [], pricePerDay, isNew: false,
     });
     buggyIds.push(res.body.id);
   }
@@ -52,6 +53,42 @@ test('an order creates one rental per item', async () => {
   assert.equal(res.body.items[1].endDate, addMonths(startDate, 2));
   const rows = await db.all('SELECT * FROM rentals WHERE order_id = ?', res.body.id);
   assert.equal(rows.length, 2);
+});
+
+test('rentalPrice is pricePerDay × days, rounded to cents', () => {
+  assert.deepEqual(rentalPrice(2.5, '2026-01-01', 1), { days: 31, price: 77.5 });
+  assert.deepEqual(rentalPrice(0.333, '2026-02-01', 1), { days: 28, price: 9.32 });
+  assert.deepEqual(rentalPrice(0, '2026-01-01', 12), { days: 365, price: 0 });
+  assert.equal(sumPrices([0.1, 0.2]), 0.3);
+});
+
+test('an order stores the price of each rental and the total', async () => {
+  const startDate = earliestStartDate(15);
+  const res = await volunteer.post('/api/orders').send({
+    ...contact,
+    items: [{ buggyId: buggyIds[0], startDate, months: 2 }, { buggyId: buggyIds[1], startDate, months: 1 }],
+  });
+  assert.equal(res.status, 201);
+  const days = [daysBetween(startDate, addMonths(startDate, 2)), daysBetween(startDate, addMonths(startDate, 1))];
+  const prices = [days[0] * 1, days[1] * 2.75];
+  assert.deepEqual(res.body.items.map((i) => [i.pricePerDay, i.days, i.price]), [[1, days[0], prices[0]], [2.75, days[1], prices[1]]]);
+  assert.equal(res.body.totalPrice, sumPrices(prices));
+
+  const rows = await db.all('SELECT price_per_day, days, price FROM rentals WHERE order_id = ? ORDER BY id', res.body.id);
+  assert.deepEqual(rows.map((r) => [r.price_per_day, r.days, r.price]), [[100, days[0], toCents(prices[0])], [275, days[1], toCents(prices[1])]]);
+  const order = await db.get('SELECT total_price FROM orders WHERE id = ?', res.body.id);
+  assert.equal(order.total_price, toCents(sumPrices(prices)));
+});
+
+test('a price sent by the client is ignored', async () => {
+  const startDate = earliestStartDate(15);
+  const res = await volunteer.post('/api/orders').send({
+    ...contact, totalPrice: 0.01,
+    items: [{ buggyId: buggyIds[0], startDate, months: 1, price: 0.01, pricePerDay: 0.01 }],
+  });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.items[0].pricePerDay, 1);
+  assert.equal(res.body.totalPrice, res.body.items[0].days);
 });
 
 const orderOne = (months, startDate = earliestStartDate(15), buggyId = buggyIds[0]) =>

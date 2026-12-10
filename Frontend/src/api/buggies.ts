@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, FeatureId } from "./types";
+import type { Brand, Buggy, BuggyColor, BuggyInput, BuggyStatus, BuggyTypeEntry, FeatureId } from "./types";
 
 /** Query params of GET /api/buggies — all optional, combinable. */
 export interface BuggyFilters {
@@ -7,7 +7,8 @@ export interface BuggyFilters {
   status?: BuggyStatus[];      // repeatable `status` param
   features?: FeatureId[];      // sent comma separated
   zone?: string;
-  includeLent?: boolean;       // default false for vrijwilliger, ignored for admin
+  includeLent?: boolean;       // ignored by the backend: lent out buggies are never listed in the catalogue
+  all?: boolean;               // admin only: every status (admin buggy list)
   isNew?: boolean;
   // Not sent: the backend has no query params for these. Applied in the
   // browser with matchesListFilters (lib/filters).
@@ -26,6 +27,7 @@ export function getBuggies(filters: BuggyFilters = {}): Promise<Buggy[]> {
   if (filters.features?.length) params.set("features", filters.features.join(","));
   if (filters.zone) params.set("zone", filters.zone);
   if (filters.includeLent !== undefined) params.set("includeLent", String(filters.includeLent));
+  if (filters.all) params.set("all", "true");
   if (filters.isNew !== undefined) params.set("isNew", String(filters.isNew));
   const qs = params.toString();
   return api<Buggy[]>(`/api/buggies${qs ? `?${qs}` : ""}`);
@@ -66,6 +68,15 @@ export function createBuggy(input: BuggyInput): Promise<Buggy> {
 
 export function updateBuggy(id: number, input: BuggyInput): Promise<Buggy> {
   return api<Buggy>(`/api/buggies/${id}`, { method: "PUT", json: input });
+}
+
+/** Quick status change from the dashboard's repair list (admin, technieker). */
+export function setBuggyStatus(id: number, status: BuggyStatus): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/status`, { method: "PATCH", json: { status } });
+}
+
+export function getBuggyTypes(): Promise<BuggyTypeEntry[]> {
+  return api<BuggyTypeEntry[]>("/api/buggy-types");
 }
 
 export function deleteBuggy(id: number): Promise<void> {

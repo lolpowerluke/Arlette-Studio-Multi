@@ -3,10 +3,11 @@ import ApiError from '../utils/ApiError.js';
 import { validate, isIsoDate } from '../utils/validate.js';
 import { findBuggy } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
-import { allowedMonths } from '../constants/rental.js';
+import { allowedMonths, rentalPrice, sumPrices } from '../constants/rental.js';
 import { readSettings } from '../models/settings.js';
-import { visibleFor } from './buggies.js';
+import { visibleFor, isLendable } from './buggies.js';
 import { contactRules } from './rentals.js';
+import { toCents } from '../utils/money.js';
 
 // Checks every cart item; errors are keyed "items.<i>.<field>" so the UI can mark the row
 async function checkItems(items, user) {
@@ -24,6 +25,8 @@ async function checkItems(items, user) {
 
     if (!buggy || !visibleFor(user, buggy)) {
       fields[key('buggyId')] = 'Buggy niet gevonden';
+    } else if (!isLendable(buggy)) {
+      fields[key('buggyId')] = 'Deze buggy is niet beschikbaar';
     } else if (seen.has(buggy.id)) {
       fields[key('buggyId')] = 'Deze buggy staat al in je lijst';
     }
@@ -58,29 +61,41 @@ export async function create(req, res) {
     phone: req.body.phone.trim(),
   };
 
+  // Prices are calculated here from the buggy's stored pricePerDay, never taken from the client
+  const priced = items.map(({ buggy, startDate, months }) => ({
+    buggyId: buggy.id,
+    startDate,
+    endDate: addMonths(startDate, months),
+    months,
+    pricePerDay: buggy.pricePerDay,
+    ...rentalPrice(buggy.pricePerDay, startDate, months),
+  }));
+  const totalPrice = sumPrices(priced.map((item) => item.price));
+
   const INSERT_ORDER = `
-    INSERT INTO orders (volunteer_id, contact_name, email, phone)
-    VALUES (@volunteerId, @contactName, @email, @phone)
+    INSERT INTO orders (volunteer_id, contact_name, email, phone, total_price)
+    VALUES (@volunteerId, @contactName, @email, @phone, @totalPrice)
   `;
   const INSERT_RENTAL = `
-    INSERT INTO rentals (order_id, buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months)
-    VALUES (@orderId, @buggyId, @volunteerId, @contactName, @email, @phone, @startDate, @endDate, @months)
+    INSERT INTO rentals (order_id, buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
+      price_per_day, days, price)
+    VALUES (@orderId, @buggyId, @volunteerId, @contactName, @email, @phone, @startDate, @endDate, @months,
+      @pricePerDay, @days, @price)
   `;
 
   // All rentals or none
   // TODO: set buggies to uitgeleend once team confirms (same as POST /api/rentals)
   const order = await db.transaction(async () => {
     const volunteerId = req.user.id;
-    const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId });
+    const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId, totalPrice: toCents(totalPrice) });
     const rentals = [];
-    for (const { buggy, startDate, months } of items) {
-      const endDate = addMonths(startDate, months);
+    for (const item of priced) {
       const { id } = await db.run(INSERT_RENTAL, {
-        ...contact, orderId, volunteerId, buggyId: buggy.id, startDate, endDate, months,
+        ...contact, ...item, orderId, volunteerId, pricePerDay: toCents(item.pricePerDay), price: toCents(item.price),
       });
-      rentals.push({ rentalId: id, buggyId: buggy.id, startDate, endDate, months });
+      rentals.push({ rentalId: id, ...item });
     }
-    return { id: orderId, ...contact, items: rentals };
+    return { id: orderId, ...contact, totalPrice, items: rentals };
   });
 
   res.status(201).json(order);

@@ -102,7 +102,7 @@ interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 }
 
 interface DashboardStats {
-  volunteers: { used: number; total: number };   // "Gebruikte Accounts: 10 / Totaal aantal: 20"
+  accounts?: Record<Role, number>;              // admins only: number of accounts per role
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
@@ -143,7 +143,14 @@ interface Order {
   contactName: string;
   email: string;
   phone: string;
-  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+  totalPrice: number;         // euro, sum of the item prices (calculated by the backend)
+  items: (OrderItemRequest & {
+    rentalId: number;
+    endDate: string;          // startDate + months (clamped to month end)
+    pricePerDay: number;      // euro, the buggy's price when the order was placed
+    days: number;             // startDate..endDate
+    price: number;            // euro, pricePerDay × days rounded to cents (placeholder formula, TODO(pricing))
+  })[];
 }
 ```
 
@@ -158,7 +165,7 @@ interface Order {
 | PUT | `/api/theme` | admin | `Theme` | `Theme` |
 | GET | `/api/settings` | any | – | `Settings` |
 | PUT | `/api/settings` | admin | `Settings` | `Settings` |
-| GET | `/api/dashboard` | admin | – | `DashboardStats` |
+| GET | `/api/dashboard` | admin, technieker | – | `DashboardStats` |
 | GET | `/api/buggies` | any | – query below | `Buggy[]` |
 | GET | `/api/buggies/:id` | any | – | `Buggy` |
 | GET | `/api/buggies/:id/related` | any | – | `Buggy[]` (max 4, "Zie ook" / "Bekijk ook") |
@@ -168,11 +175,11 @@ interface Order {
 | PUT | `/api/brands/:id` | admin | `{ name }` | `Brand` (also renames it on every buggy) |
 | DELETE | `/api/brands/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin | `BuggyInput` | `201` `Buggy` |
-| PUT | `/api/buggies/:id` | admin | `BuggyInput` | `Buggy` |
+| PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
+| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 if uitgeleend |
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -187,7 +194,7 @@ interface Order {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
-| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
+| POST | `/api/admins` | admin | `AdminInput` (optional `role`: admin \| technieker) | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
 `q` (search name/brand) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
@@ -415,7 +422,7 @@ Correction (December 2026): this used to say there were no third-party fonts, bu
 
 **Minor**
 - [x] ~~`Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).~~ Removed `Byb`.
-- [ ] `Frontend/.env` and `.env.production` are committed. They are fine now (only the public API URL), but never put secrets in them.
+- [ ] `Frontend/.env.production` is committed. It is fine now (only the public API URL), but never put secrets in it. (`Frontend/.env` is no longer tracked: it is local only, `.env.example` is the template.)
 - [ ] The database and uploads are not encrypted. Check that the hosting disk is.
 
 **Ask the client (not code)**
@@ -434,4 +441,4 @@ Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick he
 - [ ] **Designer:** max rental time labels. Only 12 months ("Tot 1 jaar") is confirmed; the others are a guess (`Frontend/src/lib/labels.ts:81`).
 - [ ] **Backend, team decision:** set the buggy to `uitgeleend` when a rental is created (`Backend/src/controllers/rentals.js:34`). Until then a buggy stays "beschikbaar" and can be reserved again.
 - [ ] **Backend:** replace the needs wizard info texts with the Figma copy (`Backend/src/scripts/seed.js:33`).
-- [ ] **Client + backend:** the cart's price is a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.
+- [x] **Client + backend:** confirmed `pricePerDay × days`; was a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.

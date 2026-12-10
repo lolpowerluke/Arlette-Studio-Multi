@@ -46,7 +46,6 @@ src/
   middleware/        auth (loadUser / role guards), errorHandler, rateLimit (login: 10 tries per 15 min per IP), upload
   migrations/        numbered schema migrations, one folder per engine (sqlite/, mysql/)
   utils/             ApiError, validate, serialize, codes (buggy codes), env
-  views/passport.js  printable HTML "buggy paspoort"
   constants/buggy.js statuses, colours, seat types, default brands and types
   scripts/seed.js    demo data
 test/                one file per area, plus setup.js
@@ -80,11 +79,12 @@ Images are saved in `UPLOAD_DIR` and served at `/api/uploads/<file>`. The API re
 
 ## Domain notes
 
-- **Buggy statuses:** `beschikbaar`, `uitgeleend`, `te_herstellen`, `in_reparatie`. Volunteers never see the last two (`HIDDEN_FOR_VOLUNTEER`).
+- **Buggy statuses:** `beschikbaar`, `uitgeleend`, `te_herstellen`, `in_reparatie`. Volunteers only see `beschikbaar` (`LENDABLE_STATUS`); only that status can be lent out, by anyone.
 - **Buggy code** (e.g. `PLBUG001`) = type prefix (first 2 letters) + brand short code + a counter per brand. It is set once when the buggy is created and printed on the passport.
 - **Brands and types** are admin-managed. Renaming one updates every buggy that uses it. You can't delete one while a buggy still uses it (409).
 - **"Past met"** (`compatibleWith`) works both ways: saving buggy A also updates buggy B.
 - **Rentals** check that the start date is at least `bufferDays` from today. Creating a rental does not yet set the buggy to `uitgeleend` (TODO in `controllers/rentals.js`).
+- **Prices** are calculated by the backend when an order is placed (`constants/rental.js` → `rentalPrice`, from the buggy's stored `pricePerDay`) and saved on each rental and on the order (`total_price`). The client never sends a price. The formula is still a placeholder (`TODO(pricing)`).
 
 ## Tests
 

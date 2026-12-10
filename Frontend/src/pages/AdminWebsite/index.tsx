@@ -1,15 +1,17 @@
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  getBuggiesBelowMinimum,
   getSettings,
   getTheme,
   updateSettings,
   updateTheme,
 } from "@/api";
-import type { Settings, Theme } from "@/api/types";
+import type { BelowMinimumBuggy, Settings, Theme } from "@/api/types";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
+import Modal from "@/components/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
@@ -64,6 +66,16 @@ export default function AdminWebsite() {
     if (loadedTheme) setTheme(loadedTheme);
   }
 
+  // Buggies that saving would raise to the new minimum
+  const pendingMinimum = settings?.minimumPrice ?? 0;
+  const priceChanged =
+    settings !== null && loadedSettings !== null && pendingMinimum > loadedSettings.minimumPrice;
+  const { data: belowMinimum } = useApi<BelowMinimumBuggy[]>(
+    () => (priceChanged ? getBuggiesBelowMinimum(pendingMinimum) : Promise.resolve([])),
+    [priceChanged, pendingMinimum],
+  );
+  const affected = priceChanged ? (belowMinimum ?? []) : [];
+
   const dirty =
     (settings !== null &&
       loadedSettings !== null &&
@@ -75,8 +87,16 @@ export default function AdminWebsite() {
       loadedTheme !== null &&
       JSON.stringify(theme) !== JSON.stringify(loadedTheme));
 
-  const save = async (e: SyntheticEvent): Promise<void> => {
+  const [confirming, setConfirming] = useState(false);
+
+  const submit = (e: SyntheticEvent): void => {
     e.preventDefault();
+    if (affected.length) setConfirming(true);
+    else void save();
+  };
+
+  const save = async (): Promise<void> => {
+    setConfirming(false);
     if (!settings || !theme) return;
     setSaving(true);
     setGeneralError(null);
@@ -115,7 +135,7 @@ export default function AdminWebsite() {
         {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
         {settings && theme && (
-          <form className={s.form} onSubmit={(e) => void save(e)}>
+          <form className={s.form} onSubmit={submit}>
             <fieldset className={s.section}>
               <legend>Instellingen</legend>
               <FormField
@@ -135,7 +155,7 @@ export default function AdminWebsite() {
                 onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
               />
               <FormField
-                label="Minimum prijs (€)"
+                label="Minimum prijs per dag (€)"
                 type="number"
                 min={0}
                 step="0.01"
@@ -186,6 +206,33 @@ export default function AdminWebsite() {
               </button>
             </div>
           </form>
+        )}
+
+        {confirming && settings && (
+          <Modal title="Buggyprijzen verhogen" onClose={() => setConfirming(false)}>
+            <div className={s.danger} role="alert">
+              <p>
+                <strong>Let op:</strong> {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
+                Bij opslaan wordt hun prijs per dag verhoogd naar € {settings.minimumPrice.toFixed(2)}.
+                Dit kan niet ongedaan gemaakt worden.
+              </p>
+            </div>
+            <ul className={s.affected}>
+              {affected.map((b) => (
+                <li key={b.id}>
+                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {settings.minimumPrice.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+            <div className={s.actions}>
+              <button className={`btn ${s.dangerButton}`} type="button" onClick={() => void save()}>
+                Prijzen verhogen en opslaan
+              </button>
+              <button className="btn btnOutline" type="button" onClick={() => setConfirming(false)}>
+                Annuleren
+              </button>
+            </div>
+          </Modal>
         )}
 
         <BrandManager />

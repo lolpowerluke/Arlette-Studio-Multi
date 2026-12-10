@@ -6,7 +6,7 @@ import path from "path";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // One setting for dev and live, see .env
+  // One setting for dev and live, see .env.example
   const backend = loadEnv(mode, import.meta.dirname, "VITE_").VITE_API_URL?.trim() || "http://localhost:3000";
 
   return {

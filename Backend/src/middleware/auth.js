@@ -18,10 +18,11 @@ export function requireAuth(req, res, next) {
   next();
 }
 
-export function requireRole(role) {
+/** Allows any of the given roles, e.g. requireRole('admin', 'technieker'). */
+export function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) throw new ApiError('UNAUTHENTICATED', 'Je bent niet ingelogd');
-    if (req.user.role !== role) throw new ApiError('FORBIDDEN', 'Geen toegang');
+    if (!roles.includes(req.user.role)) throw new ApiError('FORBIDDEN', 'Geen toegang');
     next();
   };
 }

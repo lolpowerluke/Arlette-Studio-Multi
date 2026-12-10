@@ -3,9 +3,8 @@ import type { Settings } from "@/api/types";
 import { addMonths, daysBetween, minStartDate } from "./format";
 
 /**
- * Estimated price of one rental period.
- * TODO(pricing): placeholder (pricePerDay × days). Replace with the backend formula
- * once the client provides it, see Backend/TASKS.md "Pricing formula for a rental period".
+ * Price of one rental period: pricePerDay × days.
+ * Same as Backend/src/constants/rental.js → rentalPrice; keep both in sync.
  */
 export function rentalPrice(pricePerDay: number, startDate: string, months: number) {
   const days = daysBetween(startDate, addMonths(startDate, months));
@@ -65,9 +64,8 @@ export function cartBadgeLabel(count: number): string {
   return count > 10 ? "+10" : String(count);
 }
 
-/** Rental length for a select option: "1 maand", "3 maanden", "1 jaar", "2 jaar". */
+/** Rental length for a select option: "1 maand", "3 maanden", "12 maanden". */
 export function formatMonths(months: number): string {
-  if (months % 12 === 0) return `${months / 12} jaar`;
   return months === 1 ? "1 maand" : `${months} maanden`;
 }
 

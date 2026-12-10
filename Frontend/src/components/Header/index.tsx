@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { getBuggies, getFeatures } from '@/api';
+import type { Buggy, Feature } from '@/api/types';
+import { buildSuggestions, exactBuggy, type Suggestion } from '@/lib/search';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
@@ -15,6 +18,41 @@ export default function Header() {
     const isAdmin = useLocation().pathname.startsWith("/admin");
     const [query, setQuery] = useState("");
     const headerRef = useRef<HTMLElement>(null);
+    const [data, setData] = useState<{ buggies: Buggy[]; features: Feature[] } | null>(null);
+    const [open, setOpen] = useState(false);
+    const [active, setActive] = useState(-1);
+    const listId = useId();
+    const suggestions = open && data ? buildSuggestions(query, data.buggies, data.features) : [];
+
+    // Load search data lazily, on first focus.
+    function loadData() {
+        if (data) return;
+        Promise.all([getBuggies(), getFeatures()])
+            .then(([buggies, features]) => setData({ buggies, features }))
+            .catch(() => setData({ buggies: [], features: [] }));
+    }
+
+    function go(s: Suggestion) {
+        setOpen(false);
+        setActive(-1);
+        setQuery(s.kind === "search" ? query : "");
+        navigate(s.to);
+    }
+
+    function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+        if (e.key === "Escape") return setOpen(false);
+        if (!suggestions.length) return;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const n = suggestions.length;
+            setActive((i) => (e.key === "ArrowDown" ? (i + 1) % n : (i - 1 + n) % n));
+        } else if (e.key === "Tab" && active >= 0 && suggestions[active].kind !== "search") {
+            // Tab completes the text instead of navigating.
+            e.preventDefault();
+            setQuery(suggestions[active].label);
+            setActive(-1);
+        }
+    }
 
     // Publish the header height so pages can fit content above the fold.
     useEffect(() => {
@@ -33,7 +71,15 @@ export default function Header() {
 
     function handleSearch(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
+        if (active >= 0 && suggestions[active]) return go(suggestions[active]);
         const q = query.trim();
+        setOpen(false);
+        // Exact ID, code or intake code: straight to the buggy.
+        const hit = data && exactBuggy(data.buggies, q);
+        if (hit) {
+            setQuery("");
+            return navigate(`/buggy/${hit.id}`);
+        }
         navigate(q ? `/catalogus?q=${encodeURIComponent(q)}` : "/catalogus");
     }
 
@@ -54,10 +100,36 @@ export default function Header() {
                             <input
                                 type="text"
                                 aria-label="Zoeken"
-                                placeholder="Zoeken in Catalogus"
+                                placeholder="Zoek op naam, merk, ID of code"
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-expanded={suggestions.length > 0}
+                                aria-controls={listId}
+                                aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+                                onFocus={() => { loadData(); setOpen(true); }}
+                                onBlur={() => setOpen(false)}
+                                onKeyDown={handleKeyDown}
+                                onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
                             />
+                            {suggestions.length > 0 && (
+                                <ul id={listId} role="listbox" className={styles.suggestions}>
+                                    {suggestions.map((s, i) => (
+                                        <li
+                                            key={`${s.kind}-${s.to}`}
+                                            id={`${listId}-${i}`}
+                                            role="option"
+                                            aria-selected={i === active}
+                                            className={i === active ? styles.active : undefined}
+                                            // mousedown: fires before the input's blur closes the list
+                                            onMouseDown={(e) => { e.preventDefault(); go(s); }}
+                                        >
+                                            <span>{s.label}</span>
+                                            <small>{s.hint}</small>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                             <button className={styles.btnSearch} type="submit" aria-label="Zoeken">
                                 <img src="/assets/search.svg" alt="" />
                             </button>

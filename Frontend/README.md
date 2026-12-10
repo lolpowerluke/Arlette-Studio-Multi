@@ -18,11 +18,11 @@ React 19, TypeScript, Vite 8 with the React Compiler (through `@rolldown/plugin-
 
 ## Backend connection
 
-`VITE_API_URL` is the only setting:
+`VITE_API_URL` is the only setting. Set it in `.env` (local only, not in git: copy `.env.example`). Without a `.env` the frontend uses the local backend.
 
 | Value | Effect |
 |---|---|
-| empty (default `.env`) | Local development: `/api` goes to `http://localhost:3000` |
+| empty (default, see `.env.example`) | Local development: `/api` goes to `http://localhost:3000` |
 | e.g. `https://api.example.com` (no `/api` at the end) | Live backend, used by `dev` (through the proxy) and by `build` |
 
 - In development Vite **proxies `/api`** to the backend, so the browser sees same-origin requests and the `sid` session cookie keeps working.

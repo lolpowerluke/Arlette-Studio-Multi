@@ -103,7 +103,7 @@ interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
 }
 
 interface DashboardStats {
-  volunteers: { used: number; total: number };   // "Gebruikte Accounts: 10 / Totaal aantal: 20"
+  accounts?: Record<Role, number>;              // admins only: number of accounts per role
   buggies: { beschikbaar: number; uitgeleend: number; te_herstellen: number; in_reparatie: number };
 }
 
@@ -144,7 +144,14 @@ interface Order {
   contactName: string;
   email: string;
   phone: string;
-  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+  totalPrice: number;         // euro, sum of the item prices (calculated by the backend)
+  items: (OrderItemRequest & {
+    rentalId: number;
+    endDate: string;          // startDate + months (clamped to month end)
+    pricePerDay: number;      // euro, the buggy's price when the order was placed
+    days: number;             // startDate..endDate
+    price: number;            // euro, pricePerDay × days rounded to cents (placeholder formula, TODO(pricing))
+  })[];
 }
 ```
 
@@ -159,7 +166,7 @@ interface Order {
 | PUT | `/api/theme` | admin | `Theme` | `Theme` |
 | GET | `/api/settings` | any | – | `Settings` |
 | PUT | `/api/settings` | admin | `Settings` | `Settings` |
-| GET | `/api/dashboard` | admin | – | `DashboardStats` |
+| GET | `/api/dashboard` | admin, technieker | – | `DashboardStats` |
 | GET | `/api/buggies` | any | – query below | `Buggy[]` |
 | GET | `/api/buggies/:id` | any | – | `Buggy` |
 | GET | `/api/buggies/:id/related` | any | – | `Buggy[]` (max 4, "Zie ook" / "Bekijk ook") |
@@ -173,11 +180,11 @@ interface Order {
 | PUT | `/api/buggy-types/:id` | admin | `{ name }` | `BuggyType` (also renames it on every buggy) |
 | DELETE | `/api/buggy-types/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin | `BuggyInput` | `201` `Buggy` |
-| PUT | `/api/buggies/:id` | admin | `BuggyInput` | `Buggy` |
+| PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
+| PATCH | `/api/buggies/:id/status` | admin, technieker | `{ status }` (beschikbaar, te_herstellen, in_reparatie) | `Buggy`. 409 if uitgeleend |
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -192,10 +199,10 @@ interface Order {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
-| POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
+| POST | `/api/admins` | admin | `AdminInput` (optional `role`: admin \| technieker) | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
-`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
+`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `all=true` (admin only: every status, for the admin buggy list; otherwise only `beschikbaar` is returned, also to admins) · `isNew=true|false`.
 
 > Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 
@@ -272,6 +279,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
 - [x] Setting defaults (`13-settings-defaults`): `maxBufferDays` 112 and `maxRentalDays` 365 are written into `settings` when missing (`constants/settings.js`, read through `readSettings()` in `models/settings.js`), so "Overzicht Website", the cart and `POST /api/orders` all use the stored values. Restart the backend after pulling.
 - [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
+- [x] Rental price (`14-rental-price`, MySQL `02-rental-price`): `POST /api/orders` calculates each item's price itself from the buggy's stored `pricePerDay` (`constants/rental.js` → `rentalPrice`, same placeholder formula as the frontend: `pricePerDay × days`, rounded to cents) and stores it on the rental (`price_per_day`, `days`, `price`) plus the order total (`orders.total_price`). Prices sent by the client are ignored. The response includes them (see `Order`). Needed for the confirmation e-mail and to document the rental. Rentals made earlier, and the legacy `POST /api/rentals` (no period), have `NULL` prices. Restart the backend after pulling.
+- [x] Retention: rentals are deleted 24 months after the buggy is returned (`models/rentals.js` → `purgeOldRentals`, run at startup and then once a day from `server.js`). Orders left without rentals go too. **No return date is stored yet**, so `end_date` is used (`start_date` for legacy rentals without one); switch to a real `returned_at` once returns are recorded.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
@@ -299,9 +308,9 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 
 **Ask the client**
 - [ ] Should a buggy get its real `code` only once it is uitleenklaar? Today the code is generated on create, so a buggy entered at intake (status `te_herstellen`) already has its sticker code. One option: generate it on the first switch to `beschikbaar`.
-- [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them, and rentals don't use the price at all yet.
+- [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them; the stored rental price ignores `minimumPrice` for now.
 - [ ] Should "past met" follow type rules (onderstel ↔ draagmand/zitje)? Any pair is allowed now, including plooibuggy ↔ plooibuggy.
-- [ ] **Pricing formula for a rental period.** The cart now shows a placeholder total (`pricePerDay × days`) from `Frontend/src/lib/rental.ts` → `rentalPrice()`, marked `TODO(pricing)` (also in `Frontend/src/pages/CartPage`). Once the client gives the real formula (and how `minimumPrice` fits in): calculate it in `POST /api/orders`, store it on the rental, return a price per item plus an order total (update the contract), and maybe add `GET /api/price?buggyId&startDate&months` for the cart preview. **Then wire the frontend to the backend value** (`CartPage`, `rentalPrice`) and remove the placeholder.
+- [x] **Pricing formula for a rental period.** Confirmed by the client: `pricePerDay × days`. The backend now calculates, stores and returns the price (see "Rental price" above), but with the same placeholder formula as the cart (`pricePerDay × days`): `Backend/src/constants/rental.js` and `Frontend/src/lib/rental.ts` → `rentalPrice()`, both marked `TODO(pricing)`. Once the client gives the real formula (and how `minimumPrice` fits in): change both together (or add `GET /api/price?buggyId&startDate&months` for the cart preview and remove the frontend copy). Note: the day count includes 29 February, unlike `rentalLength` for the max period.
 
 **Decide in the team**
 - [ ] `intakeId` is neither unique nor searchable. Confirmed: two buggies can share `INT-77`, and `?q=INT-77` finds nothing (`q` searches name, brand and model). Make it unique and add it to `q`?
@@ -316,7 +325,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 
 **Needs testing**
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.
-- [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); passport prints type + intake ID; renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
+- [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
 - [ ] Old clients: `POST /api/buggies` without `type`/`compatibleWith`/`pricePerDay` now gets 400 (confirmed). Update `requests.http` with a full fiche example.
 
 ### 11. Open issues (passport)
@@ -325,8 +334,8 @@ Since December 2026 (`f/buggy-passport-checklist`) the passport is the per-type 
 > **Linked issues:** these go together with "Open issues (passport)" in `Frontend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
 
 **Cleanup**
-- [ ] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
-- [ ] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
+- [x] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
+- [x] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
 - [ ] 🔗 The contract ("Product fiche" → "Intake ID vs code") says "The passport also prints the intake ID". The new sheet does not. Fix the line in both files once the client decides (see Frontend: title `code` vs `intakeId`).
 
 **Decide in the team / ask the client**

@@ -8,156 +8,176 @@
    --accent-yellow and the neutrals (--white, --black, --red, --grey*) have no theme key. */
 
 :root {
-  /* ---------- palette ---------- */
-  --dark: #2F3130;
-  --teal: #95CBBD;
-  --accent-pink: #E6496F;
-  --accent-greenblue: var(--teal);
-  --accent-yellow: #EDB74B;
-  --cream: #F4EFD7;
-  --white: #FFFFFF;
-  --black: #000000;
-  --red: #B3261E;
-  --grey-light: #F0F0F0;
-  --grey: #B8B9B9;
+    /* ---------- palette ---------- */
+    --dark: #2F3130;
+    --teal: #95CBBD;
+    --accent-pink: #E6496F;
+    --accent-greenblue: var(--teal);
+    --accent-yellow: #EDB74B;
+    --cream: #F4EFD7;
+    --white: #FFFFFF;
+    --black: #000000;
+    --red: #B3261E;
+    --grey-light: #F0F0F0;
+    --grey: #B8B9B9;
 
-  /* ---------- base ---------- */
-  --bg-blue: var(--accent-greenblue);
-  --bg-light: var(--cream);
-  --bg-dark: var(--dark);
-  --bg-raised: color-mix(in srgb, var(--bg-light) 70%, var(--white)); /* inputs, checkboxes, hover tiles */
+    /* ---------- base ---------- */
+    --bg-blue: var(--accent-greenblue);
+    --bg-light: var(--cream);
+    --bg-dark: var(--dark);
+    --bg-raised: color-mix(in srgb, var(--bg-light) 70%, var(--white));
+    /* inputs, checkboxes, hover tiles */
 
-  --txt-light: var(--cream);
-  --txt-dark: var(--dark);
-  --txt-error: var(--accent-pink);   /* form-level & field errors */
-  --txt-danger: var(--red);          /* destructive links, BuggyForm field errors */
+    --txt-light: var(--cream);
+    --txt-dark: var(--dark);
+    --txt-error: var(--accent-pink);
+    /* form-level & field errors */
+    --txt-danger: var(--red);
+    /* destructive links, BuggyForm field errors */
 
-  --focus-ring: var(--txt-dark);
-  --divider: color-mix(in srgb, var(--black) 10%, transparent);
-  --backdrop: color-mix(in srgb, var(--black) 30%, transparent);
+    --focus-ring: var(--txt-dark);
+    --divider: color-mix(in srgb, var(--black) 10%, transparent);
+    --backdrop: color-mix(in srgb, var(--black) 30%, transparent);
 
-  /* ---------- layout: header, banners, page sections ---------- */
-  --header-bg: var(--accent-yellow);
-  --footer-bg: var(--txt-dark);
-  --footer-txt: var(--bg-light);  /* not --txt-light: themes may set that dark; body text already pairs txt-dark with bg-light */
-  --search-bg: var(--white);          /* header search, admin search */
-  --cta-banner-bg: var(--accent-greenblue);
-  --login-bg: var(--accent-yellow);
-  --related-bg: var(--accent-yellow); /* "Zie ook" on the product page */
-  --cart-icon: var(--txt-dark);
-  --cart-badge-bg: var(--accent-pink);
-  --cart-badge-txt: var(--button-txt);
+    /* ---------- layout: header, banners, page sections ---------- */
+    --header-bg: var(--accent-yellow);
+    --footer-bg: var(--txt-dark);
+    --footer-txt: var(--bg-light);
+    /* not --txt-light: themes may set that dark; body text already pairs txt-dark with bg-light */
+    --search-bg: var(--cream);
+    /* header search, admin search */
+    --cta-banner-bg: var(--accent-greenblue);
+    --login-bg: var(--accent-yellow);
+    --related-bg: var(--accent-yellow);
+    /* "Zie ook" on the product page */
+    --cart-icon: var(--txt-dark);
+    --cart-badge-bg: var(--accent-pink);
+    --cart-badge-txt: var(--button-txt);
 
-  /* ---------- buttons ---------- */
-  --button-bg: var(--accent-pink);
-  --button-txt: var(--cream);
+    /* ---------- buttons ---------- */
+    --button-bg: var(--accent-pink);
+    --button-txt: var(--cream);
 
-  --button-hover-border: var(--button-txt);
-  --button-hover-bg: var(--button-bg);
-  --button-hover-txt: var(--button-txt);
+    --button-hover-border: var(--button-txt);
+    --button-hover-bg: var(--button-bg);
+    --button-hover-txt: var(--button-txt);
 
-  --button-active-bg: var(--button-txt);
-  --button-active-txt: var(--button-bg);
-  --button-active-border: var(--button-bg);
+    --button-active-bg: var(--button-txt);
+    --button-active-txt: var(--button-bg);
+    --button-active-border: var(--button-bg);
 
-  --icon-button-txt: var(--txt-dark);
-  --icon-button-hover-bg: var(--bg-light);
-  --icon-button-delete-txt: var(--accent-pink);
+    --icon-button-txt: var(--txt-dark);
+    --icon-button-hover-bg: var(--bg-light);
+    --icon-button-delete-txt: var(--accent-pink);
 
-  /* ---------- inputs ---------- */
-  --input-bg: var(--bg-raised);
-  --input-txt: var(--txt-dark);
-  --input-border: var(--accent-greenblue);
-  --input-border-accent: var(--accent-pink); /* account, rental & search fields */
-  --input-checkbox: var(--accent-pink);      /* native checkbox accent-color */
-  --colour-picker-border: var(--txt-dark);
+    /* ---------- inputs ---------- */
+    --input-bg: var(--bg-raised);
+    --input-txt: var(--txt-dark);
+    --input-border: var(--accent-greenblue);
+    --input-border-accent: var(--accent-pink);
+    /* account, rental & search fields */
+    --input-checkbox: var(--accent-pink);
+    /* native checkbox accent-color */
+    --colour-picker-border: var(--txt-dark);
 
-  /* toggle pills (BuggyForm, FeatureCheckbox) */
-  --pill-border: var(--accent-greenblue);
-  --pill-checked-bg: var(--accent-greenblue);
+    /* toggle pills (BuggyForm, FeatureCheckbox) */
+    --pill-border: var(--accent-greenblue);
+    --pill-checked-bg: var(--accent-greenblue);
 
-  /* ---------- scrollbars (thin, no arrows) ---------- */
-  --scrollbar-thumb: var(--accent-pink);
-  --scrollbar-track: var(--bg-light);
+    /* ---------- scrollbars (thin, no arrows) ---------- */
+    --scrollbar-thumb: var(--accent-pink);
+    --scrollbar-track: var(--bg-light);
 
-  /* ---------- filters (FilterPanel, SidebarFilter) ---------- */
-  --filter-panel-bg: var(--accent-yellow);
-  --filter-reset-icon: var(--accent-pink);
-  --filter-count-bg: var(--accent-pink);
-  --filter-count-txt: var(--button-txt);
-  --filter-section-bg: var(--bg-light);
-  --filter-section-txt: var(--txt-dark);       /* title underline, chevron, focus ring */
-  --filter-checkbox-border: var(--accent-pink);
-  --filter-checkbox-bg: var(--bg-raised);
-  --filter-checkbox-checked: var(--accent-pink);
-  --filter-amount-txt: color-mix(in srgb, var(--txt-dark) 55%, transparent);
-  --filter-swatch-border: color-mix(in srgb, var(--txt-dark) 25%, transparent);
+    /* ---------- filters (FilterPanel, SidebarFilter) ---------- */
+    --filter-panel-bg: var(--accent-yellow);
+    --filter-reset-icon: var(--accent-pink);
+    --filter-count-bg: var(--accent-pink);
+    --filter-count-txt: var(--button-txt);
+    --filter-section-bg: var(--bg-light);
+    --filter-section-txt: var(--txt-dark);
+    /* title underline, chevron, focus ring */
+    --filter-checkbox-border: var(--accent-pink);
+    --filter-checkbox-bg: var(--bg-raised);
+    --filter-checkbox-checked: var(--accent-pink);
+    --filter-amount-txt: color-mix(in srgb, var(--txt-dark) 55%, transparent);
+    --filter-swatch-border: color-mix(in srgb, var(--txt-dark) 25%, transparent);
 
-  /* ---------- cards & chips ---------- */
-  --chip-green-bg: var(--accent-greenblue);
-  --chip-yellow-bg: var(--accent-yellow);
-  --chip-pink-bg: var(--accent-pink);
+    /* ---------- cards & chips ---------- */
+    --chip-green-bg: var(--accent-greenblue);
+    --chip-yellow-bg: var(--accent-yellow);
+    --chip-pink-bg: var(--accent-pink);
 
-  --card-loved-badge-bg: var(--accent-pink);
-  --card-lent-badge-border: var(--accent-greenblue);
-  --feature-tag: var(--accent-pink);           /* product page feature list */
+    --card-loved-badge-bg: var(--accent-pink);
+    --card-lent-badge-border: var(--accent-greenblue);
+    --feature-tag: var(--accent-pink);
+    /* product page feature list */
 
-  --add-tile: var(--accent-pink);
-  --add-tile-hover-bg: var(--bg-raised);
-  --row-card-bg: var(--accent-yellow);
-  --dashboard-tile-bg: var(--accent-yellow);
+    --add-tile: var(--accent-pink);
+    --add-tile-hover-bg: var(--bg-raised);
+    --row-card-bg: var(--accent-yellow);
+    --dashboard-tile-bg: var(--accent-yellow);
+    --dashboard-card-bg: var(--bg-raised);
+    /* buggy status tiles and the repair-list status select */
+    --status-te_herstellen-bg: var(--accent-greenblue);
+    --status-te_herstellen-txt: var(--txt-dark);
+    --status-in_reparatie-bg: var(--accent-yellow);
+    --status-in_reparatie-txt: var(--txt-dark);
+    --status-beschikbaar-bg: var(--accent-pink);
+    --status-beschikbaar-txt: var(--white);
+    --status-uitgeleend-bg: var(--bg-raised);
+    --status-uitgeleend-txt: var(--txt-dark);
 
-  /* ---------- images & media ---------- */
-  --photo-border: var(--accent-greenblue);   /* account photo preview */
-  --album-frame-bg: var(--bg-light);
-  --album-empty-border: var(--accent-greenblue);
-  --buggy-frame-bg: var(--accent-greenblue);
-  --buggy-placeholder-bg: var(--accent-greenblue);
-  --buggy-placeholder-icon: var(--bg-raised);
-  --avatar-placeholder-bg: var(--grey-light);
-  --avatar-placeholder-icon: var(--grey);
+    /* ---------- images & media ---------- */
+    --photo-border: var(--accent-greenblue);
+    /* account photo preview */
+    --album-frame-bg: var(--bg-light);
+    --album-empty-border: var(--accent-greenblue);
+    --buggy-frame-bg: var(--accent-greenblue);
+    --buggy-placeholder-bg: var(--accent-greenblue);
+    --buggy-placeholder-icon: var(--bg-raised);
+    --avatar-placeholder-bg: var(--grey-light);
+    --avatar-placeholder-icon: var(--grey);
 
-  /* ---------- rental calendar, cart & order result ---------- */
-  --calendar-bg: var(--button-bg);
-  --calendar-txt: var(--button-txt);
-  --calendar-muted-txt: color-mix(in srgb, var(--button-txt) 55%, transparent);
-  --calendar-buffer-bg: color-mix(in srgb, var(--bg-light) 35%, var(--button-bg));
-  --calendar-range-bg: color-mix(in srgb, var(--bg-light) 20%, var(--button-bg));
-  --calendar-selected-bg: var(--bg-light);
-  --calendar-selected-txt: var(--button-bg);
-  --cart-card-bg: var(--accent-yellow);
-  --cart-summary-bg: var(--accent-yellow);
-  --cart-remove: var(--accent-pink);
-  --order-success-icon: var(--accent-greenblue);
-  --order-error-icon: var(--accent-pink);
-  --error-page-accent: var(--accent-pink);   /* ErrorPage icon + tag */
+    /* ---------- rental calendar, cart & order result ---------- */
+    --calendar-bg: var(--button-bg);
+    --calendar-txt: var(--button-txt);
+    --calendar-muted-txt: color-mix(in srgb, var(--button-txt) 55%, transparent);
+    --calendar-buffer-bg: color-mix(in srgb, var(--bg-light) 35%, var(--button-bg));
+    --calendar-range-bg: color-mix(in srgb, var(--bg-light) 20%, var(--button-bg));
+    --calendar-selected-bg: var(--bg-light);
+    --calendar-selected-txt: var(--button-bg);
+    --cart-card-bg: var(--accent-yellow);
+    --cart-summary-bg: var(--accent-yellow);
+    --cart-remove: var(--accent-pink);
+    --order-success-icon: var(--accent-greenblue);
+    --order-error-icon: var(--accent-pink);
+    --error-page-accent: var(--accent-pink);
+    /* ErrorPage icon + tag */
 
-  /* ---------- needs wizard (WizardBuggy) ---------- */
-  --wizard-line: var(--bg-dark);
-  --wizard-hood: var(--accent-greenblue);
-  --wizard-seat: var(--accent-pink);
-  --wizard-handle: var(--accent-yellow);
-  --wizard-wheel-hub: var(--bg-light);
+    /* ---------- needs wizard (WizardBuggy) ---------- */
+    --wizard-line: var(--bg-dark);
+    --wizard-hood: var(--accent-greenblue);
+    --wizard-seat: var(--accent-pink);
+    --wizard-handle: var(--accent-yellow);
+    --wizard-wheel-hub: var(--bg-light);
 
-  --hotspot-bg: var(--bg-light);
-  --hotspot-border: var(--bg-dark);
-  --hotspot-active-bg: var(--accent-yellow);
-  --hotspot-active-glow: color-mix(in srgb, var(--accent-yellow) 35%, transparent);
-  --hotspot-selected-bg: var(--accent-greenblue);
-  --hotspot-active-selected-bg: var(--accent-pink);
-  --hotspot-focus: var(--accent-pink);
+    --hotspot-bg: var(--bg-light);
+    --hotspot-border: var(--bg-dark);
+    --hotspot-active-bg: var(--accent-yellow);
+    --hotspot-active-glow: color-mix(in srgb, var(--accent-yellow) 35%, transparent);
+    --hotspot-selected-bg: var(--accent-greenblue);
+    --hotspot-active-selected-bg: var(--accent-pink);
+    --hotspot-focus: var(--accent-pink);
 
-  /* ---------- buggy colours: the dot after each name in the "Kleur" filter ---------- */
-  --buggy-colour-beige: #D8C3A0;
-  --buggy-colour-blauw: #3A6DB5;
-  --buggy-colour-bruin: #7A4A2B;
-  --buggy-colour-geel: #E6C34A;
-  --buggy-colour-grijs: #8E8E8E;
-  --buggy-colour-groen: #4E8A4A;
-  --buggy-colour-oranje: #E8833A;
-  --buggy-colour-paars: #B55AA8;
-  --buggy-colour-multi: conic-gradient(
-    var(--buggy-colour-oranje), var(--buggy-colour-geel), var(--buggy-colour-groen),
-    var(--buggy-colour-blauw), var(--buggy-colour-paars), var(--buggy-colour-oranje)
-  );
+    /* ---------- buggy colours: the dot after each name in the "Kleur" filter ---------- */
+    --buggy-colour-beige: #D8C3A0;
+    --buggy-colour-blauw: #3A6DB5;
+    --buggy-colour-bruin: #7A4A2B;
+    --buggy-colour-geel: #E6C34A;
+    --buggy-colour-grijs: #8E8E8E;
+    --buggy-colour-groen: #4E8A4A;
+    --buggy-colour-oranje: #E8833A;
+    --buggy-colour-paars: #B55AA8;
+    --buggy-colour-multi: conic-gradient(var(--buggy-colour-oranje), var(--buggy-colour-geel), var(--buggy-colour-groen),
+            var(--buggy-colour-blauw), var(--buggy-colour-paars), var(--buggy-colour-oranje));
 }

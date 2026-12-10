@@ -4,9 +4,9 @@ import s from "./style.module.css";
 
 interface Props {
   title: string;
-  /** Route of the "+" tile. */
-  addTo: string;
-  addLabel: string;
+  /** Route of the "+" tile. Omit for a read-only list. */
+  addTo?: string;
+  addLabel?: string;
   /** Optional controls between the heading and the "+" tile (search…). */
   toolbar?: ReactNode;
   loading?: boolean;
@@ -34,9 +34,11 @@ export default function AdminList({
     <section className={className ? `${s.list} ${className}` : s.list}>
       <h2>{title}</h2>
       {toolbar}
-      <Link className={`addTile ${s.add}`} to={addTo} aria-label={addLabel}>
-        +
-      </Link>
+      {addTo && (
+        <Link className={`addTile ${s.add}`} to={addTo} aria-label={addLabel}>
+          +
+        </Link>
+      )}
 
       {loading && <p className={s.message}>Laden…</p>}
       {error && (

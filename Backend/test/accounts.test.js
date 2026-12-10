@@ -112,6 +112,21 @@ describe('vrijwilliger profile', () => {
     assert.equal((await put({ municipality: '' })).body.municipality, '');
   });
 
+  test('photo is visible to admin and owner only; buggy images to all users', async () => {
+    const { body } = await create({ firstName: 'Pia', lastName: 'Privé', code: '314159' });
+    const url = (await upload(body.id)).body.photo;
+    const owner = request.agent(app);
+    await owner.post('/api/login').send({ role: 'vrijwilliger', code: '314159' });
+    assert.equal((await request(app).get(url)).status, 401);
+    assert.equal((await volunteer.get(url)).status, 403);
+    assert.equal((await owner.get(url)).status, 200);
+    assert.equal((await admin.get(url)).status, 200);
+
+    fs.writeFileSync(path.join(process.env.UPLOAD_DIR, 'buggy.png'), png);
+    assert.equal((await request(app).get('/api/uploads/buggy.png')).status, 401);
+    assert.equal((await volunteer.get('/api/uploads/buggy.png')).status, 200);
+  });
+
   test('photo is stored, replaced and deleted with the account', async () => {
     const { body } = await create({ firstName: 'Bo', lastName: 'Foto' });
     assert.equal(body.photo, null);

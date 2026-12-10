@@ -114,7 +114,6 @@ export default function CartPage() {
               </ul>
               <p><strong>Totaal artikelen ({cart.items.length}): €{formatEuros(total)}</strong></p>
               <hr />
-              {/* TODO(pricing): estimate until the backend formula exists, see Backend/TASKS.md */}
               <p><strong>Totaalprijs: €{formatEuros(total)}</strong></p>
 
               <div className={s.contact}>

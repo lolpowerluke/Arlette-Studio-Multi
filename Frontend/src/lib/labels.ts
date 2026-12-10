@@ -78,9 +78,8 @@ export function categoryLabel(category: string): string {
   return categoryLabels[category] ?? category.charAt(0).toUpperCase() + category.slice(1);
 }
 
-// TODO(designer): only 12 is confirmed ("Tot 1 jaar"); other values are a best guess.
+// Periods are always shown in months, so 12 reads "Tot 12 maanden" (not "Tot 1 jaar").
 export function formatRentalMonths(months: number): string {
-  if (months >= 12) return "Tot 1 jaar";
   if (months === 1) return "Tot 1 maand";
   return `Tot ${months} maanden`;
 }

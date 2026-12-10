@@ -1,7 +1,7 @@
 export const BUGGY_STATUSES = ['beschikbaar', 'uitgeleend', 'te_herstellen', 'in_reparatie'];
 
-// Statuses a volunteer may never see
-export const HIDDEN_FOR_VOLUNTEER = ['te_herstellen', 'in_reparatie'];
+// The only status a buggy can be lent out in, and the only one volunteers see
+export const LENDABLE_STATUS = 'beschikbaar';
 
 // Seeded into buggy_types; admins manage them afterwards
 export const BUGGY_TYPES = ['plooibuggy', 'onderstel', 'draagmand', 'zitje'];
@@ -9,13 +9,6 @@ export const BUGGY_TYPES = ['plooibuggy', 'onderstel', 'draagmand', 'zitje'];
 export const BUGGY_COLORS = ['beige', 'blauw', 'bruin', 'grijs', 'groen', 'oranje', 'multi'];
 
 export const SEAT_TYPES = ['tegen_rijrichting', 'met_rijrichting', 'omkeerbaar'];
-
-export const TYPE_LABELS = {
-  plooibuggy: 'Plooibuggy',
-  onderstel: 'Onderstel',
-  draagmand: 'Draagmand',
-  zitje: 'Zitje',
-};
 
 // Seeded into the brands table; admins can add/rename/remove afterwards
 export const DEFAULT_BRANDS = [
