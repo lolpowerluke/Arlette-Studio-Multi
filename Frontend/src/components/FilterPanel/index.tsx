@@ -77,7 +77,7 @@ export default function FilterPanel({
         values: statuses.filter((st) => labels[st] === label),
     }));
     const selectedStatuses = filters.status ?? [];
-    const activeCount = countActiveFilters(filters);
+    const activeCount = countActiveFilters(filters, labels);
     const count = (test: (buggy: Buggy) => boolean) => buggies?.filter(test).length;
     // Keep the selected zone listed, also when no buggy is in it any more.
     const zones = [
@@ -206,17 +206,6 @@ export default function FilterPanel({
                     />
                 )}
 
-                {/*/!* The backend always shows an admin every buggy. *!/*/}
-                {/*{role === "vrijwilliger" && (*/}
-                {/*  <label className={s.toggleRow}>*/}
-                {/*    Uitgeleende buggy's tonen?*/}
-                {/*    <input*/}
-                {/*      type="checkbox"*/}
-                {/*      checked={filters.includeLent === true}*/}
-                {/*      onChange={(e) => onChange({ includeLent: e.target.checked || undefined })}*/}
-                {/*    />*/}
-                {/*  </label>*/}
-                {/*)}*/}
 
                 {/* "Meer filters": switched off for now.
         <details className={s.more}>

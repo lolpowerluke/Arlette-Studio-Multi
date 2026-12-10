@@ -376,15 +376,15 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] **Decide:** Gemeente is optional, because existing accounts have none.
 - [ ] Admins and techniekers are listed (read-only), but cannot be edited or deleted (backend endpoints are missing too).
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
-- [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
-- [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, and `public/assets/` `Header1.svg`, `full_logo.svg`, `VrijwilligerIcon.png`. (`Header2.svg` is already gone.)
+- [x] `npm run build` failed when npm's script shell is PowerShell 5 (`&&`). Fixed: `prebuild` runs `tsc -b`, `build` runs `vite build`.
+- [x] Dead code removed (December 2026): `CtaBanner`, `--bg-blue`, `public/assets/` `Header1.svg`, `full_logo.svg`, `VrijwilligerIcon.png`. (`Header2.svg` was already gone.)
 - Unused in the UI (December 2026): `days` from `rentalPrice()` in `lib/rental.ts`. The cart's Overzicht used to show "€x × n dagen" and now shows only the total per item. It is kept because the backend formula is still to come (see Backend/TASKS.md).
 - Removed (December 2026): the inline pink buggy and confetti SVG in `pages/OrderResultPage` (and its `celebrate` prop). The page now shows `public/assets/confirmationBuggy.svg`, a copy of `loginBuggy.svg` with a pink buggy and coloured confetti. Its colours are fixed in the file, so unlike the old drawing it does not follow the admin's theme. The confetti is part of the image, so the error page ("Oeps…") shows it too; before, it was hidden there.
 
 - Removed (December 2026), error page: the catch-all route no longer redirects unknown URLs to `/`; it shows the 404 page inside the header/footer. `ErrorBoundary`'s `label` prop (and the label argument of `page()` in `App.tsx`) is gone: the crash page no longer names the screen or shows `error.message`. `ProductPage`, `BuggyEdit` and `BuggyPassport` show the full error page instead of their one-line error text, so their `.message` style is now only used for the loading line. `VolunteerEdit` still redirects to the overview for an unknown id (it is a dialog).
 - [x] Error page illustration: `public/assets/errorBuggy.svg`, a copy of `confirmationBuggy.svg` whose confetti pieces are loosely rearranged into a leaning, wobbly question mark with a few strays flying off (no clip path). Colours are fixed in the file, like the original, so it does not follow the admin's theme. The order "Oeps…" page still shows the confetti version. **Designer:** check the drawing.
 - Removed from the contract (December 2026 sync with `Backend/TASKS.md`): the `includeLent` query param (backend ignores it; use `all=true`), admin login by `name` (it is `email` now), `AdminInput.name`, and "the passport also prints the intake ID".
-- [ ] `pages/OrderResultPage` `Failure` duplicates the error page layout; could reuse `ErrorPage` later.
+- [ ] `pages/OrderResultPage` `Failure` duplicates the error page layout. Kept on purpose for now: it shows the 4xx reason (e.g. a buggy no longer available) and its own buttons, while `ErrorPage` forbids technical detail. Merging needs `ErrorPage` props for a detail line, actions and illustration.
 
 ### Open issues (product fiche)
 Only the product page (as a volunteer) has been checked in the browser. The admin screens have only passed the type-check and lint.
@@ -399,7 +399,7 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 - [ ] Mobile/tablet layout of the longer BuggyForm and the "past met" checklist.
 
 **Bugs / small gaps**
-- [ ] The active-filter badge counts "In herstel" as **2** filters, because `countActiveFilters` counts status values, not options.
+- [x] The active-filter badge counted "In herstel" as 2. `countActiveFilters(filters, labels)` now counts status options.
 - [ ] A brand added from the BuggyForm stays in the list even if the buggy is cancelled.
 - [ ] After saving "past met", the other buggies in the checklist (`allBuggies`) are stale until reload. This is only visible if you open them from the same page.
 - [ ] The "past met" checklist has no search. Add one once there are many buggies.
@@ -414,9 +414,9 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 - [ ] BuggyForm has no Intake ID input; `intakeId` only rides along in `EMPTY_INPUT`, so it can't be typed in.
 - [ ] No type manager (`/api/buggy-types` CRUD) and no `short` field in `BrandManager`; `Brand` in `api/types.ts` has no `short`. BuggyForm takes its types from `typeLabels`, not the API.
 - [ ] No admin screen for feature categories and features (endpoints exist); the BuggyForm "Kenmerken Buggy" checkboxes are commented out.
-- [ ] ImageAlbum's upload button has no accessible name (`ImageAlbum/index.tsx:63`, icon without `alt`).
-- [ ] BrandManager has no loading or empty state; CatalogData has no empty state.
-- [ ] `includeLent` is still sent by `api/buggies.ts` and kept in `lib/filters.ts`; the backend ignores it (the contract now documents `all=true`).
+- [x] ImageAlbum's upload button: `aria-label="Afbeelding toevoegen"`, icon `alt=""`.
+- [x] BrandManager loading + empty state; CatalogData empty states.
+- [x] `includeLent` removed from `api/buggies.ts`, `lib/filters.ts` and the commented FilterPanel toggle (backend ignored it).
 
 **Tests**
 - [ ] No component tests for `BuggyForm`, `BrandManager` or the "In herstel" grouping in `FilterPanel`. Only the labels are unit-tested.
@@ -434,7 +434,7 @@ The passport is the inspection sheet for a buggy that comes back from a rental (
 
 **Code**
 - [ ] 🔗 Checklists are hardcoded in `lib/passport.ts`, but buggy types are managed in the backend (`/api/buggy-types`). A type added or renamed through the API without a matching key prints the plooibuggy list under its own name. If types stay admin-managed, move the checklists to the backend and read them from the API (see Backend).
-- [ ] `BuggyType` in `api/types.ts` is still the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the contract says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not, and `ProductPage/index.tsx:185` (`typeLabels[other.type].toLowerCase()`) crashes on an unknown type.
+- [ ] `BuggyType` in `api/types.ts` is still the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the contract says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not. Screens that only show a type use `typeLabel()` (capitalised fallback) since December 2026, so the product page no longer crashes on an unknown type; BuggyForm's type list is still `typeLabels`.
 - [ ] The print view hides everything but the sheet with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Older browsers print the whole page. Test the real print dialog in the browsers the volunteers use.
 - [ ] 🔗 Paper only: the results are not stored. If the client wants a digital record (grade per part, "Algemene staat", remarks), the checkboxes become inputs and the backend needs a table + endpoint.
 

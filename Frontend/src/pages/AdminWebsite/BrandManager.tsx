@@ -7,7 +7,7 @@ import s from "./style.module.css";
 
 /** "Merken": the admin-managed brand list behind the BuggyForm brand dropdown. */
 export default function BrandManager() {
-  const { data: loaded, error: loadError } = useApi(getBrands, []);
+  const { data: loaded, error: loadError, loading } = useApi(getBrands, []);
   const [brands, setBrands] = useState<Brand[] | null>(null);
   const [newName, setNewName] = useState("");
   const [editing, setEditing] = useState<{ id: number; name: string } | null>(null);
@@ -84,7 +84,10 @@ export default function BrandManager() {
         </button>
       </form>
 
-      {brands && (
+      {loading && !brands && <p className={s.hint}>Laden…</p>}
+      {brands?.length === 0 && <p className={s.hint}>Nog geen merken.</p>}
+
+      {brands && brands.length > 0 && (
         <ul className={s.brandList}>
           {brands.map((brand) => (
             <li key={brand.id}>

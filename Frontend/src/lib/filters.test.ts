@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BuggyFilters } from "@/api/buggies";
 import type { Buggy } from "@/api/types";
+import { publicStatusLabels, statusLabels } from "./labels";
 import { countActiveFilters, encodeFilters, matchesListFilters, parseFilters } from "./filters";
 
 describe("filters codec", () => {
@@ -10,7 +11,6 @@ describe("filters codec", () => {
       status: ["beschikbaar", "in_reparatie"],
       features: [4, 5],
       zone: "1A",
-      includeLent: true,
       isNew: false,
     };
     const parsed = parseFilters(encodeFilters(filters));
@@ -19,7 +19,6 @@ describe("filters codec", () => {
       status: ["beschikbaar", "in_reparatie"],
       features: [4, 5],
       zone: "1A",
-      includeLent: true,
       isNew: false,
     });
   });
@@ -35,10 +34,8 @@ describe("filters codec", () => {
     expect(parseFilters(params)).toEqual({ q: "x" });
   });
 
-  it("treats includeLent=false as the default (absent from URL)", () => {
-    const params = encodeFilters({ includeLent: false });
-    expect(params.toString()).toBe("");
-    expect(parseFilters(params).includeLent).toBeUndefined();
+  it("ignores the removed includeLent param", () => {
+    expect(parseFilters(new URLSearchParams("includeLent=true"))).toEqual({});
   });
 
   it("parses repeatable status params", () => {
@@ -50,6 +47,12 @@ describe("filters codec", () => {
 });
 
 describe("countActiveFilters", () => {
+  it("counts \"In herstel\" as one option when given the public labels", () => {
+    const filters: BuggyFilters = { status: ["te_herstellen", "in_reparatie", "beschikbaar"] };
+    expect(countActiveFilters(filters)).toBe(3);
+    expect(countActiveFilters(filters, publicStatusLabels)).toBe(2);
+    expect(countActiveFilters(filters, statusLabels)).toBe(3);
+  });
   it("counts panel filters but not the search text", () => {
     expect(countActiveFilters({ q: "belino" })).toBe(0);
     expect(

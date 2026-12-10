@@ -22,7 +22,6 @@
     --grey: #B8B9B9;
 
     /* ---------- base ---------- */
-    --bg-blue: var(--accent-greenblue);
     --bg-light: var(--cream);
     --bg-dark: var(--dark);
     --bg-raised: color-mix(in srgb, var(--bg-light) 70%, var(--white));

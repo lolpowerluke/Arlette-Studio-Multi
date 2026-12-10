@@ -37,6 +37,7 @@ export default function CatalogData() {
                 {brands.map((b) => (
                   <li key={b.id}>{b.name}</li>
                 ))}
+                {brands.length === 0 && <li>Nog geen merken.</li>}
               </ul>
             </section>
 
@@ -46,11 +47,13 @@ export default function CatalogData() {
                 {types.map((t) => (
                   <li key={t.id}>{t.name}</li>
                 ))}
+                {types.length === 0 && <li>Nog geen types.</li>}
               </ul>
             </section>
 
             <section className={s.card}>
               <h2>Kenmerken</h2>
+              {features.length === 0 && <p>Nog geen kenmerken.</p>}
               {[...byCategory].map(([category, labels]) => (
                 <div key={category}>
                   <h3>{category}</h3>

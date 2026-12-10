@@ -16,7 +16,7 @@ import {
     formatWeight,
     publicStatusLabels,
     statusChipClass,
-    typeLabels,
+    typeLabel,
 } from "@/lib/labels";
 import s from "./style.module.css";
 
@@ -115,7 +115,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         <dl className={s.specs}>
                             {/*<div>*/}
                             {/*    <dt>Type:</dt>*/}
-                            {/*    <dd>{typeLabels[buggy.type]}</dd>*/}
+                            {/*    <dd>{typeLabel(buggy.type)}</dd>*/}
                             {/*</div>*/}
                             {/*<div>*/}
                             {/*    <dt>Merk:</dt>*/}
@@ -182,7 +182,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                                     {compatible.map((other) => (
                                         <li key={other.id}>
                                             <Link to={`/buggy/${other.id}`}>
-                                                {other.name} ({typeLabels[other.type].toLowerCase()})
+                                                {other.name} ({typeLabel(other.type).toLowerCase()})
                                             </Link>
                                         </li>
                                     ))}

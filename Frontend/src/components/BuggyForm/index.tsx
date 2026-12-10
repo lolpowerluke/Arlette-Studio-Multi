@@ -32,6 +32,7 @@ import {
   MANUAL_STATUSES,
   seatTypeLabels,
   statusLabels,
+  typeLabel,
   typeLabels,
   WEIGHT_OPTIONS,
 } from "@/lib/labels";
@@ -69,7 +70,7 @@ function toInput(buggy: Buggy): BuggyInput {
 }
 
 const describeBuggy = (b: Buggy): string =>
-  [b.name, [b.brand, b.model].filter(Boolean).join(" "), typeLabels[b.type]].filter(Boolean).join(" · ");
+  [b.name, [b.brand, b.model].filter(Boolean).join(" "), typeLabel(b.type)].filter(Boolean).join(" · ");
 
 interface Props {
   mode: "add" | "edit";

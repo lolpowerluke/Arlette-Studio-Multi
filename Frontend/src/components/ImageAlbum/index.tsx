@@ -58,9 +58,10 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
           <button
             type="button"
             className="addImgBtn"
+            aria-label="Afbeelding toevoegen"
             onClick={() => fileInput.current?.click()}
           >
-            <img src="/assets/plus_icon.svg"/>
+            <img src="/assets/plus_icon.svg" alt=""/>
           </button>
         </>
       )}

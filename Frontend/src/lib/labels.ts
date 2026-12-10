@@ -41,6 +41,11 @@ export const typeLabels: Record<BuggyType, string> = {
   zitje: "Zitje",
 };
 
+/** Label for any buggy type: types are admin-managed, so an unknown name is shown capitalised. */
+export function typeLabel(type: string): string {
+  return (typeLabels as Record<string, string>)[type] ?? type.charAt(0).toUpperCase() + type.slice(1);
+}
+
 export const colorLabels: Record<BuggyColor, string> = {
   beige: "Beige",
   blauw: "Blauw",

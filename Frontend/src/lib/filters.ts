@@ -118,8 +118,6 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   const zone = params.get("zone")?.trim();
   if (zone) filters.zone = zone;
 
-  if (params.get("includeLent") === "true") filters.includeLent = true;
-
   const isNew = params.get("isNew");
   if (isNew === "true") filters.isNew = true;
   else if (isNew === "false") filters.isNew = false;
@@ -137,13 +135,23 @@ export function parseFilters(params: URLSearchParams): BuggyFilters {
   return filters;
 }
 
-/** How many filters are set in the panel (the search text is not one of them). */
-export function countActiveFilters(filters: BuggyFilters): number {
+/**
+ * How many filters are set in the panel (the search text is not one of them).
+ * Pass the panel's status labels to count status options instead of values:
+ * "In herstel" (te_herstellen + in_reparatie) is one option.
+ */
+export function countActiveFilters(
+  filters: BuggyFilters,
+  statusLabels?: Partial<Record<BuggyStatus, string>>,
+): number {
+  const statuses = filters.status ?? [];
+  const statusCount = statusLabels
+    ? new Set(statuses.map((st) => statusLabels[st] ?? st)).size
+    : statuses.length;
   return (
-    (filters.status?.length ?? 0) +
+    statusCount +
     (filters.features?.length ?? 0) +
     (filters.zone ? 1 : 0) +
-    (filters.includeLent ? 1 : 0) +
     (filters.isNew !== undefined ? 1 : 0) +
     LOCAL_KEYS.reduce((sum, key) => sum + (filters[key]?.length ?? 0), 0)
   );
@@ -156,7 +164,6 @@ export function encodeFilters(filters: BuggyFilters): URLSearchParams {
   for (const status of filters.status ?? []) params.append("status", status);
   if (filters.features?.length) params.set("features", filters.features.join(","));
   if (filters.zone) params.set("zone", filters.zone);
-  if (filters.includeLent) params.set("includeLent", "true");
   if (filters.isNew !== undefined) params.set("isNew", String(filters.isNew));
   for (const key of LOCAL_KEYS) {
     for (const value of filters[key] ?? []) params.append(LOCAL_LISTS[key].param, value);

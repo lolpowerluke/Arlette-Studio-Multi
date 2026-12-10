@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BuggyStatus, RentalStatus } from "@/api/types";
-import { formatRentalMonths, formatWeight, MANUAL_STATUSES, publicStatusLabels, rentalStatusLabels, statusChipClass, statusLabels } from "./labels";
+import { formatRentalMonths, formatWeight, MANUAL_STATUSES, publicStatusLabels, typeLabel, rentalStatusLabels, statusChipClass, statusLabels } from "./labels";
 
 const ALL_STATUSES: BuggyStatus[] = [
   "beschikbaar",
@@ -43,5 +43,15 @@ describe("labels", () => {
     expect(formatRentalMonths(12)).toBe("Tot 12 maanden");
     expect(formatRentalMonths(1)).toBe("Tot 1 maand");
     expect(formatRentalMonths(6)).toBe("Tot 6 maanden");
+  });
+});
+
+describe("typeLabel", () => {
+  it("uses the Dutch label for a default type", () => {
+    expect(typeLabel("plooibuggy")).toBe("Plooibuggy");
+  });
+  it("capitalises an admin-added type instead of returning undefined", () => {
+    expect(typeLabel("duobuggy")).toBe("Duobuggy");
+    expect(typeLabel("")).toBe("");
   });
 });
