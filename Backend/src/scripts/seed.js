@@ -17,10 +17,17 @@ if (!env.admin.password) {
 
 await migrate();
 
+// [name, email, address]
+const babytheken = [
+  ['Babytheek Molenbeek', 'molenbeek@babytheek.example', 'Graaf van Vlaanderenstraat 1, 1080 Molenbeek'],
+  ['Babytheek Schaarbeek', 'schaarbeek@babytheek.example', 'Haachtsesteenweg 2, 1030 Schaarbeek'],
+];
+
+// [first, last, code, municipality, babytheek index]
 const volunteers = [
-  ['Jan', 'Allen', '075647', 'Molenbeek'],
-  ['Sofie', 'Peeters', '381920', 'Schaarbeek'],
-  ['Mohamed', 'El Amrani', '552013', 'Anderlecht'],
+  ['Jan', 'Allen', '075647', 'Molenbeek', 0],
+  ['Sofie', 'Peeters', '381920', 'Schaarbeek', 1],
+  ['Mohamed', 'El Amrani', '552013', 'Anderlecht', 0],
 ];
 
 // [name, type, brand, model, color, seatType, status, zone, kg, months, price, labels, isNew, compatible (indexes)]
@@ -94,7 +101,7 @@ const theme = {
 const passwordHash = await bcrypt.hash(env.admin.password, 12);
 
 await db.transaction(async () => {
-  for (const table of ['rentals', 'orders', 'sessions', 'buggy_features', 'buggies', 'users', 'features', 'feature_categories', 'settings']) {
+  for (const table of ['rentals', 'orders', 'sessions', 'buggy_features', 'buggies', 'users', 'babytheken', 'features', 'feature_categories', 'settings']) {
     await db.run(`DELETE FROM ${table}`);
   }
 
@@ -108,11 +115,16 @@ await db.transaction(async () => {
     VALUES ('technieker', 'Jens', 'Technieker', 'technieker@example.com', ?)
   `, passwordHash);
 
+  const babytheekIds = [];
+  for (const b of babytheken) {
+    babytheekIds.push((await db.run('INSERT INTO babytheken (name, email, address) VALUES (?, ?, ?)', ...b)).id);
+  }
+
   const volunteerIds = [];
-  for (const [i, v] of volunteers.entries()) {
+  for (const [i, [first, last, code, municipality, babytheek]] of volunteers.entries()) {
     const { id } = await db.run(`
-      INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
-    `, ...v);
+      INSERT INTO users (role, first_name, last_name, code, municipality, babytheek_id) VALUES ('vrijwilliger', ?, ?, ?, ?, ?)
+    `, first, last, code, municipality, babytheekIds[babytheek]);
     await db.run('UPDATE users SET photo = ? WHERE id = ?', seedImage(`volunteer-${i + 1}`), id);
     volunteerIds.push(id);
   }
@@ -160,6 +172,7 @@ await db.transaction(async () => {
   await setSetting('maxRentalDays', 365);
   await setSetting('minimumPrice', 1560);
   await setSetting('theme', theme);
+  await setSetting('arletteEmail', 'info@arlette.example');
 });
 
 await db.close();

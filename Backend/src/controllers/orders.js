@@ -8,6 +8,7 @@ import { readSettings } from '../models/settings.js';
 import { visibleFor, isLendable } from './buggies.js';
 import { contactRules } from './rentals.js';
 import { toCents } from '../utils/money.js';
+import { orderPlaced } from '../services/notify.js';
 
 // Checks every cart item; errors are keyed "items.<i>.<field>" so the UI can mark the row
 async function checkItems(items, user) {
@@ -73,8 +74,8 @@ export async function create(req, res) {
   const totalPrice = sumPrices(priced.map((item) => item.price));
 
   const INSERT_ORDER = `
-    INSERT INTO orders (volunteer_id, contact_name, email, phone, total_price)
-    VALUES (@volunteerId, @contactName, @email, @phone, @totalPrice)
+    INSERT INTO orders (volunteer_id, babytheek_id, contact_name, email, phone, total_price)
+    VALUES (@volunteerId, (SELECT babytheek_id FROM users WHERE id = @volunteerId), @contactName, @email, @phone, @totalPrice)
   `;
   const INSERT_RENTAL = `
     INSERT INTO rentals (order_id, buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
@@ -98,5 +99,7 @@ export async function create(req, res) {
     return { id: orderId, ...contact, totalPrice, items: rentals };
   });
 
+  // After the commit: a mail problem must not undo the order
+  await orderPlaced(order.id).catch((err) => console.error('order mails failed:', err));
   res.status(201).json(order);
 }

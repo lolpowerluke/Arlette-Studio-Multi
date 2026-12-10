@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { createAdmin, createVolunteer, updateStaffAccount, updateVolunteer, uploadVolunteerPhoto } from "@/api";
+import { createAdmin, createVolunteer, getBabytheken, updateStaffAccount, updateVolunteer, uploadVolunteerPhoto } from "@/api";
 import type { Role, StaffAccount, Volunteer } from "@/api/types";
 import Avatar from "@/components/Avatar";
 import FormField from "@/components/FormField";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal";
+import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -51,6 +52,8 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const [lastName, setLastName] = useState(person?.lastName ?? "");
   const [code, setCode] = useState(volunteer?.code ?? "");
   const [municipality, setMunicipality] = useState(volunteer?.municipality ?? "");
+  const [babytheekId, setBabytheekId] = useState<number | null>(volunteer?.babytheekId ?? null);
+  const { data: babytheken } = useApi(getBabytheken, []);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [email, setEmail] = useState(staff?.email ?? "");
   const [password, setPassword] = useState("");
@@ -74,6 +77,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
     lastName !== (person?.lastName ?? "") ||
     code !== (volunteer?.code ?? "") ||
     municipality !== (volunteer?.municipality ?? "") ||
+    babytheekId !== (volunteer?.babytheekId ?? null) ||
     photo !== null ||
     email !== (staff?.email ?? "") ||
     password !== "";
@@ -110,7 +114,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   };
 
   const addVolunteer = async (): Promise<void> => {
-    const created = await createVolunteer({ firstName, lastName, municipality, ...(code ? { code } : {}) });
+    const created = await createVolunteer({ firstName, lastName, municipality, babytheekId, ...(code ? { code } : {}) });
     // The account exists from here on: a failed photo must not invite a second create
     let warning: string | undefined;
     if (photo) {
@@ -125,7 +129,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   };
 
   const editVolunteer = async (id: number): Promise<void> => {
-    await updateVolunteer(id, { firstName, lastName, municipality, code });
+    await updateVolunteer(id, { firstName, lastName, municipality, babytheekId, code });
     try {
       if (photo) await uploadVolunteerPhoto(id, photo.file);
     } finally {
@@ -252,6 +256,26 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   error={fieldErrors.municipality}
                   onChange={(e) => setMunicipality(e.target.value)}
                 />
+                <div className={s.select}>
+                  <label htmlFor="account-babytheek">Babytheek (krijgt de e-mails van de reserveringen)</label>
+                  <select
+                    id="account-babytheek"
+                    value={babytheekId ?? ""}
+                    onChange={(e) => setBabytheekId(e.target.value ? Number(e.target.value) : null)}
+                  >
+                    <option value="">Geen</option>
+                    {babytheken?.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.babytheekId && (
+                    <p className={s.error} role="alert">
+                      {fieldErrors.babytheekId}
+                    </p>
+                  )}
+                </div>
               </>
             )}
           </div>

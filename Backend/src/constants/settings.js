@@ -5,4 +5,5 @@ export const SETTING_DEFAULTS = {
   maxBufferDays: 16 * 7,  // 16 weeks: how far ahead a rental may start
   maxRentalDays: 365,     // longest rental period
   minimumPrice: 0,       // in cents
+  arletteEmail: '',      // gets the order, pickup and return mails; '' = none
 };

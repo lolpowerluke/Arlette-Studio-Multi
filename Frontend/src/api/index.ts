@@ -10,3 +10,4 @@ export * from "./rentals";
 export * from "./orders";
 export * from "./volunteers";
 export * from "./admins";
+export * from "./babytheken";

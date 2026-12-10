@@ -33,9 +33,9 @@ function Success({ order, names }: { order: Order; names: Record<number, string>
       </svg>
       <h1>Hoera!!!</h1>
       <p>
-        {/* No mailer exists yet, so don't promise a confirmation email (see TASKS.md). */}
         Uw reservering is succesvol geregistreerd en wordt zo snel mogelijk verwerkt.<br/>
-          De reservering staat op naam van <strong>{order.email}</strong>.
+          Er is een bevestiging verstuurd naar <strong>{order.email}</strong>. U krijgt ook een e-mail
+          zodra de buggy klaarstaat.
       </p>
       <ul className={s.items}>
         {order.items.map((item) => (

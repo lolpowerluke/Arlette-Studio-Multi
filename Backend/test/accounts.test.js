@@ -24,7 +24,7 @@ describe('admin creates a vrijwilliger account', () => {
   test('without a code: one is generated and can be used to log in', async () => {
     const res = await create({ firstName: '  Sofie ', lastName: 'Peeters' });
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body).sort(), ['code', 'firstName', 'id', 'lastName', 'municipality', 'photo']);
+    assert.deepEqual(Object.keys(res.body).sort(), ['babytheekId', 'code', 'firstName', 'id', 'lastName', 'municipality', 'photo']);
     assert.equal(res.body.firstName, 'Sofie');
     assert.equal(res.body.lastName, 'Peeters');
     assert.match(res.body.code, /^\d{6}$/);

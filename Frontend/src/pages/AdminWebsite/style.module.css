@@ -298,3 +298,26 @@
     max-width: 320px;
   }
 }
+
+/* Babytheken: three fields per entry, so one entry per row */
+.babytheekList {
+  grid-template-columns: 1fr;
+
+  form {
+    flex: 1;
+    padding: 0;
+  }
+}
+
+.babytheekForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 2rem;
+
+  input {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+}

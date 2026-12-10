@@ -18,6 +18,7 @@ import { errorMessage } from "@/lib/errors";
 import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
 import FeatureManager from "./FeatureManager";
+import BabytheekManager from "./BabytheekManager";
 import s from "./style.module.css";
 
 // Dutch labels for the seven "Website-Kleuren" (order = Figma order).
@@ -84,7 +85,8 @@ export default function AdminWebsite() {
       (settings.bufferDays !== loadedSettings.bufferDays ||
         settings.maxBufferDays !== loadedSettings.maxBufferDays ||
         settings.maxRentalDays !== loadedSettings.maxRentalDays ||
-        settings.minimumPrice !== loadedSettings.minimumPrice)) ||
+        settings.minimumPrice !== loadedSettings.minimumPrice ||
+        settings.arletteEmail !== loadedSettings.arletteEmail)) ||
     (theme !== null &&
       loadedTheme !== null &&
       JSON.stringify(theme) !== JSON.stringify(loadedTheme));
@@ -173,6 +175,12 @@ export default function AdminWebsite() {
                 value={settings.maxRentalDays}
                 onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
               />
+              <FormField
+                label="E-mailadres Arlette (krijgt de reserverings-e-mails)"
+                type="email"
+                value={settings.arletteEmail ?? ""}
+                onChange={(e) => setSettings({ ...settings, arletteEmail: e.target.value })}
+              />
             </fieldset>
 
             <fieldset className={s.section}>
@@ -240,6 +248,7 @@ export default function AdminWebsite() {
         <BrandManager />
         <TypeManager />
         <FeatureManager />
+        <BabytheekManager />
       </Container>
     </main>
   );

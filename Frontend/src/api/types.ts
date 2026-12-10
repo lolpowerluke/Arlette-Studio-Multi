@@ -72,9 +72,18 @@ export interface Volunteer {
   lastName: string;
   code: string;               // 6-digit login code, e.g. "075647" (string! leading zeros)
   municipality: string;       // "Gemeente", "" = not filled in
+  babytheekId: number | null; // the babytheek that gets the mails for this volunteer's orders
   photo: string | null;       // absolute-path URL, e.g. "/api/uploads/abc.jpg"
 }
-export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
+export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string; babytheekId?: number | null }; // code omitted => backend generates
+
+export interface Babytheek {
+  id: number;
+  name: string;
+  email: string;
+  address: string;
+}
+export type BabytheekInput = Omit<Babytheek, "id">;
 
 /** GET /api/admins: an email + password account (admin or technieker). */
 export interface StaffAccount extends User {
@@ -98,6 +107,7 @@ export interface Settings {
   maxBufferDays: number;
   maxRentalDays: number;
   minimumPrice?: number;      // "Minimum prijs 15,60"; left out for a technieker
+  arletteEmail?: string;      // admin only: gets the order, pickup and return mails; "" = none
 }
 
 export interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"

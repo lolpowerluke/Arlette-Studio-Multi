@@ -14,6 +14,8 @@ interface Props {
   /** Shown instead of the rows when there are none (null: nothing loaded yet). */
   emptyText?: string | null;
   className?: string;
+  /** Lay the children out as a card grid instead of rows. */
+  grid?: boolean;
   /** AdminRow elements. */
   children?: ReactNode;
 }
@@ -28,13 +30,14 @@ export default function AdminList({
   error,
   emptyText,
   className,
+  grid,
   children,
 }: Props) {
   return (
     <section className={className ? `${s.list} ${className}` : s.list}>
       <h2>{title}</h2>
       {toolbar}
-      {addTo && (
+      {addTo && !grid && (
         <Link className={`addTile ${s.add}`} to={addTo} aria-label={addLabel}>
           +
         </Link>
@@ -46,7 +49,19 @@ export default function AdminList({
           {error}
         </p>
       )}
-      {emptyText ? <p className={s.message}>{emptyText}</p> : <div className="rowList">{children}</div>}
+      {emptyText && <p className={s.message}>{emptyText}</p>}
+      {grid ? (
+        <div className="cardGrid">
+          {addTo && (
+            <Link className={`addTile ${s.addCard}`} to={addTo} aria-label={addLabel}>
+              +
+            </Link>
+          )}
+          {!emptyText && children}
+        </div>
+      ) : (
+        !emptyText && <div className="rowList">{children}</div>
+      )}
     </section>
   );
 }

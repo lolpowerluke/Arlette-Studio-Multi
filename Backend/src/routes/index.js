@@ -11,6 +11,7 @@ import rentalRoutes from './rentals.js';
 import orderRoutes from './orders.js';
 import volunteerRoutes from './volunteers.js';
 import adminRoutes from './admin.js';
+import babytheekRoutes from './babytheken.js';
 
 const router = Router();
 
@@ -28,6 +29,7 @@ router.use(featureRoutes);
 router.use(rentalRoutes);
 router.use(orderRoutes);
 router.use('/volunteers', volunteerRoutes);
+router.use('/babytheken', babytheekRoutes);
 router.use(adminRoutes);
 
 export default router;
