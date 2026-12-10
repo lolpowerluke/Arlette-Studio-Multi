@@ -414,7 +414,7 @@ Correction (December 2026): this used to say there were no third-party fonts, bu
 
 **Minor**
 - [x] ~~`Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).~~ Removed `Byb`.
-- [ ] `Frontend/.env` and `.env.production` are committed. They are fine now (only the public API URL), but never put secrets in them.
+- [ ] `Frontend/.env.production` is committed. It is fine now (only the public API URL), but never put secrets in it. (`Frontend/.env` is no longer tracked: it is local only, `.env.example` is the template.)
 - [ ] The database and uploads are not encrypted. Check that the hosting disk is.
 
 **Ask the client (not code)**
