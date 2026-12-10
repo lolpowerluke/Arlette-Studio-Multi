@@ -30,8 +30,10 @@ export async function listBuggies({ q, statuses, features, zone, isNew } = {}) {
   const params = [];
 
   if (q) {
-    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ?)');
-    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+    // "#12" or "12" also matches buggy id 12
+    const id = /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : -1;
+    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ? OR intake_id LIKE ? OR id = ?)');
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, id);
   }
   if (statuses?.length) {
     where.push(`status IN (${statuses.map(() => '?').join(', ')})`);

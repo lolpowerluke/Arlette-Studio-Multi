@@ -26,6 +26,7 @@
     background-color: var(--search-bg);
     border-radius: 999px;
     height: fit-content;
+    position: relative;
     input {
         border: none;
         border-radius: 999px;
@@ -113,5 +114,38 @@
     background-color: transparent;
     img {
         width: 1.25rem;
+    }
+}
+/* SUGGESTIONS */
+.suggestions {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+    background-color: var(--search-bg);
+    border-radius: 1rem;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+    overflow: hidden;
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 1.2rem;
+        cursor: pointer;
+    }
+
+    li:hover,
+    .active {
+        background-color: rgb(0 0 0 / 0.07);
+    }
+
+    small {
+        opacity: 0.65;
+        white-space: nowrap;
     }
 }
