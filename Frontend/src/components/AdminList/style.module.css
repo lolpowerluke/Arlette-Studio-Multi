@@ -18,3 +18,18 @@
 .message {
   padding: 1rem 0;
 }
+
+/* "+" tile as a grid item: same footprint as BuggyCardAdminGrid. */
+.addCard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 220px;
+  min-height: 220px;
+  font-size: 5rem;
+}
+
+@media (max-width: 800px) {
+  .addCard {
+    max-width: 360px;
+  }
+}

@@ -59,8 +59,10 @@
 .viewToggle {
   display: flex;
   flex-shrink: 0;
+  box-sizing: border-box;
   height: 48px;
-  padding: 4px;
+  padding: 3px;
+  border: 2px solid var(--input-border-accent);
   border-radius: 999px;
   background-color: var(--search-bg);
 
