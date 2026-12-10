@@ -184,7 +184,6 @@ interface Order {
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -324,7 +323,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 
 **Needs testing**
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.
-- [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); passport prints type + intake ID; renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
+- [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
 - [ ] Old clients: `POST /api/buggies` without `type`/`compatibleWith`/`pricePerDay` now gets 400 (confirmed). Update `requests.http` with a full fiche example.
 
 ### 11. Open issues (passport)
@@ -333,8 +332,8 @@ Since December 2026 (`f/buggy-passport-checklist`) the passport is the per-type 
 > **Linked issues:** these go together with "Open issues (passport)" in `Frontend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
 
 **Cleanup**
-- [ ] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
-- [ ] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
+- [x] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
+- [x] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
 - [ ] 🔗 The contract ("Product fiche" → "Intake ID vs code") says "The passport also prints the intake ID". The new sheet does not. Fix the line in both files once the client decides (see Frontend: title `code` vs `intakeId`).
 
 **Decide in the team / ask the client**

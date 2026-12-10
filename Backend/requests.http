@@ -114,9 +114,6 @@ Content-Type: image/jpeg
 ### Delete buggy image
 DELETE {{api}}/buggies/1/images/0
 
-### Passport (HTML)
-GET {{api}}/buggies/1/passport
-
 ### Feature categories
 GET {{api}}/feature-categories
 

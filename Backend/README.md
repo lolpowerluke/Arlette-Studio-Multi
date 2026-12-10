@@ -46,7 +46,6 @@ src/
   middleware/        auth (loadUser / role guards), errorHandler, rateLimit (login: 10 tries per 15 min per IP), upload
   migrations/        numbered schema migrations, one folder per engine (sqlite/, mysql/)
   utils/             ApiError, validate, serialize, codes (buggy codes), env
-  views/passport.js  printable HTML "buggy paspoort"
   constants/buggy.js statuses, colours, seat types, default brands and types
   scripts/seed.js    demo data
 test/                one file per area, plus setup.js

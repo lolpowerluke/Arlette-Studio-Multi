@@ -10,13 +10,6 @@ export const BUGGY_COLORS = ['beige', 'blauw', 'bruin', 'grijs', 'groen', 'oranj
 
 export const SEAT_TYPES = ['tegen_rijrichting', 'met_rijrichting', 'omkeerbaar'];
 
-export const TYPE_LABELS = {
-  plooibuggy: 'Plooibuggy',
-  onderstel: 'Onderstel',
-  draagmand: 'Draagmand',
-  zitje: 'Zitje',
-};
-
 // Seeded into the brands table; admins can add/rename/remove afterwards
 export const DEFAULT_BRANDS = [
   'ABC Design', 'Bébéconfort', 'Bugaboo', 'Dreambee', 'Chic4baby', 'Chicco', 'Cybex',
