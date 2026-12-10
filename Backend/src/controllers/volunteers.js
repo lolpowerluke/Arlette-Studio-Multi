@@ -4,6 +4,7 @@ import { validate, isNonEmptyString } from '../utils/validate.js';
 import { serializeVolunteer } from '../utils/serialize.js';
 import { uniqueCode } from '../utils/codes.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
+import { findBabytheek } from '../models/babytheken.js';
 
 const find = (id) =>
   db.get("SELECT * FROM users WHERE id = ? AND role = 'vrijwilliger'", id);
@@ -20,6 +21,8 @@ async function validateInput(body) {
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
     code: (v) => v !== undefined && !(typeof v === 'string' && /^\d{6}$/.test(v)) && 'Code moet 6 cijfers zijn',
     municipality: (v) => v !== undefined && typeof v !== 'string' && 'Gemeente moet tekst zijn',
+    babytheekId: async (v) => v !== undefined && v !== null &&
+      !(Number.isInteger(v) && (await findBabytheek(v))) && 'Kies een bestaande babytheek',
   });
 }
 
@@ -35,13 +38,13 @@ export async function list(req, res) {
 
 export async function create(req, res) {
   await validateInput(req.body);
-  const { firstName, lastName, municipality = '' } = req.body;
+  const { firstName, lastName, municipality = '', babytheekId = null } = req.body;
   const code = req.body.code ?? (await uniqueCode(db, 'users', 'code', 6));
   await assertCodeFree(code);
 
   const { id } = await db.run(`
-    INSERT INTO users (role, first_name, last_name, code, municipality) VALUES ('vrijwilliger', ?, ?, ?, ?)
-  `, firstName.trim(), lastName.trim(), code, municipality.trim());
+    INSERT INTO users (role, first_name, last_name, code, municipality, babytheek_id) VALUES ('vrijwilliger', ?, ?, ?, ?, ?)
+  `, firstName.trim(), lastName.trim(), code, municipality.trim(), babytheekId);
   res.status(201).json(serializeVolunteer(await find(id)));
 }
 
@@ -50,10 +53,11 @@ export async function update(req, res) {
   await validateInput(req.body);
   const code = req.body.code ?? current.code;
   const municipality = req.body.municipality ?? current.municipality;
+  const babytheekId = req.body.babytheekId === undefined ? current.babytheek_id : req.body.babytheekId;
   await assertCodeFree(code, current.id);
 
-  await db.run('UPDATE users SET first_name = ?, last_name = ?, code = ?, municipality = ? WHERE id = ?',
-    req.body.firstName.trim(), req.body.lastName.trim(), code, municipality.trim(), current.id);
+  await db.run('UPDATE users SET first_name = ?, last_name = ?, code = ?, municipality = ?, babytheek_id = ? WHERE id = ?',
+    req.body.firstName.trim(), req.body.lastName.trim(), code, municipality.trim(), babytheekId, current.id);
   res.json(serializeVolunteer(await find(current.id)));
 }
 

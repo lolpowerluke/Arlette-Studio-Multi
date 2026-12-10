@@ -17,6 +17,7 @@ export function serializeVolunteer(row) {
     lastName: row.last_name,
     code: row.code,
     municipality: row.municipality,
+    babytheekId: row.babytheek_id ?? null,
     photo: row.photo,
   };
 }

@@ -1,5 +1,5 @@
 import db from '../config/db.js';
-import { validate, isHexColor } from '../utils/validate.js';
+import { validate, isHexColor, isEmail } from '../utils/validate.js';
 import { getSetting, readSettings, setSetting } from '../models/settings.js';
 import { BUGGY_STATUSES } from '../constants/buggy.js';
 import { ROLES } from '../constants/roles.js';
@@ -33,8 +33,9 @@ export async function dashboard(req, res) {
 
 export async function getSettings(req, res) {
   const settings = await readSettings();
-  // Prices are not for techniekers
+  // Prices are not for techniekers, the mail address only for the admin page
   if (req.user.role === 'technieker') delete settings.minimumPrice;
+  if (req.user.role !== 'admin') delete settings.arletteEmail;
   res.json(settings);
 }
 
@@ -44,10 +45,12 @@ export async function updateSettings(req, res) {
     maxBufferDays: (v, b) => !(Number.isInteger(v) && v >= b.bufferDays) && 'Maximum buffer moet ≥ minimum buffer zijn',
     maxRentalDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Termijn moet een geheel getal ≥ 0 zijn',
     minimumPrice: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
+    arletteEmail: (v) => v !== undefined && !(v === '' || isEmail(v?.trim?.())) && 'Ongeldig e-mailadres',
   });
   await setSetting('bufferDays', req.body.bufferDays);
   await setSetting('maxBufferDays', req.body.maxBufferDays);
   await setSetting('maxRentalDays', req.body.maxRentalDays);
+  if (req.body.arletteEmail !== undefined) await setSetting('arletteEmail', req.body.arletteEmail.trim());
   const cents = toCents(req.body.minimumPrice);
   await setSetting('minimumPrice', cents);
   // Raise buggies below the new minimum
