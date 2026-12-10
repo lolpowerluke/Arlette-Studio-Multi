@@ -4,14 +4,14 @@
 // TODO(client): fill in the real details; empty fields are left out of the
 // footer and shown as "nog in te vullen" on the privacy page.
 export const organisation = {
-  name: "Arlette",
+  name: "vzw Arlette",
   legalForm: "VZW", // e.g. "vzw"
-  address: "", // registered office
-  companyNumber: "", // ondernemingsnummer, e.g. "0123.456.789"
-  rpr: "", // e.g. "RPR Antwerpen, afdeling Antwerpen"
-  email: "", // contact for help and privacy requests
-  host: "", // hosting provider (processor), e.g. the company behind arch-box.net
-  retention: "", // how long rental data is kept, e.g. "12 maanden na het terugbrengen"
+  address: " Mundo-B, Edinburgstraat 26, 1050 Elsene",
+  companyNumber: "0758492290",
+  rpr: "RPR Brussel",
+  email: "info@arlette.brussels",
+  host: "Combell nv, Skaldenstraat 121, 9042 Gent (ondernemingsnummer 0541.977.701)",
+  retention: " 24 maanden na het terugbrengen",
 };
 
 /** "Arlette vzw" when the legal form is known, else just the name. */
