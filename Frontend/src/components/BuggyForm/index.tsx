@@ -30,6 +30,7 @@ import ImageAlbum from "@/components/ImageAlbum";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
+import { matchesBuggyText } from "@/lib/search";
 import {
   colorLabels,
   formatWeight,
@@ -80,6 +81,8 @@ interface Props {
   buggy?: Buggy;
   /** All buggies, for the "Past met" checklist. */
   allBuggies?: Buggy[];
+  /** Edit mode: called after a save, so the page can reload allBuggies (their "past met" lists change too). */
+  onSaved?: () => void;
 }
 
 /**
@@ -87,7 +90,7 @@ interface Props {
  * Images can only be uploaded after the buggy exists, so in add mode the
  * album is read-only and images are managed on the edit page afterwards.
  */
-export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
+export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Props) {
   const navigate = useNavigate();
   // A technieker can't set prices, add brands or delete buggies (the backend enforces it too)
   const isAdmin = useAuth().user?.role === "admin";
@@ -107,6 +110,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [compatibleQuery, setCompatibleQuery] = useState("");
 
   // A new buggy starts at the global minimum price, once the settings are in.
   const minimumPrice = settings?.minimumPrice ?? 0;
@@ -176,6 +180,10 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
   const others = allBuggies
     .filter((b) => b.id !== buggy?.id)
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  // Ticked buggies stay listed while searching, so a search never hides what is selected.
+  const shownOthers = others.filter(
+    (b) => input.compatibleWith.includes(b.id) || matchesBuggyText(b, compatibleQuery),
+  );
 
   const submit = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
@@ -193,6 +201,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
       const updated = await updateBuggy(buggy!.id, payload);
       setInput(toInput(updated));
       setSaved(true);
+      onSaved?.();
     } catch (err) {
       setGeneralError(errorMessage(err));
       setFieldErrors(errorFields(err) ?? {});
@@ -470,8 +479,18 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
             {others.length === 0 ? (
               <p className={s.albumNote}>Nog geen andere buggy's.</p>
             ) : (
+              <>
+              <input
+                type="search"
+                className={s.checklistSearch}
+                aria-label="Zoek een buggy voor past met"
+                placeholder="Zoek op naam, merk of code…"
+                value={compatibleQuery}
+                onChange={(e) => setCompatibleQuery(e.target.value)}
+              />
               <div className={s.checklist}>
-                {others.map((other) => (
+                {shownOthers.length === 0 && <p className={s.albumNote}>Geen buggy gevonden.</p>}
+                {shownOthers.map((other) => (
                   <label key={other.id}>
                     <input
                       type="checkbox"
@@ -484,6 +503,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
                   </label>
                 ))}
               </div>
+              </>
             )}
             {fieldErrors.compatibleWith && (
               <p className={s.fieldError} role="alert">

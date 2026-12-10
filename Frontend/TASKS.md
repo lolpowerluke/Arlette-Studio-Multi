@@ -401,8 +401,8 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 **Bugs / small gaps**
 - [x] The active-filter badge counted "In herstel" as 2. `countActiveFilters(filters, labels)` now counts status options.
 - [ ] A brand added from the BuggyForm stays in the list even if the buggy is cancelled.
-- [ ] After saving "past met", the other buggies in the checklist (`allBuggies`) are stale until reload. This is only visible if you open them from the same page.
-- [ ] The "past met" checklist has no search. Add one once there are many buggies.
+- [x] After saving, `BuggyEdit` reloads `allBuggies` (`onSaved`), so the other buggies' "past met" lists are fresh.
+- [x] The "past met" checklist has a search (name, brand, model, code, intake ID; `matchesBuggyText` in `lib/search.ts`). Ticked buggies stay visible.
 
 **Ask the client / designer**
 - [ ] **Client:** what does "must have" in the fiche list mean? Only "niet inbegrepen: accessoires en adapters" is built (fixed text on the product page).

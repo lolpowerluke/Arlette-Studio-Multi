@@ -16,7 +16,7 @@ export default function BuggyEdit() {
     () => getBuggy(buggyId),
     [buggyId],
   );
-  const { data: allBuggies } = useApi(() => getBuggies({ all: true }), []);
+  const { data: allBuggies, retry: reloadAllBuggies } = useApi(() => getBuggies({ all: true }), []);
 
   if (errorKind === "notFound") {
     return (
@@ -42,5 +42,5 @@ export default function BuggyEdit() {
     );
   }
 
-  return <BuggyForm mode="edit" buggy={buggy} allBuggies={allBuggies ?? []} />;
+  return <BuggyForm mode="edit" buggy={buggy} allBuggies={allBuggies ?? []} onSaved={reloadAllBuggies} />;
 }

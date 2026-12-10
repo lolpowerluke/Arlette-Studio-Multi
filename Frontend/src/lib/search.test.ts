@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Buggy, Feature } from "@/api/types";
-import { buildSuggestions, exactBuggy } from "./search";
+import { buildSuggestions, exactBuggy, matchesBuggyText } from "./search";
 
 const buggy = (over: Partial<Buggy>): Buggy => ({
   id: 1, code: "PLBUG001", intakeId: "", name: "Belino Prima", type: "plooibuggy",
@@ -38,5 +38,18 @@ describe("buildSuggestions", () => {
     expect(buildSuggestions("opvou", buggies, features)[0]).toMatchObject({ kind: "feature", to: "/catalogus?features=3" });
     expect(buildSuggestions("2b", buggies, features)[0]).toMatchObject({ kind: "zone", to: "/catalogus?zone=2B" });
     expect(buildSuggestions("blau", buggies, features)[0]).toMatchObject({ kind: "color" });
+  });
+});
+
+describe("matchesBuggyText", () => {
+  it("matches every word in name, brand, model, code or intake id", () => {
+    expect(matchesBuggyText(buggies[1], "joolz")).toBe(true);
+    expect(matchesBuggyText(buggies[1], "in-77")).toBe(true);
+    expect(matchesBuggyText(buggies[1], "day onjoo")).toBe(true);
+    expect(matchesBuggyText(buggies[1], "belino")).toBe(false);
+  });
+  it("ignores accents and treats an empty query as a match", () => {
+    expect(matchesBuggyText(buggy({ name: "Bébé Confort" }), "bebe")).toBe(true);
+    expect(matchesBuggyText(buggies[0], "  ")).toBe(true);
   });
 });

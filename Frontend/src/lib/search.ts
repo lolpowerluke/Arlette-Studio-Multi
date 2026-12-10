@@ -19,6 +19,13 @@ const norm = (s: string) =>
 const catalog = (params: Record<string, string>) =>
   `/catalogus?${new URLSearchParams(params).toString()}`;
 
+/** Every word of the query appears in the buggy's name, brand, model, code or intake id (accents and case ignored). */
+export function matchesBuggyText(buggy: Buggy, query: string): boolean {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  const text = norm([buggy.name, buggy.brand, buggy.model, buggy.code, buggy.intakeId].join(" "));
+  return words.every((word) => text.includes(word));
+}
+
 /** Buggy whose id, code or intake id equals the query exactly. */
 export function exactBuggy(buggies: Buggy[], query: string): Buggy | undefined {
   const q = norm(query).replace(/^#/, "");
