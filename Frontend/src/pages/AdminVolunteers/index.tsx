@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { deleteVolunteer, getVolunteers } from "@/api";
 import type { Volunteer } from "@/api/types";
+import AdminList from "@/components/AdminList";
 import VolunteerCard from "@/components/VolunteerCard";
 import Container from "@/components/Container";
 import PageHeading from "@/components/PageHeading";
@@ -36,25 +37,19 @@ export default function AdminVolunteers() {
       <Container>
         <PageHeading title="Overzicht Vrijwilligers" backTo="/admin" />
 
-        <section className={s.list}>
-          <h2>Bestaande Accounts</h2>
-          <div className="rowList">
-            <Link className="addTile" to="/admin/vrijwilligers/nieuw" aria-label="Account aanmaken">
-              +
-            </Link>
-
-            {loading && <p>Laden…</p>}
-            {(error ?? deleteError) && <p role="alert">{error ?? deleteError}</p>}
-            {volunteers && volunteers.length === 0 && <p>Nog geen vrijwilligers.</p>}
-            {volunteers?.map((volunteer) => (
-              <VolunteerCard
-                key={volunteer.id}
-                volunteer={volunteer}
-                onDelete={() => void remove(volunteer)}
-              />
-            ))}
-          </div>
-        </section>
+        <AdminList
+          className={s.list}
+          title="Bestaande Accounts"
+          addTo="/admin/vrijwilligers/nieuw"
+          addLabel="Account aanmaken"
+          loading={loading}
+          error={error ?? deleteError}
+          emptyText={volunteers?.length === 0 ? "Nog geen vrijwilligers." : null}
+        >
+          {volunteers?.map((volunteer) => (
+            <VolunteerCard key={volunteer.id} volunteer={volunteer} onDelete={() => void remove(volunteer)} />
+          ))}
+        </AdminList>
 
         <Outlet context={{ volunteers, reload: retry } satisfies AccountsContext} />
       </Container>

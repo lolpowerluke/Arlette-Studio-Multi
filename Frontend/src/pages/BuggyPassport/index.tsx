@@ -1,0 +1,114 @@
+import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { getBuggy } from "@/api";
+import BackButton from "@/components/BackButton";
+import Container from "@/components/Container";
+import { useApi } from "@/hooks/useApi";
+import { PASSPORT_GRADES, passportSheet } from "@/lib/passport";
+import s from "./style.module.css";
+
+const Box = () => <span className={s.box} aria-hidden="true" />;
+
+/**
+ * Buggy passport: the inspection sheet for the buggy's type, shown as an A4 page.
+ * "Printen" opens the browser's print dialog; print CSS keeps only the sheet.
+ */
+export default function BuggyPassport() {
+  const { id } = useParams();
+  const buggyId = Number(id);
+  const { data: buggy, error, loading } = useApi(() => getBuggy(buggyId), [buggyId]);
+
+  // Tab title doubles as the file name when saving the print as PDF.
+  useEffect(() => {
+    if (!buggy) return;
+    const prev = document.title;
+    document.title = `Paspoort ${buggy.code}`;
+    return () => { document.title = prev; };
+  }, [buggy]);
+
+  if (loading || !buggy) {
+    return (
+      <Container>
+        <BackButton to={`/admin/buggies/${buggyId}`} label="Terug" />
+        <p className={s.message} role={error ? "alert" : undefined}>
+          {error ?? "Paspoort laden…"}
+        </p>
+      </Container>
+    );
+  }
+
+  const sheet = passportSheet(buggy.type);
+
+  return (
+    <Container>
+      <div className={s.toolbar}>
+        <BackButton label="Terug" />
+        <button className="btn" type="button" onClick={() => window.print()}>
+          Printen
+        </button>
+      </div>
+
+      <article className={s.sheet} aria-label={`Paspoort ${buggy.code}`}>
+        <h1 className={s.title}>Buggy {buggy.code}</h1>
+        <p className={s.subtitle}>{sheet.subtitle}</p>
+
+        <table className={s.info}>
+          <tbody>
+            <tr>
+              <th scope="row">Merk</th>
+              <td>{buggy.brand}</td>
+              <th scope="row">Model</th>
+              <td>{buggy.model}</td>
+            </tr>
+            <tr>
+              <th scope="row">Vrijwilliger:</th>
+              <td />
+              <th scope="row">Datum</th>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+
+        <table className={s.checklist}>
+          <colgroup>
+            <col className={s.colPart} />
+            {PASSPORT_GRADES.map((g) => <col key={g} className={s.colGrade} />)}
+            <col className={s.colFlag} />
+            <col className={s.colFlag} />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowSpan={2} className={s.left}>Onderdeel</th>
+              <th colSpan={PASSPORT_GRADES.length}>Kwaliteit</th>
+              <th rowSpan={2}>Ontbreekt</th>
+              <th rowSpan={2}>n.v.t.</th>
+              <th rowSpan={2} className={s.left}>Opmerking/Todo</th>
+            </tr>
+            <tr>
+              {PASSPORT_GRADES.map((g) => <th key={g}>{g}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {sheet.parts.map((part) => (
+              <tr key={part}>
+                <td className={s.part}>{part}</td>
+                {PASSPORT_GRADES.map((g) => <td key={g}><Box /></td>)}
+                <td><Box /></td>
+                <td><Box /></td>
+                <td />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p className={s.overall}>
+          <strong>Algemene staat:</strong>
+          {PASSPORT_GRADES.map((g) => (
+            <span key={g} className={s.grade}><Box /> {g}</span>
+          ))}
+        </p>
+      </article>
+    </Container>
+  );
+}

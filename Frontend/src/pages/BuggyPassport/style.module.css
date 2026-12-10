@@ -1,0 +1,159 @@
+/* The sheet is a printed form: fixed black/grey ink, not the admin's theme colours. */
+
+.message {
+  padding: 0.5rem 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.sheet {
+  --ink: #2F3130;
+  --line: #B8B9B9;
+  --head: #F0F0F0;
+
+  box-sizing: border-box;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto 2rem;
+  padding: 14mm 12mm;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+  font-size: 10pt;
+  overflow-x: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 22pt;
+  font-weight: 400;
+}
+
+.subtitle {
+  margin: 0.4rem 0 1rem;
+  font-size: 9pt;
+}
+
+.info,
+.checklist {
+  width: 100%;
+  border-collapse: collapse;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.info th,
+.info td,
+.checklist th,
+.checklist td {
+  border: 1px solid var(--line);
+}
+
+.info {
+  margin-bottom: 1.5rem;
+}
+
+.info th {
+  width: 22%;
+  padding: 2mm 3mm;
+  background: var(--head);
+  text-align: left;
+  font-size: 11pt;
+}
+
+.info td {
+  width: 28%;
+  padding: 2mm 3mm;
+}
+
+.colPart { width: 23%; }
+.colGrade { width: 5%; }
+.colFlag { width: 10%; }
+
+.checklist th {
+  padding: 1.5mm;
+  background: var(--head);
+  font-size: 8pt;
+  text-align: center;
+}
+
+.checklist th.left {
+  text-align: left;
+}
+
+.checklist td {
+  height: 13mm;
+  padding: 0 1.5mm;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.checklist td.part {
+  text-align: left;
+  font-size: 8.5pt;
+}
+
+.box {
+  display: inline-block;
+  width: 3.4mm;
+  height: 3.4mm;
+  border: 1px solid #555;
+  border-radius: 0.6mm;
+  vertical-align: middle;
+}
+
+.overall {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  margin: 1.5mm 0 0;
+  font-size: 11pt;
+}
+
+.overall strong {
+  font-weight: 400;
+}
+
+.grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  /* Keep only the sheet: hide everything that neither is it, holds it, nor sits in it. */
+  :global(body) *:not(:has(.sheet)):not(.sheet):not(.sheet *) {
+    display: none !important;
+  }
+
+  /* Ancestors of the sheet: no layout of their own. */
+  :global(body),
+  :global(body) *:has(.sheet) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    background: #fff !important;
+  }
+
+  .sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+}

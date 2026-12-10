@@ -1,0 +1,8 @@
+// Defaults for the admin settings ("Overzicht Website") when the database has no value yet.
+// Migration 13-settings-defaults writes them in, so the admin page shows what is really stored.
+export const SETTING_DEFAULTS = {
+  bufferDays: 0,
+  maxBufferDays: 16 * 7,  // 16 weeks: how far ahead a rental may start
+  maxRentalDays: 365,     // longest rental period
+  minimumPrice: 0,
+};

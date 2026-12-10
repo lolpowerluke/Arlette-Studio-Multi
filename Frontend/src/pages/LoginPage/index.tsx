@@ -4,6 +4,7 @@ import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/context/AuthContext";
 import FormField from "@/components/FormField";
 import SegmentedControl from "@/components/SegmentedControl";
+import Footer from "@/components/Footer";
 import s from "./style.module.css";
 
 export default function LoginPage() {
@@ -69,6 +70,7 @@ export default function LoginPage() {
         {error && <p className={s.error} role="alert">{error}</p>}
       </form>
       <img className={s.illustration} src="/assets/loginBuggy.svg" alt="" />
+      <Footer className={s.footer} />
     </div>
   );
 }

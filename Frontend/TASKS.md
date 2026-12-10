@@ -85,7 +85,9 @@ type VolunteerInput = { firstName: string; lastName: string; code?: string; muni
 type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
 interface Settings {
-  bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
+  bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
+  maxBufferDays: number;      // "Maximum buffer": how far ahead a rental may start; latest start date = today + maxBufferDays (>= bufferDays). Default 112 (16 weeks)
+  maxRentalDays: number;      // "Max huurtermijn": longest rental period in days; the cart offers only month counts that fit. Default 365
   minimumPrice: number;       // "Minimum prijs 15,60"
 }
 
@@ -121,6 +123,28 @@ interface RentalRequest {
   phone: string;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
 }
+
+// Cart ("mijn lijst") -> one order with a rental per buggy. All or nothing.
+interface OrderItemRequest {
+  buggyId: number;
+  startDate: string;          // YYYY-MM-DD, today + bufferDays .. today + maxBufferDays
+  months: number;             // >= 1, <= buggy.maxRentalMonths, and startDate..endDate <= settings.maxRentalDays days. The minimum may be raised later (Backend/src/constants/rental.js + Frontend/src/lib/rental.ts)
+}
+
+interface OrderRequest {
+  contactName: string;        // customer's full name, used to address them in e-mails
+  email: string;
+  phone: string;
+  items: OrderItemRequest[];  // at least 1, each buggy once
+}
+
+interface Order {
+  id: number;
+  contactName: string;
+  email: string;
+  phone: string;
+  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+}
 ```
 
 ### Endpoints
@@ -148,7 +172,7 @@ interface RentalRequest {
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
+| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -157,6 +181,7 @@ interface RentalRequest {
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -231,13 +256,16 @@ Where the two sections differ, use **"Flow Vrijwilliger feedback maaike"** (newe
 | `/catalogus` with filter open | Filter states 1–3 | 208:12805, 208:12842, 214:18757 | query params |
 | `/noden` | Wizard "Wat zijn uw noden?": click on a part of the buggy → info panel + "Ik wil graag…" options (veel ruimte / meer ondersteuning / veel wandelen / korte afstanden) | 208:12581 … 208:12753 | `GET /api/features` |
 | `/noden/resultaat` | "Uw persoonlijke match" + "Bekijk ook" | 333:15389, 208:12776 | `POST /api/match` |
-| `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings`, `POST /api/rentals` |
+| `/buggy/:id` | ProductPageForm: details, features, "Zie ook", rental form (Contactnaam, E-mail, Telefoonnummer, Gewenste Startdatum), buffer warning "Opgelet: … 15 dagen …" | 333:15689 | `GET /api/buggies/:id`, `/related`, `GET /api/settings` |
+| `/winkelwagen` | Cart ("mijn lijst"): buggies with start date + period, Overzicht, contact details, "Reservering plaatsen" | – | `POST /api/orders` |
+| `/winkelwagen/bevestiging` | "Hoera!!!" after the order, or the error that stopped it | – | – |
 
 - [x] Login page vrijwilliger tab (the existing `LoginPage` already has the segmented control).
-- [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?"), FilterPanel with URL state, grid of BuggyCards.
+- [x] Catalogue page (`pages/Catalog`): CTA banner, Byb ("Kiesmoeite?", removed December 2026: unused and loaded a third-party image), FilterPanel with URL state, grid of BuggyCards.
 - [x] Needs wizard: interactive buggy illustration with clickable parts (the frames show parts highlighted one by one), info text, multi-select of needs, "Klik hier"/Button → result.
 - [x] Match result page.
 - [x] Product page + rental form. Date input `min = today + settings.bufferDays`. Show "Huidige Buffer: {n} dagen". Show success state after submit. Show server field errors.
+- [x] Redesign (December 2026): "Huurperiode" calendar (buffer days shaded, only start dates from today + bufferDays), number of months up to `maxRentalMonths`, "Toevoegen aan mijn lijst" / "Reserveer Nu" add to the cart (no customer details on the product page; Contactnaam, E-mail and Telefoonnummer are asked once on the cart page and required to place the reservation) (`context/CartContext`, localStorage per user, wiped on logout). Header cart icon with a count (empty, 1–10, "+10"). Cart page and order result page. "Kenmerken Buggy" chips are built but commented out until the design is confirmed.
 
 ### 3. Admin flow (section "Flow Admin (Post-Pitch)" + "admin, Kiara changes")
 Ask the designer which AdminDashboard variant is final. The "Kiara changes" one (cards Vrijwilligers / Buggy's / Website + separate "Overzicht Website" page) looks newest.
@@ -249,7 +277,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/website` | Overzicht Website: Buffer periode, Minimum prijs, Kleuren (7 colours), Merken (brand list) | 331:14812 (Merken: no frame) | `GET/PUT /api/settings`, `GET/PUT /api/theme`, `/api/brands` |
 | `/admin/buggies` | Overzicht Buggy's: BuggyCardAdm grid, Admin Panel (filters + Globale Instellingen: buffer days), "Nieuwe buggy toevoegen" | 208:15202 | `GET /api/buggies`, `PUT /api/settings` |
 | `/admin/buggies/nieuw` | Add Buggy: Intake ID, Naam, Type, Merk (managed dropdown), Model, Kleur, Type zitje, Gewicht (15/22), Beschikbaarheid, Zone, Max. Huurtijd, Prijs per dag, features, Past met, Omschrijving, album | 208:14831 (no img) / 239:17473 (img) | `POST /api/buggies` then `POST /api/buggies/:id/images` |
-| `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Printen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images, `/passport` |
+| `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Openen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images |
+| `/admin/buggies/:id/paspoort` | Buggy paspoort: inspection sheet for the buggy's type (A4), "Printen" button prints only the sheet | – (client sheets, December 2026) | `GET /api/buggies/:id` |
 | `/admin/vrijwilligers` | Overzicht Vrijwilligers: list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
@@ -259,7 +288,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
 - [x] Buggy overview + admin panel.
 - [x] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
-- [x] "Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.
+- [x] ~~"Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.~~ Replaced: "Paspoort Openen" (edit form + overview card) goes to `/admin/buggies/:id/paspoort`, the per-type inspection sheet (checklists in `lib/passport.ts`). `getBuggyPassportUrl` was removed.
+- [ ] Passport follow-ups: see "Open issues (passport)" below.
 - [x] Volunteer overview + one `AccountForm` for create and edit (the two "Account aanmaken" frames are the empty and filled states). Show the generated code after creation.
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
 
@@ -279,6 +309,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] passport
 - [x] features + match
 - [x] rentals
+- [x] orders (cart)
 - [x] volunteers (+ photo)
 - [x] admins (create)
 - [x] brands (CRUD)
@@ -291,7 +322,9 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] No overview, edit or delete for admins (backend endpoints are missing too).
 - [ ] No component tests: a failed photo upload in `AccountForm` is untested.
 - [ ] `npm run build` fails when npm's script shell is PowerShell 5 (`&&`). Workaround: `npx tsc -b`, then `npx vite build`.
-- [ ] Dead code, remove or use: `Byb`, `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
+- [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
+- Unused in the UI (December 2026): `days` from `rentalPrice()` in `lib/rental.ts`. The cart's Overzicht used to show "€x × n dagen" and now shows only the total per item. It is kept because the backend formula is still to come (see Backend/TASKS.md).
+- Removed (December 2026): the inline pink buggy and confetti SVG in `pages/OrderResultPage` (and its `celebrate` prop). The page now shows `public/assets/confirmationBuggy.svg`, a copy of `loginBuggy.svg` with a pink buggy and coloured confetti. Its colours are fixed in the file, so unlike the old drawing it does not follow the admin's theme. The confetti is part of the image, so the error page ("Oeps…") shows it too; before, it was hidden there.
 
 ### Open issues (product fiche)
 Only the product page (as a volunteer) has been checked in the browser. The admin screens have only passed the type-check and lint.
@@ -320,21 +353,44 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 **Tests**
 - [ ] No component tests for `BuggyForm`, `BrandManager` or the "In herstel" grouping in `FilterPanel`. Only the labels are unit-tested.
 
+### Open issues (passport)
+The passport is the inspection sheet for a buggy that comes back from a rental (`pages/BuggyPassport`, checklists in `lib/passport.ts`, route `/admin/buggies/:id/paspoort`), added December 2026 on `f/buggy-passport-checklist`. Checked in the browser as admin: all four types, the print-only view (print rules applied on screen) and the "Paspoort Openen" links.
+
+> **Linked issues:** these go together with "11. Open issues (passport)" in `Backend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
+
+**Ask the client / designer**
+- [ ] 🔗 **Client:** title shows `code` (sticker code, e.g. `PLBUG001`). The example sheet says "BT-015", which matches neither `code` nor `intakeId`. Which one goes on the sheet, and should the intake ID be printed too? The contract still says "The passport also prints the intake ID", which is no longer true (shared contract: fix the line in both files).
+- [ ] 🔗 **Client:** "Vrijwilliger" and "Datum" are blank, to fill in by hand. Should they be prefilled (the volunteer of the last rental, today's date or the return date)? Prefilling needs a backend endpoint (see Backend).
+- [ ] **Client:** sheets for "Draagmand + onderstel", "Zitje + onderstel" and the duobuggies (the catalogue's "Type" filter, `TYPE_OPTIONS` in `lib/filters.ts`). They are not buggy types today, so no buggy can get them; if they become types, they need their own checklist (a duobuggy has two seats or baskets).
+- [ ] **Designer:** the button is now "Paspoort Openen"; Figma (208:14955 / 225:16779) still says "Paspoort Printen". There is no Figma frame for the passport page itself.
+
+**Code**
+- [ ] 🔗 Checklists are hardcoded in `lib/passport.ts`, but buggy types are managed in the backend (`/api/buggy-types`). A type added or renamed through the API without a matching key prints the plooibuggy list under its own name. If types stay admin-managed, move the checklists to the backend and read them from the API (see Backend).
+- [ ] `BuggyType` in `api/types.ts` is still the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the backend contract already says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not.
+- [ ] The print view hides everything but the sheet with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Older browsers print the whole page. Test the real print dialog in the browsers the volunteers use.
+- [ ] 🔗 Paper only: the results are not stored. If the client wants a digital record (grade per part, "Algemene staat", remarks), the checkboxes become inputs and the backend needs a table + endpoint.
+
+**Tests**
+- [x] `lib/passport.test.ts`: every `BuggyType` has a sheet, no duplicate parts, case-insensitive lookup, fallback for unknown types.
+- [ ] No component test for `BuggyPassport` (loading/error state, print button).
+
 ### Open issues (GDPR / AVG)
 Code review from December 2026. Some items need backend work; they are listed here so everything is in one place.
 
 **What the app stores about people**
 | Who | Data | Where |
 |---|---|---|
-| Families (rental) | name, email, phone, start date, buggy | `rentals` table |
+| Families (rental) | name, email, phone, start date, end date, buggy | `rentals` + `orders` tables; the volunteer's browser keeps the cart (contact details included) in localStorage until the order is placed or they log out |
 | Volunteers | first and last name, municipality, photo, 6-digit login code | `users` table + uploads folder |
 | Admins | first and last name, login name, password hash | `users` table |
 | Everyone who logs in | session id + expiry | `sessions` table, `sid` cookie |
 
-Good already: no analytics or tracking, no third-party fonts or CDNs, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). No cookie banner is needed.
+Good already: no analytics or tracking, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). The cart in localStorage is also strictly necessary. No cookie banner is needed.
+
+Correction (December 2026): this used to say there were no third-party fonts, but `css/typo.css` loaded DM Sans from `fonts.googleapis.com`, sending every visitor's IP to Google. Fixed: DM Sans is now bundled from `@fontsource-variable/dm-sans`; the unused "Google Sans Flex" import is gone. `src/lib/noThirdParty.test.ts` fails if an external host appears in the source again.
 
 **High priority**
-- [ ] **No privacy notice.** `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
+- [x] **No privacy notice.** Done December 2026: public `/privacy` page (`pages/PrivacyPage`), linked from the footer on every page (login included) and from the cart form. Details the client still has to give live in `lib/organisation.ts` and show as "nog in te vullen" on the page until then. Original issue: `RentalForm` collects name, email and phone without saying who stores it, why, how long, or what rights people have (art. 13). There is no `/privacy` page. Volunteers fill the form in for families, so the families also need the information some other way (text the volunteer shows them, or a leaflet).
 - [ ] **Rental data is kept forever and can't be managed.** Nothing deletes rows from `rentals`. There is no endpoint to view, export, correct or delete them, so we can't answer an access or deletion request (art. 15–17) or apply a retention period (art. 5(1)(e)). Deleting a buggy also cascade-deletes its rentals, without anyone noticing.
 - [ ] **Volunteer photos are public.** `/api/uploads` is mounted before `loadUser` in `Backend/src/routes/index.js`, so anyone with the URL can open a photo without logging in. Put it behind a login.
 - [ ] **Weak volunteer login.** A 6-digit code is the only credential (1 million possibilities). The rate limit is 10 attempts per IP per 15 minutes, and `trust proxy` is not set, so behind a reverse proxy everyone shares one IP: legitimate users all get locked out together, while an attacker with many IPs isn't stopped (art. 32).
@@ -346,7 +402,7 @@ Good already: no analytics or tracking, no third-party fonts or CDNs, and the on
 - [ ] No data export for volunteers (art. 15/20). Deleting a volunteer works correctly: user, sessions and photo are removed, and their rentals keep `volunteer_id = NULL`.
 
 **Minor**
-- [ ] `Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).
+- [x] ~~`Byb` loads an image from `placehold.co`, which sends visitors' IPs to a third party. Replace it, or remove `Byb` (it is on the dead-code list above).~~ Removed `Byb`.
 - [ ] `Frontend/.env` and `.env.production` are committed. They are fine now (only the public API URL), but never put secrets in them.
 - [ ] The database and uploads are not encrypted. Check that the hosting disk is.
 
@@ -355,6 +411,10 @@ Good already: no analytics or tracking, no third-party fonts or CDNs, and the on
 - [ ] Register of processing activities (art. 30) and the legal basis for rentals (probably legitimate interest, or performing the loan agreement).
 - [ ] Retention period for rentals, e.g. delete N months after the buggy is returned.
 - [ ] Procedure for a data breach (art. 33).
+- [ ] Organisation details for the footer and privacy page (`Frontend/src/lib/organisation.ts`): legal form, registered office, ondernemingsnummer and RPR (required on a legal person's website, WVV art. 2:20), contact email for privacy requests, name of the host. Until filled in, the privacy page shows yellow "nog in te vullen" marks.
+- [ ] Confirm the legal basis on the privacy page (we wrote art. 6.1.b for rentals, 6.1.f for accounts) and the retention period.
+- [ ] Do families need a printed version of the privacy notice? Volunteers fill in the form for them; right now the cart only tells the volunteer to inform the family and links to `/privacy`.
+- [ ] No confirmation email is sent (there is no mailer). The cart and confirmation page no longer promise one; if a mailer is added, restore that copy and add the mail provider to the privacy page as a processor.
 
 ### Open issues (TODOs in the code)
 Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick here and remove the comment when done.
@@ -362,3 +422,4 @@ Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick he
 - [ ] **Designer:** max rental time labels. Only 12 months ("Tot 1 jaar") is confirmed; the others are a guess (`Frontend/src/lib/labels.ts:81`).
 - [ ] **Backend, team decision:** set the buggy to `uitgeleend` when a rental is created (`Backend/src/controllers/rentals.js:34`). Until then a buggy stays "beschikbaar" and can be reserved again.
 - [ ] **Backend:** replace the needs wizard info texts with the Figma copy (`Backend/src/scripts/seed.js:33`).
+- [ ] **Client + backend:** the cart's price is a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.

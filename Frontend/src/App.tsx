@@ -1,22 +1,38 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import ErrorBoundary from "./components/ErrorBoundary";
 import RequireRole from "@/components/RequireRole";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 import Catalog from './pages/Catalog';
 import Header from './components/Header';
+import Footer from './components/Footer';
 import ThemeProvider from '@/context/ThemeProvider';
 import { ROLE_HOME } from '@/lib/routes';
 
+// white body bg while on admin pages
+function AdminBg() {
+  useEffect(() => {
+    const prev = document.body.style.background;
+    document.body.style.background = "#eee";
+    return () => { document.body.style.background = prev; };
+  }, []);
+  return <Outlet />;
+}
+
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const NeedsWizard = lazy(() => import("./pages/NeedsWizard"));
 const MatchResult = lazy(() => import("./pages/MatchResult"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const OrderResultPage = lazy(() => import("./pages/OrderResultPage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminWebsite = lazy(() => import("./pages/AdminWebsite"));
 const AdminBuggies = lazy(() => import("./pages/AdminBuggies"));
 const BuggyAdd = lazy(() => import("./pages/BuggyAdd"));
 const BuggyEdit = lazy(() => import("./pages/BuggyEdit"));
+const BuggyPassport = lazy(() => import("./pages/BuggyPassport"));
 const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
 const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
 const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
@@ -37,6 +53,7 @@ function AppShell() {
       <main>
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }
@@ -49,13 +66,14 @@ function page(label: string, Page: ComponentType) {
 // Feel free to change it to whatever you want; I just made it like this bc copied from diff project of mine
 function AppRoutes() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", overflowX: "clip" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", overflowX: "clip" }}>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
 
-          {/* no header */}
+          {/* no header; public */}
           <Route path="/login" element={page("Login", LoginPage)} />
+          <Route path="/privacy" element={page("Privacy", PrivacyPage)} />
 
           {/* header */}
           <Route element={<AppShell />}>
@@ -65,19 +83,24 @@ function AppRoutes() {
               <Route path="/noden" element={page("Noden", NeedsWizard)} />
               <Route path="/noden/resultaat" element={page("Resultaat", MatchResult)} />
               <Route path="/buggy/:id" element={page("Buggy", ProductPage)} />
+              <Route path="/winkelwagen" element={page("Winkelwagen", CartPage)} />
+              <Route path="/winkelwagen/bevestiging" element={page("Bevestiging", OrderResultPage)} />
             </Route>
 
             {/* admin only */}
             <Route element={<RequireRole role="admin" />}>
-              <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
-              <Route path="/admin/website" element={page("Website", AdminWebsite)} />
-              <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
-              <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
-              <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
-              <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)}>
-                {/* dialogs over the overview */}
-                <Route path="nieuw" element={page("Account aanmaken", VolunteerAdd)} />
-                <Route path=":id" element={page("Account", VolunteerEdit)} />
+              <Route element={<AdminBg />}>
+                <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
+                <Route path="/admin/website" element={page("Website", AdminWebsite)} />
+                <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
+                <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
+                <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
+                <Route path="/admin/buggies/:id/paspoort" element={page("Paspoort", BuggyPassport)} />
+                <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)}>
+                  {/* dialogs over the overview */}
+                  <Route path="nieuw" element={page("Account aanmaken", VolunteerAdd)} />
+                  <Route path=":id" element={page("Account", VolunteerEdit)} />
+                </Route>
               </Route>
             </Route>
           </Route>
@@ -93,9 +116,11 @@ export default function App() {
   return (
     <ThemeProvider pollMs={60000}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <CartProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </CartProvider>
       </AuthProvider>
     </ThemeProvider>
   );

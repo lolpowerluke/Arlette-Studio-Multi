@@ -121,7 +121,7 @@
 .brandAdd {
   display: flex;
   gap: 0.75rem;
-  padding-bottom: 1rem;
+  padding-bottom: 2rem;
 
   input {
     flex: 1;
@@ -134,14 +134,23 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.5rem 2rem;
+  /* Two columns at the old ~3-column width, pushed apart so each row's buttons
+     clearly belong to its own name. */
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 8%;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
 
   li {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     min-height: 38px;
+    background: var(--accent-yellow);
+    padding: 10px 20px;
+    border-radius: 10px;
   }
 
   li input {
@@ -171,7 +180,7 @@
   font-weight: 600;
 
   small {
-    padding-left: 0.4rem;
+    display: block;
     font-weight: 400;
     opacity: 0.6;
   }

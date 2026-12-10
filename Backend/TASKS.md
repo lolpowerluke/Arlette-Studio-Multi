@@ -86,7 +86,9 @@ type VolunteerInput = { firstName: string; lastName: string; code?: string; muni
 type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
 
 interface Settings {
-  bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
+  bufferDays: number;         // "Minimum buffer": earliest start date = today + bufferDays
+  maxBufferDays: number;      // "Maximum buffer": how far ahead a rental may start; latest start date = today + maxBufferDays (>= bufferDays). Default 112 (16 weeks)
+  maxRentalDays: number;      // "Max huurtermijn": longest rental period in days; the cart offers only month counts that fit. Default 365
   minimumPrice: number;       // "Minimum prijs 15,60"
 }
 
@@ -122,6 +124,28 @@ interface RentalRequest {
   phone: string;
   startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
 }
+
+// Cart ("mijn lijst") -> one order with a rental per buggy. All or nothing.
+interface OrderItemRequest {
+  buggyId: number;
+  startDate: string;          // YYYY-MM-DD, today + bufferDays .. today + maxBufferDays
+  months: number;             // >= 1, <= buggy.maxRentalMonths, and startDate..endDate <= settings.maxRentalDays days. The minimum may be raised later (Backend/src/constants/rental.js + Frontend/src/lib/rental.ts)
+}
+
+interface OrderRequest {
+  contactName: string;        // customer's full name, used to address them in e-mails
+  email: string;
+  phone: string;
+  items: OrderItemRequest[];  // at least 1, each buggy once
+}
+
+interface Order {
+  id: number;
+  contactName: string;
+  email: string;
+  phone: string;
+  items: (OrderItemRequest & { rentalId: number; endDate: string })[]; // endDate = startDate + months (clamped to month end)
+}
 ```
 
 ### Endpoints
@@ -153,7 +177,7 @@ interface RentalRequest {
 | DELETE | `/api/buggies/:id` | admin | – | `204` |
 | POST | `/api/buggies/:id/images` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Buggy` (updated `images`) |
 | DELETE | `/api/buggies/:id/images/:index` | admin | – | `Buggy` |
-| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page (or PDF) |
+| GET | `/api/buggies/:id/passport` | admin | – | `text/html` printable page. **Obsolete:** no longer used by the frontend (the passport is the `/admin/buggies/:id/paspoort` page), kept for now; remove together with `views/passport.js`. |
 | GET | `/api/feature-categories` | any | – | `FeatureCategory[]` |
 | POST/PUT | `/api/feature-categories(/:id)` | admin | `{ name }` | `FeatureCategory` (400 if name taken) |
 | DELETE | `/api/feature-categories/:id` | admin | – | `204` (409 while it has features) |
@@ -162,6 +186,7 @@ interface RentalRequest {
 | DELETE | `/api/features/:id` | admin | – | `204` (also unlinks it from every buggy) |
 | POST | `/api/match` | any | `{ "features": FeatureId[] }` | `{ "match": Buggy \| null, "alsoSee": Buggy[] }` |
 | POST | `/api/rentals` | vrijwilliger/admin | `RentalRequest` | `201` `{ "id": number, ...RentalRequest }` |
+| POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
@@ -230,6 +255,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] `related`: same features overlap / same brand, excluding itself, available only, max 4.
 - [x] Image upload with `multer` → `UPLOAD_DIR`, serve statically at `/api/uploads`. Validate mime + size. Delete files on buggy delete.
 - [x] Passport print (`/passport`): simple HTML page with name, brand, code (+ QR/barcode optional), features. Frontend opens it in a new tab and calls `window.print()`.
+- [ ] **Obsolete since `f/buggy-passport-checklist`:** the passport is now the per-type inspection sheet rendered by the frontend (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`). `GET /api/buggies/:id/passport` and `src/views/passport.js` are unused. Follow-ups: see "11. Open issues (passport)".
 - [x] Product fiche (`08-buggy-fiche`): intake ID, type, model, kleur, type zitje, mutual "past met", prijs per dag, omschrijving. See "Product fiche" in the contract.
 - [x] Brands table + `/api/brands` CRUD (rename carries over to buggies, delete blocked while in use).
 - [x] Buggy types table + `/api/buggy-types` CRUD, same rules as brands.
@@ -244,6 +270,8 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 ### 5. Rentals (ProductPageForm)
 - [x] Validate email/phone, `startDate >= today + settings.bufferDays` → else `VALIDATION_ERROR` with `fields.startDate` = "U kunt alleen een startdatum kiezen die {n} dagen vanaf vandaag ligt.".
 - [x] Store with `volunteer_id = req.user.id`. Set buggy status to `uitgeleend`? → **TODO: confirm with team** (maybe admin approves first). Status is left unchanged for now.
+- [x] Setting defaults (`13-settings-defaults`): `maxBufferDays` 112 and `maxRentalDays` 365 are written into `settings` when missing (`constants/settings.js`, read through `readSettings()` in `models/settings.js`), so "Overzicht Website", the cart and `POST /api/orders` all use the stored values. Restart the backend after pulling.
+- [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.
@@ -273,6 +301,7 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 - [ ] Should a buggy get its real `code` only once it is uitleenklaar? Today the code is generated on create, so a buggy entered at intake (status `te_herstellen`) already has its sticker code. One option: generate it on the first switch to `beschikbaar`.
 - [ ] How does `pricePerDay` relate to the setting `minimumPrice` (15,60)? Nothing links them, and rentals don't use the price at all yet.
 - [ ] Should "past met" follow type rules (onderstel ↔ draagmand/zitje)? Any pair is allowed now, including plooibuggy ↔ plooibuggy.
+- [ ] **Pricing formula for a rental period.** The cart now shows a placeholder total (`pricePerDay × days`) from `Frontend/src/lib/rental.ts` → `rentalPrice()`, marked `TODO(pricing)` (also in `Frontend/src/pages/CartPage`). Once the client gives the real formula (and how `minimumPrice` fits in): calculate it in `POST /api/orders`, store it on the rental, return a price per item plus an order total (update the contract), and maybe add `GET /api/price?buggyId&startDate&months` for the cart preview. **Then wire the frontend to the backend value** (`CartPage`, `rentalPrice`) and remove the placeholder.
 
 **Decide in the team**
 - [ ] `intakeId` is neither unique nor searchable. Confirmed: two buggies can share `INT-77`, and `?q=INT-77` finds nothing (`q` searches name, brand and model). Make it unique and add it to `q`?
@@ -289,3 +318,18 @@ Checked with one-off requests against a test database (December 2026). "Confirme
 - [ ] Migration `08` on a **copy of the real database** (only run on fresh/test databases so far). Check that every brand already in use ends up in `brands` and that existing buggies still save.
 - [ ] Add these to `test/buggies.test.js` (each one works when checked by hand, but isn't in the suite yet): `color`/`seatType` `null`; negative `pricePerDay` → 400; unknown id in `compatibleWith` → 400; a volunteer's `/compatible` leaves out repair buggies (admin's includes them); passport prints type + intake ID; renaming a brand to a different capitalisation (`Zeta` → `ZETA`) is allowed.
 - [ ] Old clients: `POST /api/buggies` without `type`/`compatibleWith`/`pricePerDay` now gets 400 (confirmed). Update `requests.http` with a full fiche example.
+
+### 11. Open issues (passport)
+Since December 2026 (`f/buggy-passport-checklist`) the passport is the per-type inspection sheet for a buggy that comes back from a rental. The frontend renders it (`Frontend/src/pages/BuggyPassport`, checklists in `Frontend/src/lib/passport.ts`) from `GET /api/buggies/:id`; the backend has no passport logic in use anymore.
+
+> **Linked issues:** these go together with "Open issues (passport)" in `Frontend/TASKS.md`. Items marked 🔗 need work on both sides; agree on the approach before starting either half.
+
+**Cleanup**
+- [ ] Remove the obsolete `GET /api/buggies/:id/passport`, `passport()` in `controllers/buggies.js`, `src/views/passport.js`, its line in `Backend/README.md` and the endpoint row in the contract (both TASKS files). Nothing calls them anymore.
+- [ ] "Needs testing" above lists "passport prints type + intake ID". Drop it with the endpoint; it tests the old page.
+- [ ] 🔗 The contract ("Product fiche" → "Intake ID vs code") says "The passport also prints the intake ID". The new sheet does not. Fix the line in both files once the client decides (see Frontend: title `code` vs `intakeId`).
+
+**Decide in the team / ask the client**
+- [ ] 🔗 **Checklists per type.** Types are admin-managed (`buggy_types`), but the checklists are hardcoded in the frontend, so a new or renamed type prints the plooibuggy list. Option: a `passport_parts` table (or a JSON column on `buggy_types`) seeded with the four client sheets, returned by `GET /api/buggy-types` or a new `GET /api/buggy-types/:id/passport`, and editable in a future type manager.
+- [ ] 🔗 **Prefill "Vrijwilliger" and "Datum".** Today both are blank for handwriting. Prefilling needs the last rental of a buggy (volunteer name/code, end date); no endpoint returns rentals per buggy. Something like `GET /api/buggies/:id/rentals?last=1` (admin).
+- [ ] 🔗 **Store inspection results?** The sheet is paper only. If the client wants a digital record: table `inspections` (buggy_id, user_id, date, overall grade A–D, remarks) + `inspection_parts` (part, grade, missing, n.v.t., remark), `POST`/`GET /api/buggies/:id/inspections`. Could also set the buggy status (e.g. `te_herstellen` on a D).

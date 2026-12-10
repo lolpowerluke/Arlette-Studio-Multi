@@ -45,7 +45,7 @@ GET {{api}}/settings
 PUT {{api}}/settings
 Content-Type: application/json
 
-{ "bufferDays": 15, "minimumPrice": 15.6 }
+{ "bufferDays": 15, "maxBufferDays": 60, "maxRentalDays": 30, "minimumPrice": 15.6 }
 
 ### Dashboard
 GET {{api}}/dashboard

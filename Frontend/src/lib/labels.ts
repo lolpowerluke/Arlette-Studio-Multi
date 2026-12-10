@@ -53,9 +53,9 @@ export const seatTypeLabels: Record<SeatType, string> = {
 export const WEIGHT_OPTIONS = [15, 22];
 
 export function formatWeight(kg: number): string {
-  if (kg === 15) return "Tot 15 kg (± 3 jaar)";
-  if (kg === 22) return "Tot 22 kg (± 4 jaar)";
-  return `Tot ${kg} kg`;
+  if (kg === 15) return "15 kg (± 3 jaar)";
+  if (kg === 22) return "22 kg (± 4 jaar)";
+  return `${kg} kg`;
 }
 
 // Chip colour per status — class names from css/cards.css (global).

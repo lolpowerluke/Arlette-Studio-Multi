@@ -1,0 +1,247 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2rem 0 4rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 600;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2.5rem;
+  align-items: start;
+  width: 100%;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.75rem;
+  border-radius: 20px;
+  background-color: var(--cart-card-bg);
+}
+
+.thumb {
+  flex: 0 0 9rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.5rem;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 500;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+
+  p {
+    padding-top: 0.4rem;
+    font-size: 0.9rem;
+  }
+}
+
+.remove {
+  border: none;
+  background: transparent;
+  color: var(--cart-remove);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.price {
+  font-size: 0.9rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+  font-size: 0.85rem;
+
+  >div {
+    /* direct children only: the Calendar popover has divs of its own */
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  input,
+  select {
+    height: 30px;
+    font: inherit;
+  }
+}
+
+.until {
+  white-space: nowrap;
+}
+
+/* Start date on desktop: a field-like button that opens the Calendar below it */
+.dateField {
+  position: relative;
+}
+
+.dateButton {
+  height: 30px;
+  padding: 0 0.6rem;
+  border: 2px solid var(--input-border-accent);
+  border-radius: 5px;
+  background-color: var(--input-bg);
+  color: var(--input-txt);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.datePopover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  width: 300px;
+  box-shadow: 0 6px 20px var(--backdrop);
+  border-radius: 14px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem 1.75rem 2rem;
+  border-radius: 20px;
+  background-color: var(--cart-summary-bg);
+  font-size: 0.9rem;
+
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 500;
+  }
+
+  hr {
+    width: 100%;
+    margin: 0.25rem 0;
+    border: none;
+    border-top: 1px solid var(--txt-dark);
+  }
+}
+
+.periods {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 36px;
+    font: inherit;
+  }
+}
+
+.submit {
+  width: 100%;
+  max-width: 260px;
+  margin-top: 0.75rem;
+  scale: 1;
+}
+
+.error {
+  color: var(--txt-error);
+  font-size: 0.85rem;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Overzicht becomes a full-width band down to the end of the page.
+     -1.5rem cancels Container's side padding (1.5rem below 1024px). */
+  .page {
+    padding-bottom: 0;
+  }
+
+  .summary {
+    margin-inline: -1.5rem;
+    padding: 2rem 1.5rem 3rem;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .card {
+    flex-direction: column;
+  }
+
+  .thumb {
+    flex-basis: auto;
+    max-width: 12rem;
+  }
+}
+
+.hint {
+  font-size: 0.8rem;
+}

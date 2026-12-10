@@ -68,6 +68,8 @@ export default function AdminWebsite() {
     (settings !== null &&
       loadedSettings !== null &&
       (settings.bufferDays !== loadedSettings.bufferDays ||
+        settings.maxBufferDays !== loadedSettings.maxBufferDays ||
+        settings.maxRentalDays !== loadedSettings.maxRentalDays ||
         settings.minimumPrice !== loadedSettings.minimumPrice)) ||
     (theme !== null &&
       loadedTheme !== null &&
@@ -113,61 +115,77 @@ export default function AdminWebsite() {
         {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
         {settings && theme && (
-        <form className={s.form} onSubmit={(e) => void save(e)}>
-          <fieldset className={s.section}>
-            <legend>Instellingen</legend>
-            <FormField
-              label="Buffer periode (dagen)"
-              type="number"
-              min={0}
-              required
-              value={settings.bufferDays}
-              onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
-            />
-            <FormField
-              label="Minimum prijs (€)"
-              type="number"
-              min={0}
-              step="0.01"
-              required
-              value={settings.minimumPrice}
-              onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
-            />
-          </fieldset>
+          <form className={s.form} onSubmit={(e) => void save(e)}>
+            <fieldset className={s.section}>
+              <legend>Instellingen</legend>
+              <FormField
+                label="Minimum buffer (dagen)"
+                type="number"
+                min={0}
+                required
+                value={settings.bufferDays}
+                onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
+              />
+              <FormField
+                label="Maximum buffer (dagen)"
+                type="number"
+                min={0}
+                required
+                value={settings.maxBufferDays}
+                onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
+              />
+              <FormField
+                label="Minimum prijs (€)"
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={settings.minimumPrice}
+                onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+              />
+              <FormField
+                label="Max huurtermijn (dagen)"
+                type="number"
+                min={0}
+                required
+                value={settings.maxRentalDays}
+                onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
+              />
+            </fieldset>
 
-          <fieldset className={s.section}>
-            <legend>Kleuren</legend>
-            <div className={s.colours}>
-              {THEME_FIELDS.map(([key, label]) => (
-                <div className={s.colour} key={key}>
-                  <label htmlFor={`colour-${key}`}>{label}</label>
-                  <input
-                    id={`colour-${key}`}
-                    type="color"
-                    value={theme[key]}
-                    onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
-                  />
-                </div>
-              ))}
+            <fieldset className={s.section}>
+              <legend>Kleuren</legend>
+              <div className={s.colours}>
+                {THEME_FIELDS.map(([key, label]) => (
+                  <div className={s.colour} key={key}>
+                    <label htmlFor={`colour-${key}`}>{label}</label>
+                    <input
+                      id={`colour-${key}`}
+                      type="color"
+                      value={theme[key]}
+                      onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
+                    />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+
+            {generalError && (
+              <p className={s.message} role="alert">
+                {generalError}
+              </p>
+            )}
+            {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+
+            <div className={s.actions}>
+              <button className="btn" type="submit" disabled={saving || !dirty}>
+                {saving ? "Bezig…" : "Opslaan"}
+              </button>
+              <button className="btn btnOutline" type="button" onClick={cancel}>
+                Annuleren
+              </button>
             </div>
-          </fieldset>
-
-          {generalError && (
-            <p className={s.message} role="alert">
-              {generalError}
-            </p>
-          )}
-          {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
-
-          <div className={s.actions}>
-            <button className="btn" type="submit" disabled={saving || !dirty}>
-              {saving ? "Bezig…" : "Opslaan"}
-            </button>
-            <button className="btn btnOutline" type="button" onClick={cancel}>
-              Annuleren
-            </button>
-          </div>
-        </form>
+          </form>
         )}
 
         <BrandManager />

@@ -1,13 +1,49 @@
 // Formatting helpers for contract data (dates, money).
 
-/** Today + bufferDays, as YYYY-MM-DD (local time) — the rental form's `min`. */
-export function minStartDate(bufferDays: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + Math.max(0, bufferDays));
+/** A local Date as YYYY-MM-DD. */
+export function toIsoDate(d: Date): string {
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+/** Today (local time) as YYYY-MM-DD. */
+export function todayIso(): string {
+  return toIsoDate(new Date());
+}
+
+/**
+ * Today + bufferDays, as YYYY-MM-DD (local time): the earliest start date.
+ * The backend checks the same rule in UTC; in Belgium local is never behind UTC,
+ * so a date allowed here is always allowed there.
+ */
+export function minStartDate(bufferDays: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + Math.max(0, bufferDays));
+  return toIsoDate(d);
+}
+
+const parts = (iso: string) => iso.split("-").map(Number) as [number, number, number];
+
+/** YYYY-MM-DD + n months, clamped to the month's last day (31 jan + 1 = 28/29 feb). Same as the backend. */
+export function addMonths(iso: string, months: number): string {
+  const [y, m, d] = parts(iso);
+  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))).toISOString().slice(0, 10);
+}
+
+/** Whole days from a to b (YYYY-MM-DD); negative when b is earlier. */
+export function daysBetween(a: string, b: string): number {
+  const [ya, ma, da] = parts(a);
+  const [yb, mb, db] = parts(b);
+  return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86_400_000);
+}
+
+/** "2026-01-16" -> "16 jan. 2026" */
+export function formatDateNl(iso: string): string {
+  const [y, m, d] = parts(iso);
+  return new Date(y, m - 1, d).toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** Euros with 2 decimals, comma separator: 15.6 -> "15,60" (no sign). */
