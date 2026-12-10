@@ -1,6 +1,26 @@
 .roles {
-  max-width: 367px;
-  margin-bottom: 1.25rem;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.5rem;
+    padding: 0;
+  }
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: var(--accent-pink);
+  }
 }
 
 .form {
