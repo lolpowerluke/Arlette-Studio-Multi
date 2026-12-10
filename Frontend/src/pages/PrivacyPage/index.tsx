@@ -101,7 +101,6 @@ export default function PrivacyPage() {
                             <li>Accounts van vrijwilligers en beheerders: tot een beheerder je account verwijdert; je
                                 foto wordt dan mee verwijderd.
                             </li>
-                            <li>Een login blijft maximaal 7 dagen geldig.</li>
                         </ul>
 
                         <h2>Cookies en tracking</h2>
