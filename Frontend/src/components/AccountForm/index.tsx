@@ -5,7 +5,6 @@ import type { Role, Volunteer } from "@/api/types";
 import Avatar from "@/components/Avatar";
 import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
-import SegmentedControl from "@/components/SegmentedControl";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -143,16 +142,15 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   return (
     <Modal title={title} onClose={close}>
       {!volunteer && (
-        <SegmentedControl
-          className={s.roles}
-          aria-label="Soort account"
-          value={role}
-          onChange={changeRole}
-          options={[
-            { value: "admin", label: "Admin" },
-            { value: "vrijwilliger", label: "Vrijwilliger" },
-          ]}
-        />
+        <fieldset className={s.roles}>
+          <legend>Soort account</legend>
+          {(["admin", "vrijwilliger"] as const).map((r) => (
+            <label key={r} className={s.radio}>
+              <input type="radio" name="role" value={r} checked={role === r} onChange={() => changeRole(r)} />
+              {r === "admin" ? "Admin" : "Vrijwilliger"}
+            </label>
+          ))}
+        </fieldset>
       )}
 
       <form className={s.form} onSubmit={(e) => void submit(e)}>
