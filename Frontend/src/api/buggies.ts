@@ -48,12 +48,14 @@ export function getBrands(): Promise<Brand[]> {
   return api<Brand[]>("/api/brands");
 }
 
-export function createBrand(name: string): Promise<Brand> {
-  return api<Brand>("/api/brands", { method: "POST", json: { name } });
+/** `short` (3 chars, used in buggy codes) is derived by the backend when left out. */
+export function createBrand(name: string, short?: string): Promise<Brand> {
+  return api<Brand>("/api/brands", { method: "POST", json: short ? { name, short } : { name } });
 }
 
-export function renameBrand(id: number, name: string): Promise<Brand> {
-  return api<Brand>(`/api/brands/${id}`, { method: "PUT", json: { name } });
+/** Renames it on every buggy too. Leaving `short` out keeps the current one. */
+export function updateBrand(id: number, name: string, short?: string): Promise<Brand> {
+  return api<Brand>(`/api/brands/${id}`, { method: "PUT", json: short ? { name, short } : { name } });
 }
 
 export function deleteBrand(id: number): Promise<void> {
@@ -105,6 +107,19 @@ export function unscrapBuggy(id: number): Promise<Buggy> {
 
 export function getBuggyTypes(): Promise<BuggyTypeEntry[]> {
   return api<BuggyTypeEntry[]>("/api/buggy-types");
+}
+
+export function createBuggyType(name: string): Promise<BuggyTypeEntry> {
+  return api<BuggyTypeEntry>("/api/buggy-types", { method: "POST", json: { name } });
+}
+
+/** Renames it on every buggy too. */
+export function renameBuggyType(id: number, name: string): Promise<BuggyTypeEntry> {
+  return api<BuggyTypeEntry>(`/api/buggy-types/${id}`, { method: "PUT", json: { name } });
+}
+
+export function deleteBuggyType(id: number): Promise<void> {
+  return api<void>(`/api/buggy-types/${id}`, { method: "DELETE" });
 }
 
 export function deleteBuggy(id: number): Promise<void> {

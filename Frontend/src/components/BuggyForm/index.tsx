@@ -6,6 +6,7 @@ import {
   deleteBuggy,
   deleteBuggyImage,
   getBrands,
+  getBuggyTypes,
   getSettings,
   updateBuggy,
   uploadBuggyImage,
@@ -15,7 +16,6 @@ import type {
   BuggyColor,
   BuggyInput,
   BuggyStatus,
-  BuggyType,
   SeatType,
 } from "@/api/types";
 import BackButton from "@/components/BackButton";
@@ -33,13 +33,11 @@ import {
   seatTypeLabels,
   statusLabels,
   typeLabel,
-  typeLabels,
   WEIGHT_OPTIONS,
 } from "@/lib/labels";
 import s from "./style.module.css";
 
 // const RENTAL_MONTHS = [1, 3, 6, 12];
-const TYPES = Object.keys(typeLabels) as BuggyType[];
 const COLORS = Object.keys(colorLabels) as BuggyColor[];
 const SEAT_TYPES = Object.keys(seatTypeLabels) as SeatType[];
 
@@ -93,6 +91,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
     buggy ? toInput(buggy) : EMPTY_INPUT,
   );
   const { data: brandList } = useApi(getBrands, []);
+  const { data: typeList } = useApi(getBuggyTypes, []);
   const { data: settings } = useApi(getSettings, []);
   const [addedBrands, setAddedBrands] = useState<string[]>([]);
   const [newBrand, setNewBrand] = useState("");
@@ -135,6 +134,10 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
     (a, b) => a.localeCompare(b, "nl"),
   );
   if (input.brand && !brands.includes(input.brand)) brands.unshift(input.brand);
+
+  // Type dropdown: the admin-managed list (GET /api/buggy-types), + the current value.
+  const types = (typeList ?? []).map((t) => t.name);
+  if (input.type && !types.includes(input.type)) types.unshift(input.type);
 
   const addBrand = async (): Promise<void> => {
     setBrandError(null);
@@ -279,6 +282,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
         </div>
 
         <div className={s.column}>
+          <FormField
+              label="Intake ID"
+              placeholder="Code bij de eerste intake (schenking)"
+              value={input.intakeId}
+              error={fieldErrors.intakeId}
+              onChange={(e) => set({ intakeId: e.target.value })}
+          />
           <div className={s.field}>
             <label htmlFor="brand">Merk</label>
             {customBrand ? (
@@ -353,8 +363,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [] }: Props) {
               label="Buggy type"
               value={input.type}
               error={fieldErrors.type}
-              options={TYPES.map((type) => [type, typeLabels[type]])}
-              onChange={(type) => set({ type: type as BuggyType })}
+              options={types.map((type) => [type, typeLabel(type)])}
+              onChange={(type) => set({ type })}
           />
           {/* Reserved, lent, inspected or scrapped buggies change status in the werkplaats */}
           {MANUAL_STATUSES.includes(buggy?.status ?? "beschikbaar") ? (

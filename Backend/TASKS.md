@@ -304,7 +304,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Product fiche (`08-buggy-fiche`): intake ID, type, model, kleur, type zitje, mutual "past met", prijs per dag, omschrijving. See "Product fiche" in the contract.
 - [x] Brands table + `/api/brands` CRUD (rename carries over to buggies, delete blocked while in use).
 - [x] Buggy types table + `/api/buggy-types` CRUD, same rules as brands.
-- [x] Buggy code = type prefix + brand short + per-brand counter (`09-buggy-codes`). Old 10-digit codes are kept. Changing a buggy's type or brand keeps its code. Frontend still needs a short field in the brand manager and a type manager.
+- [x] Buggy code = type prefix + brand short + per-brand counter (`09-buggy-codes`). Old 10-digit codes are kept. Changing a buggy's type or brand keeps its code. Frontend: brand short field and type manager done (December 2026).
 
 ### 4. Needs wizard / matching
 - [x] Features and needs merged (`10-features-table`): `feature_categories` → `features` (label, info) → `buggy_features` link table. The old `needs` table and hardcoded feature list are gone. Admins tick features on a buggy; the wizard shows the same features grouped by category.

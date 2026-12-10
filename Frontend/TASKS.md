@@ -411,8 +411,8 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 - [ ] **Designer:** there are no Figma frames for the new form fields, the Merken section or the product page specs.
 
 **Found in the December 2026 review**
-- [ ] BuggyForm has no Intake ID input; `intakeId` only rides along in `EMPTY_INPUT`, so it can't be typed in.
-- [ ] No type manager (`/api/buggy-types` CRUD) and no `short` field in `BrandManager`; `Brand` in `api/types.ts` has no `short`. BuggyForm takes its types from `typeLabels`, not the API.
+- [x] BuggyForm has an Intake ID input (optional, first intake of a donation).
+- [x] Type manager and brand `short`: "Overzicht Website" has "Merken" (name + afkorting) and "Types" (name, prefix shown), both on the shared `pages/AdminWebsite/NamedListManager`. BuggyForm takes its types from `GET /api/buggy-types`. `renameBrand` was renamed to `updateBrand(id, name, short?)`.
 - [ ] No admin screen for feature categories and features (endpoints exist); the BuggyForm "Kenmerken Buggy" checkboxes are commented out.
 - [x] ImageAlbum's upload button: `aria-label="Afbeelding toevoegen"`, icon `alt=""`.
 - [x] BrandManager loading + empty state; CatalogData empty states.
@@ -434,7 +434,7 @@ The passport is the inspection sheet for a buggy that comes back from a rental (
 
 **Code**
 - [ ] 🔗 Checklists are hardcoded in `lib/passport.ts`, but buggy types are managed in the backend (`/api/buggy-types`). A type added or renamed through the API without a matching key prints the plooibuggy list under its own name. If types stay admin-managed, move the checklists to the backend and read them from the API (see Backend).
-- [ ] `BuggyType` in `api/types.ts` is still the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the contract says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not. Screens that only show a type use `typeLabel()` (capitalised fallback) since December 2026, so the product page no longer crashes on an unknown type; BuggyForm's type list is still `typeLabels`.
+- [x] `BuggyType` in `api/types.ts` is now `string` (contract `BuggyTypeName`); labels go through `typeLabel()`. Was: the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the contract says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not. Screens that only show a type use `typeLabel()` (capitalised fallback) since December 2026, so the product page no longer crashes on an unknown type; BuggyForm's type list is still `typeLabels`.
 - [ ] The print view hides everything but the sheet with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Older browsers print the whole page. Test the real print dialog in the browsers the volunteers use.
 - [ ] 🔗 Paper only: the results are not stored. If the client wants a digital record (grade per part, "Algemene staat", remarks), the checkboxes become inputs and the backend needs a table + endpoint.
 

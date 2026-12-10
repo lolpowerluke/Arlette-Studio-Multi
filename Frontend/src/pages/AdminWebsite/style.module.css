@@ -221,3 +221,19 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Brand short / type prefix next to the name */
+.code {
+  margin-left: 0.5rem;
+  font-family: monospace;
+  font-weight: 400;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.brandAdd .shortInput,
+.brandList .shortInput {
+  flex: 0 0 5.5rem;
+  max-width: 5.5rem;
+  text-transform: uppercase;
+}

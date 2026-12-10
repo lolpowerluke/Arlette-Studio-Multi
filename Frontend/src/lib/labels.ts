@@ -34,6 +34,7 @@ export const publicStatusLabels: Record<BuggyStatus, string> = {
   in_reparatie: "In herstel",
 };
 
+/** Dutch labels for the default types; admin-added types go through typeLabel(). */
 export const typeLabels: Record<BuggyType, string> = {
   plooibuggy: "Plooibuggy",
   onderstel: "Onderstel",
