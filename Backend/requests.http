@@ -132,6 +132,15 @@ Content-Type: application/json
 
 { "categoryId": 1, "label": "Geschikt voor zandstrand", "info": "Grote wielen die ook over zand rijden." }
 
+### Buggy types (with passport checklist: subtitle + parts)
+GET {{api}}/buggy-types
+
+### Update a type's passport checklist (admin)
+PUT {{api}}/buggy-types/1/checklist
+Content-Type: application/json
+
+{ "subtitle": "ééndelige buggy", "parts": ["Frame", "Handvaten", "Voorwielen", "Achterwielen", "Rem"] }
+
 ### Match (wizard)
 POST {{api}}/match
 Content-Type: application/json

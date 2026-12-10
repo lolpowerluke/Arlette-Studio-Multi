@@ -94,7 +94,11 @@ interface Buggy {
 type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt" | "needsRepair" | "needsCleaning" | "scrappedAt">;
 
 interface Brand { id: number; name: string; short: string; buggyCount: number }   // short = exactly 3 chars, used in codes
-interface BuggyType { id: number; name: string; prefix: string; buggyCount: number } // prefix = first 2 letters, derived
+interface BuggyType {        // prefix = first 2 letters, derived
+  id: number; name: string; prefix: string; buggyCount: number;
+  subtitle: string;           // passport: line under the title ("ééndelige buggy", "Ligmand", …)
+  parts: string[];            // passport checklist rows, in print order; a new type starts with the plooibuggy parts
+}
 
 interface Volunteer {
   id: number;
@@ -205,7 +209,8 @@ interface Order {
 | DELETE | `/api/brands/:id` | admin | – | `204` (409 while a buggy uses it) |
 | GET | `/api/buggy-types` | any | – | `BuggyType[]` |
 | POST | `/api/buggy-types` | admin | `{ name }` | `201` `BuggyType` (400 if name or first 2 letters taken) |
-| PUT | `/api/buggy-types/:id` | admin | `{ name }` | `BuggyType` (also renames it on every buggy) |
+| PUT | `/api/buggy-types/:id` | admin | `{ name }` | `BuggyType` (also renames it on every buggy; keeps the checklist) |
+| PUT | `/api/buggy-types/:id/checklist` | admin | `{ subtitle, parts }` | `BuggyType`. subtitle 1–60 chars; parts 1–40, each 1–80 chars, no duplicates (case-insensitive). Errors in `fields.subtitle` / `fields.parts` |
 | DELETE | `/api/buggy-types/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin, technieker | `BuggyInput` | `201` `Buggy` |
 | PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
@@ -338,6 +343,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] Admin login tab: currently sends `email`. Rename the state to `name` (label is "Naam").
 - [x] Dashboard.
 - [x] Website settings + live colour pickers. After saving, refetch the theme so the page updates immediately.
+- [x] Overzicht Website layout (December 2026): side menu with a link to every block (a sticky row of links under 900px), a subtle divider under each block, "i" tooltips (`components/InfoTip`, `FormField` `hint`) on every setting and colour. The colours got names after what they colour ("Paginakleur", "Knoppen en accenten", …); the theme keys are unchanged. Merken: wider afkorting field, and a taken or wrong-length afkorting is flagged while typing ("al in gebruik bij …"). Kenmerken: the add form comes first in every category.
+- [ ] **Designer:** no Figma frame for the side menu, tooltips or the new colour names.
 - [x] Buggy overview + admin panel.
 - [x] One `BuggyForm` component for add and edit. Images can only be uploaded after the buggy exists, so on "add": create first, then upload, then go to the edit page.
 - [x] ~~"Paspoort Printen" → `window.open('/api/buggies/:id/passport')`.~~ Replaced: "Paspoort Openen" (edit form + overview card) goes to `/admin/buggies/:id/paspoort`, the per-type inspection sheet (checklists in `lib/passport.ts`). `getBuggyPassportUrl` was removed.
@@ -437,13 +444,13 @@ The passport is the inspection sheet for a buggy that comes back from a rental (
 - [ ] **Designer:** the button is now "Paspoort Openen"; Figma (208:14955 / 225:16779) still says "Paspoort Printen". There is no Figma frame for the passport page itself.
 
 **Code**
-- [ ] 🔗 Checklists are hardcoded in `lib/passport.ts`, but buggy types are managed in the backend (`/api/buggy-types`). A type added or renamed through the API without a matching key prints the plooibuggy list under its own name. If types stay admin-managed, move the checklists to the backend and read them from the API (see Backend).
+- [x] 🔗 Checklists live in the backend since December 2026 (`buggy_types.checklist_subtitle` / `checklist_parts`). Admins edit them under Overzicht Website → Types → "Checklist paspoort"; the passport page reads them from `GET /api/buggy-types`. Removed: the hardcoded `PASSPORT_SHEETS` map in `lib/passport.ts` (the 4 client sheets are now the migration's seed).
 - [x] `BuggyType` in `api/types.ts` is now `string` (contract `BuggyTypeName`); labels go through `typeLabel()`. Was: the closed union `"plooibuggy" | "onderstel" | "draagmand" | "zitje"`, while the contract says `BuggyTypeName = string`. The passport copes with any string; other screens (`typeLabels`) do not. Screens that only show a type use `typeLabel()` (capitalised fallback) since December 2026, so the product page no longer crashes on an unknown type; BuggyForm's type list is still `typeLabels`.
 - [ ] The print view hides everything but the sheet with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Older browsers print the whole page. Test the real print dialog in the browsers the volunteers use.
 - [ ] 🔗 Paper only: the results are not stored. If the client wants a digital record (grade per part, "Algemene staat", remarks), the checkboxes become inputs and the backend needs a table + endpoint.
 
 **Tests**
-- [x] `lib/passport.test.ts`: every `BuggyType` has a sheet, no duplicate parts, case-insensitive lookup, fallback for unknown types.
+- [x] `lib/passport.test.ts`: the sheet helper (case-insensitive match, fallbacks). Backend: `test/passport-checklists.test.js`.
 - [ ] No component test for `BuggyPassport` (loading/error state, print button).
 
 ### Open issues (GDPR / AVG)

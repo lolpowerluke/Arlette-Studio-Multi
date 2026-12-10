@@ -131,6 +131,8 @@ export interface BuggyTypeEntry {
   name: string;
   prefix: string;             // first 2 letters, used in buggy codes
   buggyCount: number;         // a type in use cannot be deleted (409)
+  subtitle: string;           // passport line under the title ("ééndelige buggy")
+  parts: string[];            // passport checklist rows, in print order
 }
 
 export interface FeatureCategory { id: number; name: string; featureCount: number }  // "draagmand", "wielen", ...

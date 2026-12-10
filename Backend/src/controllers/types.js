@@ -40,6 +40,27 @@ export async function update(req, res) {
   res.json(await Types.updateType(type.id, name, prefix));
 }
 
+// Passport checklist: subtitle + ordered parts
+export async function updateChecklist(req, res) {
+  const type = await getType(req);
+  const { subtitle, parts } = req.body ?? {};
+  await validate(req.body, {
+    subtitle: (v) => {
+      if (!isNonEmptyString(v)) return 'Ondertitel is verplicht';
+      if (v.trim().length > 60) return 'Ondertitel mag maximaal 60 tekens hebben';
+    },
+    parts: (v) => {
+      if (!Array.isArray(v) || v.length === 0) return 'Voeg minstens 1 onderdeel toe';
+      if (v.length > 40) return 'Maximaal 40 onderdelen';
+      if (!v.every(isNonEmptyString)) return 'Onderdelen mogen niet leeg zijn';
+      if (v.some((p) => p.trim().length > 80)) return 'Een onderdeel mag maximaal 80 tekens hebben';
+      const keys = v.map((p) => p.trim().toLowerCase());
+      if (new Set(keys).size !== keys.length) return 'Elk onderdeel mag maar 1 keer voorkomen';
+    },
+  });
+  res.json(await Types.updateChecklist(type.id, subtitle.trim(), parts.map((p) => p.trim())));
+}
+
 export async function remove(req, res) {
   const type = await getType(req);
   if (await Types.typeInUse(type.name)) {

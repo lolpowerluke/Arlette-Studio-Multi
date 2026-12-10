@@ -118,6 +118,17 @@ export function renameBuggyType(id: number, name: string): Promise<BuggyTypeEntr
   return api<BuggyTypeEntry>(`/api/buggy-types/${id}`, { method: "PUT", json: { name } });
 }
 
+/** PUT /api/buggy-types/:id/checklist body. */
+export type BuggyTypeChecklist = Pick<BuggyTypeEntry, "subtitle" | "parts">;
+
+/** Admin: the passport subtitle + checklist rows of a type. */
+export function updateBuggyTypeChecklist(id: number, checklist: BuggyTypeChecklist): Promise<BuggyTypeEntry> {
+  return api<BuggyTypeEntry>(`/api/buggy-types/${id}/checklist`, {
+    method: "PUT",
+    json: { subtitle: checklist.subtitle, parts: checklist.parts },
+  });
+}
+
 export function deleteBuggyType(id: number): Promise<void> {
   return api<void>(`/api/buggy-types/${id}`, { method: "DELETE" });
 }

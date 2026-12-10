@@ -87,6 +87,7 @@ Images are saved in `UPLOAD_DIR` and served at `/api/uploads/<file>`. The API re
 - **Buggy statuses:** `beschikbaar`, `uitgeleend`, `te_herstellen`, `in_reparatie`. Volunteers only see `beschikbaar` (`LENDABLE_STATUS`); only that status can be lent out, by anyone.
 - **Buggy code** (e.g. `PLBUG001`) = type prefix (first 2 letters) + brand short code + a counter per brand. It is set once when the buggy is created and printed on the passport.
 - **Brands and types** are admin-managed. Renaming one updates every buggy that uses it. You can't delete one while a buggy still uses it (409).
+- **Passport checklists** live on the type (`subtitle` + ordered `parts`), edited via `PUT /api/buggy-types/:id/checklist` (admin). Defaults are in `constants/buggy.js` (`DEFAULT_CHECKLISTS`); a new type gets its own name as subtitle and the plooibuggy parts. Renaming keeps the checklist.
 - **"Past met"** (`compatibleWith`) works both ways: saving buggy A also updates buggy B.
 - **Rentals** check that the start date is at least `bufferDays` from today. Creating a rental does not yet set the buggy to `uitgeleend` (TODO in `controllers/rentals.js`).
 - **Prices** are calculated by the backend when an order is placed (`constants/rental.js` → `rentalPrice`, from the buggy's stored `pricePerDay`) and saved on each rental and on the order (`total_price`). The client never sends a price. The formula is still a placeholder (`TODO(pricing)`).

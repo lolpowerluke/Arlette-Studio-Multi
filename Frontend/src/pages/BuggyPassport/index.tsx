@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { getBuggy } from "@/api";
+import { getBuggy, getBuggyTypes } from "@/api";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
 import ErrorPage from "@/components/ErrorPage";
@@ -13,11 +13,14 @@ const Box = () => <span className={s.box} aria-hidden="true" />;
 /**
  * Buggy passport: the inspection sheet for the buggy's type, shown as an A4 page.
  * "Printen" opens the browser's print dialog; print CSS keeps only the sheet.
+ * The checklist comes from the type list (admin-edited); if that list fails to
+ * load the sheet falls back to the built-in default instead of blocking the print.
  */
 export default function BuggyPassport() {
   const { id } = useParams();
   const buggyId = Number(id);
   const { data: buggy, errorKind, loading, retry } = useApi(() => getBuggy(buggyId), [buggyId]);
+  const { data: types, loading: typesLoading } = useApi(getBuggyTypes, []);
 
   // Tab title doubles as the file name when saving the print as PDF.
   useEffect(() => {
@@ -40,7 +43,7 @@ export default function BuggyPassport() {
   }
   if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy's" />;
 
-  if (loading || !buggy) {
+  if (loading || typesLoading || !buggy) {
     return (
       <Container>
         <BackButton to={`/admin/buggies/${buggyId}`} label="Terug" />
@@ -49,7 +52,7 @@ export default function BuggyPassport() {
     );
   }
 
-  const sheet = passportSheet(buggy.type);
+  const sheet = passportSheet(buggy.type, types ?? []);
 
   return (
     <Container>

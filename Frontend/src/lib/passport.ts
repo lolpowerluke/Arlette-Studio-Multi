@@ -1,5 +1,10 @@
 // Buggy passport: the inspection sheet filled in by hand when a buggy comes back
-// after a rental. Each type has its own list of parts to check.
+// after a rental. Each buggy type has its own checklist, edited by admins on
+// "Overzicht Website" → Types and served by GET /api/buggy-types (subtitle + parts).
+// The old hardcoded per-type map (PASSPORT_SHEETS) moved to the backend migration
+// that seeds those columns.
+
+import type { BuggyTypeEntry } from "@/api/types";
 
 export interface PassportSheet {
   /** Line under the title ("ééndelige buggy", "Onderstel", …). */
@@ -8,77 +13,37 @@ export interface PassportSheet {
   parts: string[];
 }
 
-export const PASSPORT_SHEETS: Record<string, PassportSheet> = {
-  plooibuggy: {
-    subtitle: "ééndelige buggy",
-    parts: [
-      "Frame",
-      "Handvaten",
-      "Plooimechanisme & vergrendeling",
-      "Voorwielen",
-      "Achterwielen",
-      "Rem",
-      "Zitdoek",
-      "Gordel & gesp",
-      "Kap",
-      "Mand",
-    ],
-  },
-  onderstel: {
-    subtitle: "Onderstel",
-    parts: [
-      "Frame",
-      "Duwstang",
-      "Plooimechanisme & vergrendeling",
-      "Voorwielen",
-      "Achterwielen",
-      "Rem",
-      "Boodschappenmand",
-      "Adapters zitje/ ligmand",
-      "Adapters autostoel groep 0",
-    ],
-  },
-  draagmand: {
-    subtitle: "Ligmand",
-    parts: [
-      "Kuip / bak",
-      "Matras",
-      "Binnenbekleding",
-      "Kap",
-      "Schort / afdekhoes",
-      "Draaggreep",
-      "Klikbevestiging",
-    ],
-  },
-  zitje: {
-    subtitle: "Zitje",
-    parts: [
-      "Zitframe",
-      "Bekleding",
-      "Gordel & Gesp",
-      "Beugel (bumperbar)",
-      "Kap",
-      "Voetensteun",
-      "Rugverstelling",
-      "Klikbevestiging",
-    ],
-  },
-};
-
 /** Quality grades, best to worst. */
 export const PASSPORT_GRADES = ["A", "B", "C", "D"] as const;
 
+/** Name of the type whose checklist is the fallback (new types start with it too). */
+export const FALLBACK_TYPE = "plooibuggy";
+
+/** Last resort when the API list has no usable plooibuggy entry either. */
+export const DEFAULT_SHEET: PassportSheet = {
+  subtitle: "ééndelige buggy",
+  parts: ["Frame", "Handvaten", "Plooimechanisme & vergrendeling", "Voorwielen", "Achterwielen", "Rem", "Zitdoek"],
+};
+
+const findType = (name: string, types: BuggyTypeEntry[]): BuggyTypeEntry | undefined => {
+  const key = name.trim().toLowerCase();
+  return types.find((t) => t.name.trim().toLowerCase() === key);
+};
+
 /**
- * The sheet for a buggy type (case-insensitive). Admins can add or rename types
- * in the API; a type without its own sheet gets the one-piece buggy checklist
- * under its own name, so a passport can always be printed.
+ * The sheet for a buggy type (case-insensitive), from the API list. A type that
+ * is missing or has no parts gets the plooibuggy checklist (from the list, else
+ * DEFAULT_SHEET) under its own capitalised name, so a passport can always be printed.
  */
-export function passportSheet(type: string): PassportSheet {
-  const sheet = PASSPORT_SHEETS[type.trim().toLowerCase()];
-  if (sheet) return sheet;
+export function passportSheet(type: string, types: BuggyTypeEntry[]): PassportSheet {
+  const own = findType(type, types);
+  if (own && own.parts.length > 0) return { subtitle: own.subtitle || own.name, parts: own.parts };
+
+  const plooi = findType(FALLBACK_TYPE, types);
+  const fallback = plooi && plooi.parts.length > 0 ? plooi : DEFAULT_SHEET;
   const name = type.trim();
   return {
-    subtitle: name ? name.charAt(0).toUpperCase() + name.slice(1) : PASSPORT_SHEETS.plooibuggy.subtitle,
-    parts: PASSPORT_SHEETS.plooibuggy.parts,
+    subtitle: name ? name.charAt(0).toUpperCase() + name.slice(1) : fallback.subtitle,
+    parts: fallback.parts,
   };
 }

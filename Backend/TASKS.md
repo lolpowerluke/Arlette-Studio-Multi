@@ -94,7 +94,11 @@ interface Buggy {
 type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt" | "needsRepair" | "needsCleaning" | "scrappedAt">;
 
 interface Brand { id: number; name: string; short: string; buggyCount: number }   // short = exactly 3 chars, used in codes
-interface BuggyType { id: number; name: string; prefix: string; buggyCount: number } // prefix = first 2 letters, derived
+interface BuggyType {        // prefix = first 2 letters, derived
+  id: number; name: string; prefix: string; buggyCount: number;
+  subtitle: string;           // passport: line under the title ("ééndelige buggy", "Ligmand", …)
+  parts: string[];            // passport checklist rows, in print order; a new type starts with the plooibuggy parts
+}
 
 interface Volunteer {
   id: number;
@@ -205,7 +209,8 @@ interface Order {
 | DELETE | `/api/brands/:id` | admin | – | `204` (409 while a buggy uses it) |
 | GET | `/api/buggy-types` | any | – | `BuggyType[]` |
 | POST | `/api/buggy-types` | admin | `{ name }` | `201` `BuggyType` (400 if name or first 2 letters taken) |
-| PUT | `/api/buggy-types/:id` | admin | `{ name }` | `BuggyType` (also renames it on every buggy) |
+| PUT | `/api/buggy-types/:id` | admin | `{ name }` | `BuggyType` (also renames it on every buggy; keeps the checklist) |
+| PUT | `/api/buggy-types/:id/checklist` | admin | `{ subtitle, parts }` | `BuggyType`. subtitle 1–60 chars; parts 1–40, each 1–80 chars, no duplicates (case-insensitive). Errors in `fields.subtitle` / `fields.parts` |
 | DELETE | `/api/buggy-types/:id` | admin | – | `204` (409 while a buggy uses it) |
 | POST | `/api/buggies` | admin, technieker | `BuggyInput` | `201` `Buggy` |
 | PUT | `/api/buggies/:id` | admin, technieker (price kept) | `BuggyInput` | `Buggy` |
@@ -390,7 +395,7 @@ Since December 2026 (`f/buggy-passport-checklist`) the passport is the per-type 
 - [x] 🔗 Contract "Intake ID vs code" fixed in both files: the passport prints `code` (client, 2026-12-10).
 
 **Decide in the team / ask the client**
-- [ ] 🔗 **Checklists per type.** Types are admin-managed (`buggy_types`), but the checklists are hardcoded in the frontend, so a new or renamed type prints the plooibuggy list. Option: a `passport_parts` table (or a JSON column on `buggy_types`) seeded with the four client sheets, returned by `GET /api/buggy-types` or a new `GET /api/buggy-types/:id/passport`, and editable in a future type manager.
+- [x] 🔗 **Checklists per type** (December 2026): migration `20-passport-checklists` (MySQL `08-passport-checklists`) adds `checklist_subtitle` + `checklist_parts` (JSON) to `buggy_types`, seeded with the 4 client sheets; other types get the plooibuggy parts. `PUT /api/buggy-types/:id/checklist` (admin). A new type starts with the plooibuggy parts. Restart the backend after pulling. Not run on MySQL yet.
 - [ ] 🔗 **Prefill "Vrijwilliger" and "Datum".** Today both are blank for handwriting. Prefilling needs the last rental of a buggy (volunteer name/code, end date); no endpoint returns rentals per buggy. Something like `GET /api/buggies/:id/rentals?last=1` (admin).
 - [ ] 🔗 **Store inspection results?** The sheet is paper only. If the client wants a digital record: table `inspections` (buggy_id, user_id, date, overall grade A–D, remarks) + `inspection_parts` (part, grade, missing, n.v.t., remark), `POST`/`GET /api/buggies/:id/inspections`. Could also set the buggy status (e.g. `te_herstellen` on a D).
 
