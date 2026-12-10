@@ -433,4 +433,4 @@ Every `TODO` comment in `Frontend/src` and `Backend/src`, December 2026. Tick he
 - [ ] **Designer:** max rental time labels. Only 12 months ("Tot 1 jaar") is confirmed; the others are a guess (`Frontend/src/lib/labels.ts:81`).
 - [ ] **Backend, team decision:** set the buggy to `uitgeleend` when a rental is created (`Backend/src/controllers/rentals.js:34`). Until then a buggy stays "beschikbaar" and can be reserved again.
 - [ ] **Backend:** replace the needs wizard info texts with the Figma copy (`Backend/src/scripts/seed.js:33`).
-- [ ] **Client + backend:** the cart's price is a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.
+- [x] **Client + backend:** confirmed `pricePerDay × days`; was a placeholder (`pricePerDay × days`, `TODO(pricing)` in `Frontend/src/lib/rental.ts` and `Frontend/src/pages/CartPage`). See "Pricing formula for a rental period" in `Backend/TASKS.md`.

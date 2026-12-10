@@ -3,10 +3,8 @@ import type { Settings } from "@/api/types";
 import { addMonths, daysBetween, minStartDate } from "./format";
 
 /**
- * Estimated price of one rental period.
- * TODO(pricing): placeholder (pricePerDay × days). The backend calculates and stores the same
- * (Backend/src/constants/rental.js → rentalPrice); keep both in sync until the client gives the real
- * formula, see Backend/TASKS.md "Pricing formula for a rental period".
+ * Price of one rental period: pricePerDay × days.
+ * Same as Backend/src/constants/rental.js → rentalPrice; keep both in sync.
  */
 export function rentalPrice(pricePerDay: number, startDate: string, months: number) {
   const days = daysBetween(startDate, addMonths(startDate, months));
