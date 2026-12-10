@@ -39,6 +39,15 @@ const env = {
   uploads: {
     dir: process.env.UPLOAD_DIR || "data/uploads",
   },
+  // No SMTP_HOST: mails are logged to the console instead of sent
+  mail: {
+    host: process.env.SMTP_HOST || "",
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === "true",
+    user: process.env.SMTP_USER || "",
+    password: process.env.SMTP_PASSWORD || "",
+    from: process.env.MAIL_FROM || "",
+  },
   admin: {
     email: process.env.ADMIN_EMAIL || 'admin@example.com',
     password: process.env.ADMIN_PASSWORD,
