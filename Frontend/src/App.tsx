@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import ErrorBoundary from "./components/ErrorBoundary";
+import ErrorPage from "./components/ErrorPage";
 import RequireRole from "@/components/RequireRole";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Catalog from './pages/Catalog';
@@ -57,9 +58,18 @@ function AppShell() {
     </>
   );
 }
-// Every route gets its own error boundary: one label per screen.
-function page(label: string, Page: ComponentType) {
-  return <ErrorBoundary label={label}><Page /></ErrorBoundary>;
+// Every route gets its own error boundary; a new URL clears a crash.
+function Guarded({ Page }: { Page: ComponentType }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}><Page /></ErrorBoundary>;
+}
+
+function page(Page: ComponentType) {
+  return <Guarded Page={Page} />;
+}
+
+function NotFoundPage() {
+  return <ErrorPage kind="notFound" />;
 }
 
 // we sure we want declarative instead of data mode?
@@ -72,40 +82,41 @@ function AppRoutes() {
           <Route path="/" element={<HomeRedirect />} />
 
           {/* no header; public */}
-          <Route path="/login" element={page("Login", LoginPage)} />
-          <Route path="/privacy" element={page("Privacy", PrivacyPage)} />
+          <Route path="/login" element={page(LoginPage)} />
+          <Route path="/privacy" element={page(PrivacyPage)} />
 
           {/* header */}
           <Route element={<AppShell />}>
             {/* any logged-in role (admins also browse the catalogue) */}
             <Route element={<RequireRole />}>
-              <Route path="/catalogus" element={page("Catalogus", Catalog)} />
-              <Route path="/noden" element={page("Noden", NeedsWizard)} />
-              <Route path="/noden/resultaat" element={page("Resultaat", MatchResult)} />
-              <Route path="/buggy/:id" element={page("Buggy", ProductPage)} />
-              <Route path="/winkelwagen" element={page("Winkelwagen", CartPage)} />
-              <Route path="/winkelwagen/bevestiging" element={page("Bevestiging", OrderResultPage)} />
+              <Route path="/catalogus" element={page(Catalog)} />
+              <Route path="/noden" element={page(NeedsWizard)} />
+              <Route path="/noden/resultaat" element={page(MatchResult)} />
+              <Route path="/buggy/:id" element={page(ProductPage)} />
+              <Route path="/winkelwagen" element={page(CartPage)} />
+              <Route path="/winkelwagen/bevestiging" element={page(OrderResultPage)} />
             </Route>
 
             {/* admin only */}
             <Route element={<RequireRole role="admin" />}>
               <Route element={<AdminBg />}>
-                <Route path="/admin" element={page("Dashboard", AdminDashboard)} />
-                <Route path="/admin/website" element={page("Website", AdminWebsite)} />
-                <Route path="/admin/buggies" element={page("Buggy's", AdminBuggies)} />
-                <Route path="/admin/buggies/nieuw" element={page("Nieuwe buggy", BuggyAdd)} />
-                <Route path="/admin/buggies/:id" element={page("Buggy", BuggyEdit)} />
-                <Route path="/admin/buggies/:id/paspoort" element={page("Paspoort", BuggyPassport)} />
-                <Route path="/admin/vrijwilligers" element={page("Vrijwilligers", AdminVolunteers)}>
+                <Route path="/admin" element={page(AdminDashboard)} />
+                <Route path="/admin/website" element={page(AdminWebsite)} />
+                <Route path="/admin/buggies" element={page(AdminBuggies)} />
+                <Route path="/admin/buggies/nieuw" element={page(BuggyAdd)} />
+                <Route path="/admin/buggies/:id" element={page(BuggyEdit)} />
+                <Route path="/admin/buggies/:id/paspoort" element={page(BuggyPassport)} />
+                <Route path="/admin/vrijwilligers" element={page(AdminVolunteers)}>
                   {/* dialogs over the overview */}
-                  <Route path="nieuw" element={page("Account aanmaken", VolunteerAdd)} />
-                  <Route path=":id" element={page("Account", VolunteerEdit)} />
+                  <Route path="nieuw" element={page(VolunteerAdd)} />
+                  <Route path=":id" element={page(VolunteerEdit)} />
                 </Route>
               </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+            {/* unknown URL: friendly 404 instead of a silent redirect */}
+            <Route path="*" element={page(NotFoundPage)} />
+          </Route>
         </Routes>
       </Suspense>
     </div>

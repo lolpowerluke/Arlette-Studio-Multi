@@ -1,11 +1,13 @@
 import { useEffect, useState, type DependencyList } from "react";
-import { errorMessage } from "@/lib/errors";
+import { errorKind, errorMessage, type ErrorKind } from "@/lib/errors";
 
 interface UseApiResult<T> {
   /** Fetched data; null until the first success. */
   data: T | null;
   /** Error message (contract `error.message` via ApiError, or a fallback). */
   error: string | null;
+  /** Which full-page error fits (for `<ErrorPage kind={…} />`); null without an error. */
+  errorKind: ErrorKind | null;
   /** True until the first result (success or error) arrives. */
   loading: boolean;
   /** Re-run the fetcher (e.g. after a failed request). */
@@ -22,9 +24,10 @@ interface UseApiResult<T> {
  * not part of the dependency comparison.
  */
 export function useApi<T>(fetcher: () => Promise<T>, deps: DependencyList = []): UseApiResult<T> {
-  const [result, setResult] = useState<{ data: T | null; error: string | null }>({
+  const [result, setResult] = useState<{ data: T | null; error: string | null; errorKind: ErrorKind | null }>({
     data: null,
     error: null,
+    errorKind: null,
   });
   const [nonce, setNonce] = useState(0);
 
@@ -33,11 +36,11 @@ export function useApi<T>(fetcher: () => Promise<T>, deps: DependencyList = []):
 
     fetcher()
       .then((data) => {
-        if (!cancelled) setResult({ data, error: null });
+        if (!cancelled) setResult({ data, error: null, errorKind: null });
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setResult({ data: null, error: errorMessage(err) });
+        setResult({ data: null, error: errorMessage(err), errorKind: errorKind(err) });
       });
 
     return () => {
@@ -49,6 +52,7 @@ export function useApi<T>(fetcher: () => Promise<T>, deps: DependencyList = []):
   return {
     data: result.data,
     error: result.error,
+    errorKind: result.errorKind,
     loading: result.data === null && result.error === null,
     retry: () => setNonce((n) => n + 1),
   };

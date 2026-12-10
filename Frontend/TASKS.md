@@ -296,6 +296,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 ### 4. Polish
 - [ ] Loading and empty states for every list ("Nog geen buggy's").
 - [x] Use the `ErrorBoundary` per route (already done for existing routes).
+- [x] Customer-friendly error page (`components/ErrorPage`): 404, no access, no connection, crash. Shows fixed Dutch copy only; `lib/errors.ts` `errorMessage()` passes through 4xx contract messages and hides everything else (5xx, browser errors). Network failures throw `NetworkError` from `api/client.ts`.
 - [ ] Responsive check: the volunteer flow is probably used on a tablet. Ask the designers.
 - [ ] Accessibility: labels on all inputs, alt text on buggy images, keyboard-usable wizard.
 
@@ -325,6 +326,10 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [ ] Dead code, remove or use: `CtaBanner`, `--bg-blue`, `Header1.svg`, `Header2.svg`, `full_logo.svg`, `VrijwilligerIcon.png`.
 - Unused in the UI (December 2026): `days` from `rentalPrice()` in `lib/rental.ts`. The cart's Overzicht used to show "€x × n dagen" and now shows only the total per item. It is kept because the backend formula is still to come (see Backend/TASKS.md).
 - Removed (December 2026): the inline pink buggy and confetti SVG in `pages/OrderResultPage` (and its `celebrate` prop). The page now shows `public/assets/confirmationBuggy.svg`, a copy of `loginBuggy.svg` with a pink buggy and coloured confetti. Its colours are fixed in the file, so unlike the old drawing it does not follow the admin's theme. The confetti is part of the image, so the error page ("Oeps…") shows it too; before, it was hidden there.
+
+- Removed (December 2026), error page: the catch-all route no longer redirects unknown URLs to `/`; it shows the 404 page inside the header/footer. `ErrorBoundary`'s `label` prop (and the label argument of `page()` in `App.tsx`) is gone: the crash page no longer names the screen or shows `error.message`. `ProductPage`, `BuggyEdit` and `BuggyPassport` show the full error page instead of their one-line error text, so their `.message` style is now only used for the loading line. `VolunteerEdit` still redirects to the overview for an unknown id (it is a dialog).
+- [ ] Error page uses `confirmationBuggy.svg` (confetti included), like the order "Oeps…" page. **Designer:** a dedicated "lost buggy" illustration would fit better.
+- [ ] `pages/OrderResultPage` `Failure` duplicates the error page layout; could reuse `ErrorPage` later.
 
 ### Open issues (product fiche)
 Only the product page (as a volunteer) has been checked in the browser. The admin screens have only passed the type-check and lint.

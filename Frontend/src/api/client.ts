@@ -24,6 +24,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The request never got an answer: offline, server down, CORS, DNS… */
+export class NetworkError extends Error {
+  constructor() {
+    super("Geen verbinding met de server.");
+    this.name = "NetworkError";
+  }
+}
+
 /** VITE_API_URL as typed by a person -> clean origin: no trailing slash or /api. */
 export function normalizeApiUrl(url: string | undefined): string {
   return (url ?? "").trim().replace(/\/+$/, "").replace(/\/api$/, "").replace(/\/+$/, "");
@@ -61,7 +69,13 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   };
   if (json !== undefined) init.body = JSON.stringify(json);
 
-  const res = await fetch(apiUrl(path), init);
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path), init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new NetworkError();
+  }
 
   if (res.status === 204) return undefined as T;
 

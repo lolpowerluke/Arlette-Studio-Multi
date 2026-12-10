@@ -1,14 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/api/client";
-import { errorFields, errorMessage } from "./errors";
+import { ApiError, NetworkError } from "@/api/client";
+import { GENERIC_ERROR, OFFLINE_ERROR, errorFields, errorKind, errorMessage } from "./errors";
 
 describe("errorMessage", () => {
-  it("uses the Error message when available", () => {
+  it("passes through the backend's user-facing contract message", () => {
     expect(errorMessage(new ApiError(400, "VALIDATION_ERROR", "Ongeldig"))).toBe("Ongeldig");
+    expect(errorMessage(new ApiError(409, "CONFLICT", "Al gereserveerd"))).toBe("Al gereserveerd");
+    expect(errorMessage(new ApiError(404, "NOT_FOUND", "Buggy niet gevonden"))).toBe("Buggy niet gevonden");
   });
 
-  it("falls back for non-Error throws", () => {
-    expect(errorMessage("boom")).toBe("Er ging iets mis. Probeer het opnieuw.");
+  it("never shows server error text", () => {
+    expect(errorMessage(new ApiError(500, "INTERNAL", "SQLITE_ERROR: no such table users"))).toBe(GENERIC_ERROR);
+    // unknown code from a proxy or a 5xx without the contract shape
+    expect(errorMessage(new ApiError(502, "INTERNAL", "Bad Gateway nginx/1.25"))).toBe(GENERIC_ERROR);
+  });
+
+  it("never shows browser / runtime error text", () => {
+    expect(errorMessage(new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe(GENERIC_ERROR);
+    expect(errorMessage(new Error("Failed to fetch"))).toBe(GENERIC_ERROR);
+    expect(errorMessage("boom")).toBe(GENERIC_ERROR);
+  });
+
+  it("explains a missing connection", () => {
+    expect(errorMessage(new NetworkError())).toBe(OFFLINE_ERROR);
+  });
+
+  it("uses the caller's fallback for hidden errors", () => {
+    expect(errorMessage(new Error("x"), "Inloggen mislukt.")).toBe("Inloggen mislukt.");
+  });
+});
+
+describe("errorKind", () => {
+  it("maps errors to the full-page error variant", () => {
+    expect(errorKind(new NetworkError())).toBe("offline");
+    expect(errorKind(new ApiError(404, "NOT_FOUND", "x"))).toBe("notFound");
+    expect(errorKind(new ApiError(403, "FORBIDDEN", "x"))).toBe("forbidden");
+    expect(errorKind(new ApiError(500, "INTERNAL", "x"))).toBe("crash");
+    expect(errorKind(new TypeError("x"))).toBe("crash");
   });
 });
 

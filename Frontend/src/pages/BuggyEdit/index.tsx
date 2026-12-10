@@ -3,6 +3,7 @@ import { getBuggies, getBuggy } from "@/api";
 import BackButton from "@/components/BackButton";
 import BuggyForm from "@/components/BuggyForm";
 import Container from "@/components/Container";
+import ErrorPage from "@/components/ErrorPage";
 import { useApi } from "@/hooks/useApi";
 import s from "./style.module.css";
 
@@ -11,20 +12,31 @@ export default function BuggyEdit() {
   const { id } = useParams();
   const buggyId = Number(id);
 
-  const { data: buggy, error, loading } = useApi(
+  const { data: buggy, errorKind, loading, retry } = useApi(
     () => getBuggy(buggyId),
     [buggyId],
   );
   const { data: allBuggies } = useApi(() => getBuggies(), []);
+
+  if (errorKind === "notFound") {
+    return (
+      <ErrorPage
+        kind="notFound"
+        title="Buggy niet gevonden"
+        text="Deze buggy bestaat niet (meer). Misschien is hij verwijderd."
+        homeTo="/admin/buggies"
+        homeLabel="Naar buggy's"
+      />
+    );
+  }
+  if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy's" />;
 
   if (loading || !buggy) {
     return (
       <main>
         <Container>
           <BackButton to="/admin/buggies" label="Terug" />
-          <p className={s.message} role={error ? "alert" : undefined}>
-            {error ?? "Buggy laden…"}
-          </p>
+          <p className={s.message}>Buggy laden…</p>
         </Container>
       </main>
     );
