@@ -1,7 +1,3 @@
-// Who runs this site. The footer and the privacy page read from here.
-// Belgian company law (WVV art. 2:20) requires a legal person's website to show
-// its name, legal form, registered office, company number and RPR court.
-// TODO(client): fill in the real details; empty fields are left out of the
 // footer and shown as "nog in te vullen" on the privacy page.
 export const organisation = {
   name: "vzw Arlette",
