@@ -14,7 +14,7 @@ const countUsers = async () => (await db.get('SELECT COUNT(*) AS n FROM users'))
 const create = (body, agent = admin) => agent.post('/api/volunteers').send(body);
 
 before(async () => {
-  const a = await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
+  const a = await admin.post('/api/login').send({ role: 'admin', name: 'Gwen Admin', password: 'secret' });
   const v = await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   assert.equal(a.status, 200);
   assert.equal(v.status, 200);
@@ -145,7 +145,7 @@ describe('vrijwilliger profile', () => {
 });
 
 describe('admin creates an admin account', () => {
-  const input = { firstName: ' Kiara ', lastName: 'Test', name: ' Kiara ', password: 'geheim123' };
+  const input = { firstName: ' Kiara ', lastName: 'Test', password: 'geheim123' };
   const createAdmin = (body, agent = admin) => agent.post('/api/admins').send(body);
 
   test('the new admin can log in and the password never leaves the server', async () => {
@@ -159,7 +159,7 @@ describe('admin creates an admin account', () => {
     assert.ok(await bcrypt.compare(input.password, row.password_hash));
 
     const agent = request.agent(app);
-    const login = await agent.post('/api/login').send({ role: 'admin', name: 'Kiara', password: input.password });
+    const login = await agent.post('/api/login').send({ role: 'admin', name: 'Kiara Test', password: input.password });
     assert.equal(login.status, 200);
     assert.equal((await agent.get('/api/volunteers')).status, 200);
   });
@@ -170,8 +170,7 @@ describe('admin creates an admin account', () => {
   });
 
   const invalid = [
-    ['empty body', {}, ['firstName', 'lastName', 'name', 'password']],
-    ['blank login name', { ...input, name: ' ' }, ['name']],
+    ['empty body', {}, ['firstName', 'lastName', 'password']],
     ['short password', { ...input, password: 'kort' }, ['password']],
     ['password over 72 bytes', { ...input, password: 'é'.repeat(40) }, ['password']],
     ['non-text password', { ...input, password: 12345678 }, ['password']],
@@ -186,9 +185,9 @@ describe('admin creates an admin account', () => {
     });
   }
 
-  test('rejects a login name that is already in use', async () => {
+  test('rejects a full name that is already in use', async () => {
     const total = (await countUsers());
-    const res = await createAdmin({ ...input, name: 'Gwen' });
+    const res = await createAdmin({ ...input, firstName: 'Gwen', lastName: 'Admin' });
     assert.equal(res.status, 409);
     assert.equal(res.body.error.code, 'CONFLICT');
     assert.equal((await countUsers()), total);
@@ -196,7 +195,7 @@ describe('admin creates an admin account', () => {
 
   test('only admins may create admins', async () => {
     const total = (await countUsers());
-    const body = { ...input, name: 'Indringer' };
+    const body = { ...input, firstName: 'Indringer' };
     assert.equal((await createAdmin(body, request(app))).status, 401);
     assert.equal((await createAdmin(body, volunteer)).status, 403);
     assert.equal((await countUsers()), total);

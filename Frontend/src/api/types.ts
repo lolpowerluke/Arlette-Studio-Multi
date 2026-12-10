@@ -61,7 +61,7 @@ export interface Volunteer {
 }
 export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
-export type AdminInput = { firstName: string; lastName: string; name: string; password: string }; // name = login name, password 8+ chars
+export type AdminInput = { firstName: string; lastName: string; password: string }; // logs in with full name, password 8+ chars
 
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"

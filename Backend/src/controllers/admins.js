@@ -14,16 +14,16 @@ export async function create(req, res) {
   await validate(req.body, {
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
-    name: (v) => !isNonEmptyString(v) && 'Gebruikersnaam is verplicht',
     password: checkPassword,
   });
   const { firstName, lastName, password } = req.body;
-  const name = req.body.name.trim();
+  // Login name is the full name
+  const name = `${firstName.trim()} ${lastName.trim()}`;
   const passwordHash = await bcrypt.hash(password, 12);
 
   // Check after hashing to avoid a race
   if (await db.get('SELECT id FROM users WHERE name = ?', name)) {
-    throw new ApiError('CONFLICT', 'Deze gebruikersnaam is al in gebruik');
+    throw new ApiError('CONFLICT', 'Er bestaat al een admin met deze naam');
   }
   const { id } = await db.run(`
     INSERT INTO users (role, first_name, last_name, name, password_hash) VALUES ('admin', ?, ?, ?, ?)

@@ -14,7 +14,7 @@ const contact = { contactName: 'Sara Peeters', email: 'sara@example.com', phone:
 const count = async (table) => (await db.get(`SELECT COUNT(*) AS n FROM ${table}`)).n;
 
 before(async () => {
-  await admin.post('/api/login').send({ role: 'admin', name: 'Gwen', password: 'secret' });
+  await admin.post('/api/login').send({ role: 'admin', name: 'Gwen Admin', password: 'secret' });
   await volunteer.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   await setSetting('bufferDays', 15);
   await setSetting('maxRentalDays', 365);

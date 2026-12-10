@@ -11,7 +11,7 @@ Express 5 (ES modules), SQLite via better-sqlite3 (WAL mode, foreign keys on) or
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Starts the server with `node --watch` (restarts on file changes) |
-| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen`, 3 volunteers, 10 buggies, features, settings. Needs `ADMIN_PASSWORD`. |
+| `pnpm seed` | Runs migrations and fills the DB with demo data: admin `Gwen Admin`, 3 volunteers, 10 buggies, features, settings. Needs `ADMIN_PASSWORD`. |
 | `pnpm test` | Runs `test/*.test.js` |
 
 ## Environment variables
@@ -30,7 +30,7 @@ Copy `.env.example` to `.env`. If a required variable is missing, the server sto
 | `DB_USER` / `DB_NAME` | mysql only | | MySQL only. The database must exist. |
 | `DB_PASSWORD` | no | | MySQL only |
 | `UPLOAD_DIR` | no | `data/uploads` | Where uploaded images are stored |
-| `ADMIN_PASSWORD` | seed only | | Password for the seeded admin `Gwen` |
+| `ADMIN_PASSWORD` | seed only | | Password for the seeded admin `Gwen Admin` |
 | `SESSION_SECRET` | no | | Not used by the code at the moment. Sessions are stored in the database. |
 
 ## Structure

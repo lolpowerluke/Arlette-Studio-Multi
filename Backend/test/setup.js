@@ -20,7 +20,7 @@ const { default: db } = await import('../src/config/db.js');
 
 await db.run(`
   INSERT INTO users (role, first_name, last_name, name, password_hash)
-  VALUES ('admin', 'Gwen', 'Admin', 'Gwen', ?)
+  VALUES ('admin', 'Gwen', 'Admin', 'Gwen Admin', ?)
 `, await bcrypt.hash('secret', 4));
 await db.run(`
   INSERT INTO users (role, first_name, last_name, code) VALUES ('vrijwilliger', 'Jan', 'Allen', '075647')

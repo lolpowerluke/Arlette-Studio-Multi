@@ -50,7 +50,7 @@ export default function LoginPage() {
         <div className={s.textInputs}>
           {role == "admin" ? (
             <>
-              <FormField label="Naam" name="name" value={name} onChange={(e) => setName(e.target.value)} />
+              <FormField label="Voor- en achternaam" name="name" value={name} onChange={(e) => setName(e.target.value)} />
               <FormField label="Wachtwoord" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
           ) : (

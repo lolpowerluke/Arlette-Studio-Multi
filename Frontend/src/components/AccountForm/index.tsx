@@ -36,7 +36,6 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   const [code, setCode] = useState(volunteer?.code ?? "");
   const [municipality, setMunicipality] = useState(volunteer?.municipality ?? "");
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
-  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -57,7 +56,6 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
     code !== (volunteer?.code ?? "") ||
     municipality !== (volunteer?.municipality ?? "") ||
     photo !== null ||
-    name !== "" ||
     password !== "";
 
   const close = (): void => {
@@ -73,9 +71,9 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   };
 
   const saveAdmin = async (): Promise<void> => {
-    const created = await createAdmin({ firstName, lastName, name, password });
+    const created = await createAdmin({ firstName, lastName, password });
     setPassword("");
-    setDone({ message: `${created.firstName} kan nu inloggen als admin met de naam "${name.trim()}".` });
+    setDone({ message: `${created.firstName} kan nu inloggen als admin met de naam "${firstName.trim()} ${lastName.trim()}".` });
   };
 
   const addVolunteer = async (): Promise<void> => {
@@ -172,14 +170,6 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
             />
             {isAdmin ? (
               <>
-                <FormField
-                  label="Gebruikersnaam"
-                  required
-                  autoComplete="off"
-                  value={name}
-                  error={fieldErrors.name}
-                  onChange={(e) => setName(e.target.value)}
-                />
                 <FormField
                   label="Wachtwoord (minstens 8 tekens)"
                   type="password"
