@@ -81,7 +81,8 @@ export default function ErrorPage({ kind, title, text, onRetry, homeTo = "/", ho
           </div>
           <p className={s.help}>Blijft dit gebeuren? Neem contact op met de uitleendienst.</p>
         </section>
-        <img className={s.illustration} src="/assets/confirmationBuggy.svg" alt="" />
+        {/* Same pink buggy as the order page; its confetti is arranged into a question mark. */}
+        <img className={s.illustration} src="/assets/errorBuggy.svg" alt="" />
       </div>
     </Container>
   );
