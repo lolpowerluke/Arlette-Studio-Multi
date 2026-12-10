@@ -224,6 +224,7 @@ interface Order {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
+| GET | `/api/admins` | admin | – | `StaffAccount[]` = `User & { email }`: every admin and technieker, by role then name (account overview) |
 | POST | `/api/admins` | admin | `AdminInput` (optional `role`: admin \| technieker) | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
@@ -324,7 +325,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### Obsolete after the werkplaats change
 - `DashboardStats.volunteers` (`used` / `total`) and the "TODO define gebruikt": replaced by `accounts` per role.
-- The technieker's read-only volunteer list: `GET /api/volunteers` is admin only again, so `VolunteerCard`'s `editable={false}` mode and the read-only branch in `AdminVolunteers` are unused (left in place, can be removed).
+- The technieker's read-only volunteer list: `GET /api/volunteers` is admin only again. The frontend's read-only volunteer mode (`VolunteerCard` `editable`) was removed.
 - `includeLent` on `GET /api/buggies` was already ignored; a reserved or lent buggy is never in the catalogue.
 
 ### 8. Quality
@@ -333,7 +334,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 
 ### 9. Open issues (accounts)
 - [ ] **Decide:** `/api/uploads` is public, so volunteer photos can be opened without logging in by anyone who has the link.
-- [ ] Admins can be created but not listed, edited or deleted. A lost password or departed admin now needs a manual database change.
+- [ ] Admins and techniekers can be created and listed (`GET /api/admins`), but not edited or deleted. A lost password or departed admin now needs a manual database change.
 - [ ] `POST /api/admins`: a simultaneous duplicate `name` from a second backend process returns `INTERNAL` instead of `CONFLICT` (the unique column still refuses it). Not possible with a single process.
 - [ ] Restart the backend after pulling: migration `07-add-volunteer-profile` adds `municipality` and `photo`.
 - [ ] Dead code, remove or use: `SESSION_SECRET` (never read). (`setBuggyStatus` is used again by orders.)

@@ -78,6 +78,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   const saveAdmin = async (): Promise<void> => {
     const created = await createAdmin({ role: role === "technieker" ? "technieker" : "admin", firstName, lastName, email, password });
     setPassword("");
+    onSaved();
     setDone({ message: `${created.firstName} kan nu inloggen als ${role} met ${email.trim()}.` });
   };
 

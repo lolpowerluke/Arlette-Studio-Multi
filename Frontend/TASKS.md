@@ -219,6 +219,7 @@ interface Order {
 | PUT | `/api/volunteers/:id` | admin | `VolunteerInput` | `Volunteer` |
 | DELETE | `/api/volunteers/:id` | admin | – | `204` |
 | POST | `/api/volunteers/:id/photo` | admin | multipart, field `image` (jpg/png/webp, ≤5MB) | `Volunteer` (replaces `photo`) |
+| GET | `/api/admins` | admin | – | `StaffAccount[]` = `User & { email }`: every admin and technieker, by role then name (account overview) |
 | POST | `/api/admins` | admin | `AdminInput` (optional `role`: admin \| technieker) | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
@@ -312,7 +313,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Openen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images |
 | `/admin/buggies/:id/paspoort` | Buggy paspoort: inspection sheet for the buggy's type (A4), "Printen" button prints only the sheet | – (client sheets, December 2026) | `GET /api/buggies/:id` |
 | `/admin/werkplaats` | Werkplaats (admin, technieker): tabs Klaarzetten, Klaar om op te halen, Uitgeleend, Te inspecteren, Onderhoud, Af te schrijven, Afgeschreven (admin) | – (no Figma frame) | `/api/rentals`, `/api/buggies/:id/inspection`, `/maintenance`, `/scrap-proposal`, `/scrap` |
-| `/admin/vrijwilligers` | Overzicht Vrijwilligers (admin only: the list holds login codes): list of VolunteerCards | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id` |
+| `/admin/vrijwilligers` | Overzicht Accounts (admin only: the list holds login codes): Vrijwilligers, Admins, Techniekers | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id`, `GET /api/admins` |
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
 
@@ -327,7 +328,8 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
 - [x] Werkplaats (`pages/Workshop`): rentals move one step at a time; inspection starts with repair and cleaning ticked ("not done"); a technieker proposes scrapping, an admin confirms, rejects or undoes it. The buggy form only offers beschikbaar / te herstellen / in reparatie; other statuses link to the werkplaats.
 - [x] Technieker: no catalogue, cart or volunteers routes; the price field is hidden (the backend leaves `pricePerDay` and `minimumPrice` out).
-- [ ] Obsolete: `VolunteerCard`'s `editable={false}` mode and the read-only branch in `AdminVolunteers` (techniekers no longer see volunteers). Left in place; remove when convenient.
+- [x] `/admin/vrijwilligers` is "Overzicht Accounts" (admin only): Vrijwilligers (add, edit, delete), Admins and Techniekers (read-only, `GET /api/admins`), so the dashboard's "Alle accounts" link shows every account. Removed: `VolunteerCard`'s read-only `editable` mode (techniekers no longer see volunteers).
+- [ ] Editing or deleting admin and technieker accounts (no endpoint yet).
 - [ ] No Figma frame for the Werkplaats yet: ask the designer.
 
 ### 4. Polish

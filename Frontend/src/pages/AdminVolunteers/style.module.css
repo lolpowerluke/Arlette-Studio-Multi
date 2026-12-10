@@ -3,3 +3,16 @@
   max-width: 850px;
   margin: 0 auto;
 }
+
+/* Placeholder picture for admin and technieker rows (same as VolunteerCard) */
+.avatar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.list + .list {
+  margin-top: 2.5rem;
+}

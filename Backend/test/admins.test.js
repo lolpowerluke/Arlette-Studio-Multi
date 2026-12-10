@@ -37,3 +37,16 @@ test('only admins can create admins', async () => {
   await agent.post('/api/login').send({ role: 'vrijwilliger', code: '075647' });
   assert.equal((await agent.post('/api/admins').send(input)).status, 403);
 });
+
+test('admins list every admin and technieker account, without password', async () => {
+  const res = await (await adminAgent()).get('/api/admins');
+  assert.equal(res.status, 200);
+  assert.ok(res.body.some((u) => u.role === 'admin' && u.email === 'gwen@example.com'));
+  assert.ok(res.body.some((u) => u.role === 'technieker'));
+  assert.ok(res.body.every((u) => u.role !== 'vrijwilliger' && !('passwordHash' in u) && !('password_hash' in u)));
+
+  const tech = request.agent(app);
+  await tech.post('/api/login').send({ role: 'admin', email: 'jens@example.com', password: 'secret' });
+  assert.equal((await tech.get('/api/admins')).status, 403);
+  assert.equal((await request(app).get('/api/admins')).status, 401);
+});

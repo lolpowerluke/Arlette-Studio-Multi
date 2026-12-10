@@ -13,6 +13,7 @@ router.get('/settings', requireAuth, admin.getSettings);
 router.get('/settings/below-minimum-price', isAdmin, admin.belowMinimumPrice);
 router.put('/settings', isAdmin, admin.updateSettings);
 router.get('/dashboard', isStaff, admin.dashboard);
+router.get('/admins', isAdmin, admins.list);
 router.post('/admins', isAdmin, admins.create);
 
 export default router;

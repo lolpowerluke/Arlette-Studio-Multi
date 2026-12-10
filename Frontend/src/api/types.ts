@@ -74,6 +74,11 @@ export interface Volunteer {
 }
 export type VolunteerInput = { firstName: string; lastName: string; code?: string; municipality?: string }; // code omitted => backend generates
 
+/** GET /api/admins: an email + password account (admin or technieker). */
+export interface StaffAccount extends User {
+  email: string;
+}
+
 export type AdminInput = { role?: StaffRole; firstName: string; lastName: string; email: string; password: string }; // password 8+ chars; role defaults to admin
 
 export interface BelowMinimumBuggy {

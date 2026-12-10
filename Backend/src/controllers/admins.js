@@ -33,3 +33,11 @@ export async function create(req, res) {
   `, role, firstName.trim(), lastName.trim(), email, passwordHash);
   res.status(201).json(serializeUser(await db.get('SELECT * FROM users WHERE id = ?', id)));
 }
+
+/** Email + password accounts (admins, techniekers) for the admin's account overview. Never the password hash. */
+export async function list(req, res) {
+  const rows = await db.all(
+    "SELECT * FROM users WHERE role IN ('admin', 'technieker') ORDER BY role, first_name, last_name",
+  );
+  res.json(rows.map((row) => ({ ...serializeUser(row), email: row.email })));
+}
