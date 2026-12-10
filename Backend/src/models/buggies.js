@@ -1,6 +1,7 @@
 import db from '../config/db.js';
 import { serializeBuggy } from '../utils/serialize.js';
 import { buggyCode } from '../utils/codes.js';
+import { toCents } from '../utils/money.js';
 
 const SELECT = 'SELECT * FROM buggies';
 
@@ -29,8 +30,10 @@ export async function listBuggies({ q, statuses, features, zone, isNew } = {}) {
   const params = [];
 
   if (q) {
-    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ?)');
-    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+    // "#12" or "12" also matches buggy id 12
+    const id = /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : -1;
+    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ? OR intake_id LIKE ? OR id = ?)');
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, id);
   }
   if (statuses?.length) {
     where.push(`status IN (${statuses.map(() => '?').join(', ')})`);
@@ -146,7 +149,7 @@ function toRow(input) {
     maxWeightKg: input.maxWeightKg,
     maxRentalMonths: input.maxRentalMonths,
     compatibleWith: JSON.stringify([...new Set(input.compatibleWith)].sort((a, b) => a - b)),
-    pricePerDay: Math.round(input.pricePerDay * 100) / 100,
+    pricePerDay: toCents(input.pricePerDay),
     description: (input.description ?? '').trim(),
     isNew: input.isNew ? 1 : 0,
   };

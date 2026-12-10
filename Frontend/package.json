@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "a11y": "pa11y-ci"
+    "a11y": "pa11y-ci --config .pa11yci.cjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

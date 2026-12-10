@@ -4,5 +4,5 @@ export const SETTING_DEFAULTS = {
   bufferDays: 0,
   maxBufferDays: 16 * 7,  // 16 weeks: how far ahead a rental may start
   maxRentalDays: 365,     // longest rental period
-  minimumPrice: 0,
+  minimumPrice: 0,       // in cents
 };

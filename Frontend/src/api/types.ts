@@ -63,6 +63,13 @@ export type VolunteerInput = { firstName: string; lastName: string; code?: strin
 
 export type AdminInput = { firstName: string; lastName: string; email: string; password: string }; // password 8+ chars
 
+export interface BelowMinimumBuggy {
+  id: number;
+  code: string;
+  name: string;
+  pricePerDay: number;
+}
+
 export interface Settings {
   bufferDays: number;         // "Algemene Buffer Tijd: 15 dagen"
   maxBufferDays: number;

@@ -1,3 +1,4 @@
+import { toEuros } from './money.js';
 const toCamelKey = (key) => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 export function toCamel(row) {
@@ -37,7 +38,7 @@ export function serializeBuggy(row) {
     maxRentalMonths: row.max_rental_months,
     features: JSON.parse(row.features),
     compatibleWith: JSON.parse(row.compatible_with),
-    pricePerDay: row.price_per_day,
+    pricePerDay: toEuros(row.price_per_day),
     description: row.description,
     images: JSON.parse(row.images),
     isNew: Boolean(row.is_new),

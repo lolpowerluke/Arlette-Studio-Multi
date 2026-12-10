@@ -7,6 +7,7 @@ import { allowedMonths, rentalPrice, sumPrices } from '../constants/rental.js';
 import { readSettings } from '../models/settings.js';
 import { visibleFor } from './buggies.js';
 import { contactRules } from './rentals.js';
+import { toCents } from '../utils/money.js';
 
 // Checks every cart item; errors are keyed "items.<i>.<field>" so the UI can mark the row
 async function checkItems(items, user) {
@@ -84,10 +85,12 @@ export async function create(req, res) {
   // TODO: set buggies to uitgeleend once team confirms (same as POST /api/rentals)
   const order = await db.transaction(async () => {
     const volunteerId = req.user.id;
-    const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId, totalPrice });
+    const { id: orderId } = await db.run(INSERT_ORDER, { ...contact, volunteerId, totalPrice: toCents(totalPrice) });
     const rentals = [];
     for (const item of priced) {
-      const { id } = await db.run(INSERT_RENTAL, { ...contact, ...item, orderId, volunteerId });
+      const { id } = await db.run(INSERT_RENTAL, {
+        ...contact, ...item, orderId, volunteerId, pricePerDay: toCents(item.pricePerDay), price: toCents(item.price),
+      });
       rentals.push({ rentalId: id, ...item });
     }
     return { id: orderId, ...contact, totalPrice, items: rentals };

@@ -1,5 +1,6 @@
 import db from '../config/db.js';
 import { SETTING_DEFAULTS } from '../constants/settings.js';
+import { toEuros } from '../utils/money.js';
 
 export async function getSetting(key) {
   const row = await db.get('SELECT value FROM settings WHERE `key` = ?', key);
@@ -20,5 +21,7 @@ export async function setSetting(key, value) {
 export async function readSettings() {
   const out = {};
   for (const [key, fallback] of Object.entries(SETTING_DEFAULTS)) out[key] = (await getSetting(key)) ?? fallback;
+  // Stored in cents, served in euros
+  out.minimumPrice = toEuros(out.minimumPrice);
   return out;
 }

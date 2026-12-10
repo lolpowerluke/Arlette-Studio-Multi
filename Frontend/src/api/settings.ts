@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { Settings } from "./types";
+import type { BelowMinimumBuggy, Settings } from "./types";
 
 export function getSettings(): Promise<Settings> {
   return api<Settings>("/api/settings");
@@ -7,4 +7,8 @@ export function getSettings(): Promise<Settings> {
 
 export function updateSettings(settings: Settings): Promise<Settings> {
   return api<Settings>("/api/settings", { method: "PUT", json: settings });
+}
+
+export function getBuggiesBelowMinimum(price: number): Promise<BelowMinimumBuggy[]> {
+  return api<BelowMinimumBuggy[]>(`/api/settings/below-minimum-price?price=${price}`);
 }
