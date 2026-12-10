@@ -84,6 +84,21 @@
   font-weight: 600;
 }
 
+.warning {
+  font-size: 0.9rem;
+
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding-left: 1.25rem;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 800px) {
   .form {
     grid-template-columns: minmax(0, 1fr);

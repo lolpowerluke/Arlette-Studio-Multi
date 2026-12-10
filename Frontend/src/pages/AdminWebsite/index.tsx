@@ -1,12 +1,13 @@
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  getBuggiesBelowMinimum,
   getSettings,
   getTheme,
   updateSettings,
   updateTheme,
 } from "@/api";
-import type { Settings, Theme } from "@/api/types";
+import type { BelowMinimumBuggy, Settings, Theme } from "@/api/types";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
@@ -64,6 +65,16 @@ export default function AdminWebsite() {
     if (loadedTheme) setTheme(loadedTheme);
   }
 
+  // Buggies that saving would raise to the new minimum
+  const pendingMinimum = settings?.minimumPrice ?? 0;
+  const priceChanged =
+    settings !== null && loadedSettings !== null && pendingMinimum > loadedSettings.minimumPrice;
+  const { data: belowMinimum } = useApi<BelowMinimumBuggy[]>(
+    () => (priceChanged ? getBuggiesBelowMinimum(pendingMinimum) : Promise.resolve([])),
+    [priceChanged, pendingMinimum],
+  );
+  const affected = priceChanged ? (belowMinimum ?? []) : [];
+
   const dirty =
     (settings !== null &&
       loadedSettings !== null &&
@@ -78,6 +89,11 @@ export default function AdminWebsite() {
   const save = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
     if (!settings || !theme) return;
+    if (
+      affected.length &&
+      !window.confirm(`${affected.length} buggy('s) worden verhoogd naar € ${settings.minimumPrice.toFixed(2)} per dag. Doorgaan?`)
+    )
+      return;
     setSaving(true);
     setGeneralError(null);
     setSaved(false);
@@ -143,6 +159,18 @@ export default function AdminWebsite() {
                 value={settings.minimumPrice}
                 onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
               />
+              {affected.length > 0 && (
+                <div className={s.warning} role="status">
+                  <p>Deze buggies zitten onder de nieuwe minimumprijs en worden verhoogd bij opslaan:</p>
+                  <ul>
+                    {affected.map((b) => (
+                      <li key={b.id}>
+                        {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <FormField
                 label="Max huurtermijn (dagen)"
                 type="number"
