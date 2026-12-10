@@ -18,8 +18,6 @@ export function rentalLength(a, b) {
 /**
  * Price of one rental period, in euros: pricePerDay × days (startDate up to startDate + months), rounded to cents.
  * Same formula as Frontend/src/lib/rental.ts → rentalPrice(), so the cart shows what gets stored.
- * TODO(pricing): placeholder until the client gives the real formula (and how minimumPrice fits in),
- * see TASKS.md "Pricing formula for a rental period". Change both sides together.
  */
 export function rentalPrice(pricePerDay, startDate, months) {
   const days = daysBetween(startDate, addMonths(startDate, months));
