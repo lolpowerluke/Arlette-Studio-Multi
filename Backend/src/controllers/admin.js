@@ -2,6 +2,7 @@ import db from '../config/db.js';
 import { validate, isHexColor } from '../utils/validate.js';
 import { getSetting, readSettings, setSetting } from '../models/settings.js';
 import { BUGGY_STATUSES } from '../constants/buggy.js';
+import { toCents, toEuros } from '../utils/money.js';
 
 const THEME_KEYS = [
   'background1',
@@ -48,7 +49,8 @@ export async function updateSettings(req, res) {
   const minimumPrice = Math.round(req.body.minimumPrice * 100) / 100;
   await setSetting('minimumPrice', minimumPrice);
   // Raise buggies below the new minimum
-  await db.run('UPDATE buggies SET price_per_day = ? WHERE price_per_day < ?', minimumPrice, minimumPrice);
+  const cents = toCents(minimumPrice);
+  await db.run('UPDATE buggies SET price_per_day = ? WHERE price_per_day < ?', cents, cents);
   res.json(await readSettings());
 }
 
@@ -60,9 +62,9 @@ export async function belowMinimumPrice(req, res) {
   });
   const rows = await db.all(
     'SELECT id, code, name, price_per_day FROM buggies WHERE price_per_day < ? ORDER BY name',
-    price,
+    toCents(price),
   );
-  res.json(rows.map((r) => ({ id: r.id, code: r.code, name: r.name, pricePerDay: Number(r.price_per_day) })));
+  res.json(rows.map((r) => ({ id: r.id, code: r.code, name: r.name, pricePerDay: toEuros(r.price_per_day) })));
 }
 
 export async function getTheme(req, res) {

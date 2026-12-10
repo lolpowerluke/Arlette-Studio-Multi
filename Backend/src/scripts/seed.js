@@ -8,6 +8,7 @@ import { createBuggy, setBuggyImages } from '../models/buggies.js';
 import { imageUrl } from '../middleware/upload.js';
 import { rentalPrice } from '../constants/rental.js';
 import { addMonths } from '../utils/dates.js';
+import { toCents } from '../utils/money.js';
 
 if (!env.admin.password) {
   console.error('Set ADMIN_PASSWORD in .env before seeding');
@@ -135,7 +136,7 @@ await db.transaction(async () => {
         price_per_day, days, price)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, buggyIds[buggy], volunteerIds[volunteer], contact, email, phone, start, addMonths(start, months), months,
-    pricePerDay, days, price);
+    toCents(pricePerDay), days, toCents(price));
   }
 
   await setSetting('bufferDays', 28);

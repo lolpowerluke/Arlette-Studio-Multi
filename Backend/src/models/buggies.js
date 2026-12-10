@@ -1,6 +1,7 @@
 import db from '../config/db.js';
 import { serializeBuggy } from '../utils/serialize.js';
 import { buggyCode } from '../utils/codes.js';
+import { toCents } from '../utils/money.js';
 
 const SELECT = 'SELECT * FROM buggies';
 
@@ -146,7 +147,7 @@ function toRow(input) {
     maxWeightKg: input.maxWeightKg,
     maxRentalMonths: input.maxRentalMonths,
     compatibleWith: JSON.stringify([...new Set(input.compatibleWith)].sort((a, b) => a - b)),
-    pricePerDay: Math.round(input.pricePerDay * 100) / 100,
+    pricePerDay: toCents(input.pricePerDay),
     description: (input.description ?? '').trim(),
     isNew: input.isNew ? 1 : 0,
   };

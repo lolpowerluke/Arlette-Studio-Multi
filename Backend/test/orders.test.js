@@ -5,6 +5,7 @@ import { app, db } from './setup.js';
 import { addMonths, daysBetween, earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
 import { allowedMonths, rentalLength, rentalPrice, sumPrices } from '../src/constants/rental.js';
+import { toCents } from '../src/utils/money.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -74,9 +75,9 @@ test('an order stores the price of each rental and the total', async () => {
   assert.equal(res.body.totalPrice, sumPrices(prices));
 
   const rows = await db.all('SELECT price_per_day, days, price FROM rentals WHERE order_id = ? ORDER BY id', res.body.id);
-  assert.deepEqual(rows.map((r) => [r.price_per_day, r.days, r.price]), [[1, days[0], prices[0]], [2.75, days[1], prices[1]]]);
+  assert.deepEqual(rows.map((r) => [r.price_per_day, r.days, r.price]), [[100, days[0], toCents(prices[0])], [275, days[1], toCents(prices[1])]]);
   const order = await db.get('SELECT total_price FROM orders WHERE id = ?', res.body.id);
-  assert.equal(order.total_price, sumPrices(prices));
+  assert.equal(order.total_price, toCents(sumPrices(prices)));
 });
 
 test('a price sent by the client is ignored', async () => {
