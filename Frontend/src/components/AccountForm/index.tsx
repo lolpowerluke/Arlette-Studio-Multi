@@ -143,7 +143,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
     <Modal title={title} onClose={close}>
       {!volunteer && (
         <fieldset className={s.roles}>
-          <legend>Soort account</legend>
+          <h3><legend>Soort account</legend></h3>
           {(["admin", "vrijwilliger"] as const).map((r) => (
             <label key={r} className={s.radio}>
               <input type="radio" name="role" value={r} checked={role === r} onChange={() => changeRole(r)} />
