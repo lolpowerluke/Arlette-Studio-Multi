@@ -392,6 +392,13 @@ Code review from December 2026. Some items need backend work; they are listed he
 
 Good already: no analytics or tracking, and the only cookie is the httpOnly login cookie (`sameSite=lax`, `secure` in production). The cart in localStorage is also strictly necessary. No cookie banner is needed.
 
+Decision (December 2026), cookie banner, cookie policy and Terms of Service:
+- **Cookie banner: no.** `sid` and the localStorage cart are strictly necessary, so they are exempt from consent (ePrivacy art. 5(3), WEC art. 129).
+- **Separate cookie policy: no.** The section "Cookies, lokale opslag en tracking" on `/privacy` covers both, including the 7-day lifetime and when they are cleared.
+- **Terms of Service: no.** Nothing is sold, and there are no public accounts or user content.
+- Written loan terms for families (deposit, damage, late returns) would be the client's own document, not website terms.
+- If analytics, embeds or any remote asset are ever added, `noThirdParty.test.ts` fails. Decide again then whether a banner is needed.
+
 Correction (December 2026): this used to say there were no third-party fonts, but `css/typo.css` loaded DM Sans from `fonts.googleapis.com`, sending every visitor's IP to Google. Fixed: DM Sans is now bundled from `@fontsource-variable/dm-sans`; the unused "Google Sans Flex" import is gone. `src/lib/noThirdParty.test.ts` fails if an external host appears in the source again.
 
 **High priority**

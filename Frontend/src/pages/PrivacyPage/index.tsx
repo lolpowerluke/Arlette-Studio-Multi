@@ -86,11 +86,14 @@ export default function PrivacyPage() {
               <li>Een login blijft maximaal 7 dagen geldig.</li>
             </ul>
 
-            <h2>Cookies en tracking</h2>
+            <h2>Cookies, lokale opslag en tracking</h2>
             <p>
-              We gebruiken één cookie, <code>sid</code>, om je ingelogd te houden. Die is nodig om de website
-              te laten werken, dus we vragen er geen toestemming voor. We gebruiken geen analytics, geen
-              advertentiecookies en laden niets van andere websites (ook geen lettertypes).
+              We gebruiken één cookie, <code>sid</code>, om je ingelogd te houden. Die blijft maximaal 7 dagen
+              geldig en wordt gewist als je uitlogt. Daarnaast bewaart de browser van een vrijwilliger tijdelijk
+              de reservering die hij of zij aan het invullen is (lokale opslag), tot die geplaatst is of de
+              vrijwilliger uitlogt. Beide zijn nodig om de website te laten werken, dus we vragen er geen
+              toestemming voor. We gebruiken geen analytics, geen advertentiecookies en laden niets van andere
+              websites (ook geen lettertypes).
             </p>
 
             <h2>Je rechten</h2>
