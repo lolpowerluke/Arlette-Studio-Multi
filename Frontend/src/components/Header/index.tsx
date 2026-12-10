@@ -27,7 +27,7 @@ export default function Header() {
     // Load search data lazily, on first focus.
     function loadData() {
         if (data) return;
-        Promise.all([getBuggies({ includeLent: true }), getFeatures()])
+        Promise.all([getBuggies(), getFeatures()])
             .then(([buggies, features]) => setData({ buggies, features }))
             .catch(() => setData({ buggies: [], features: [] }));
     }

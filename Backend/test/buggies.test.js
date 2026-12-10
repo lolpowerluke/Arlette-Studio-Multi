@@ -114,3 +114,26 @@ describe('minimum price', () => {
     assert.equal((await volunteer.get('/api/settings/below-minimum-price?price=1')).status, 403);
   });
 });
+
+describe('availability', () => {
+  test('only available buggies are listed, shown to volunteers and lendable', async () => {
+    const lent = (await admin.post('/api/buggies').send(input({ name: 'Lent', status: 'uitgeleend' }))).body;
+    const free = (await admin.post('/api/buggies').send(input({ name: 'Free' }))).body;
+    const ids = (res) => res.body.map((b) => b.id);
+
+    for (const agent of [admin, volunteer]) {
+      const listed = ids(await agent.get('/api/buggies?includeLent=true&status=uitgeleend&status=beschikbaar'));
+      assert.ok(listed.includes(free.id) && !listed.includes(lent.id));
+    }
+    assert.ok(ids(await admin.get('/api/buggies?all=true')).includes(lent.id));
+    assert.ok(!ids(await volunteer.get('/api/buggies?all=true')).includes(lent.id));
+
+    assert.equal((await volunteer.get(`/api/buggies/${lent.id}`)).status, 404);
+    assert.equal((await admin.get(`/api/buggies/${lent.id}`)).status, 200);
+
+    const order = await admin.post('/api/orders').send({
+      contactName: 'Test', email: 'test@example.com', phone: '0470123456', items: [{ buggyId: lent.id }],
+    });
+    assert.equal(order.body.error.fields['items.0.buggyId'], 'Deze buggy is niet beschikbaar');
+  });
+});

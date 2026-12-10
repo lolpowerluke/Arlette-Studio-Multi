@@ -5,7 +5,7 @@ import { findBuggy } from '../models/buggies.js';
 import { addMonths, startDateError } from '../utils/dates.js';
 import { allowedMonths, rentalPrice, sumPrices } from '../constants/rental.js';
 import { readSettings } from '../models/settings.js';
-import { visibleFor } from './buggies.js';
+import { visibleFor, isLendable } from './buggies.js';
 import { contactRules } from './rentals.js';
 import { toCents } from '../utils/money.js';
 
@@ -25,6 +25,8 @@ async function checkItems(items, user) {
 
     if (!buggy || !visibleFor(user, buggy)) {
       fields[key('buggyId')] = 'Buggy niet gevonden';
+    } else if (!isLendable(buggy)) {
+      fields[key('buggyId')] = 'Deze buggy is niet beschikbaar';
     } else if (seen.has(buggy.id)) {
       fields[key('buggyId')] = 'Deze buggy staat al in je lijst';
     }

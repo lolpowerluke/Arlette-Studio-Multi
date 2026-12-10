@@ -1,7 +1,7 @@
 import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isPositiveNumber } from '../utils/validate.js';
 import {
-  BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, HIDDEN_FOR_VOLUNTEER,
+  BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, LENDABLE_STATUS,
 } from '../constants/buggy.js';
 import { findBrandByName } from '../models/brands.js';
 import { findTypeByName } from '../models/types.js';
@@ -17,8 +17,11 @@ const toList = (value) =>
 
 const parseBool = (value) => (value === 'true' ? true : value === 'false' ? false : undefined);
 
+export const isLendable = (buggy) => buggy.status === LENDABLE_STATUS;
+
+// Volunteers only ever see buggies a family can borrow right now.
 export function visibleFor(user, buggy) {
-  return user.role === 'admin' || !HIDDEN_FOR_VOLUNTEER.includes(buggy.status);
+  return user.role === 'admin' || isLendable(buggy);
 }
 
 async function getVisibleBuggy(req) {
@@ -65,11 +68,10 @@ export async function list(req, res) {
   const { q, zone } = req.query;
   let statuses = toList(req.query.status).filter((s) => BUGGY_STATUSES.includes(s));
 
-  if (!isAdmin(req)) {
-    const allowed = parseBool(req.query.includeLent)
-      ? ['beschikbaar', 'uitgeleend']
-      : ['beschikbaar'];
-    statuses = statuses.length ? statuses.filter((s) => allowed.includes(s)) : allowed;
+  // The volunteer catalogue (also when an admin views it) only lists buggies
+  // that can be lent out. Only the admin buggy list (`all=true`) sees every status.
+  if (!(isAdmin(req) && parseBool(req.query.all))) {
+    statuses = statuses.length ? statuses.filter((s) => s === LENDABLE_STATUS) : [LENDABLE_STATUS];
     if (!statuses.length) return res.json([]);
   }
 
@@ -89,7 +91,7 @@ export async function show(req, res) {
 export async function related(req, res) {
   const buggy = await getVisibleBuggy(req);
 
-  const scored = (await Buggies.listBuggies({ statuses: ['beschikbaar'] }))
+  const scored = (await Buggies.listBuggies({ statuses: [LENDABLE_STATUS] }))
     .filter((other) => other.id !== buggy.id)
     .map((other) => ({
       other,
@@ -103,10 +105,10 @@ export async function related(req, res) {
   res.json(scored.slice(0, 4).map(({ other }) => other));
 }
 
-/** "Past met": the buggies this one fits with that the user may see. */
+/** "Past met": the buggies this one fits with that can be lent out now (also for admins). */
 export async function compatible(req, res) {
   const buggy = await getVisibleBuggy(req);
-  res.json((await Buggies.findBuggies(buggy.compatibleWith)).filter((b) => visibleFor(req.user, b)));
+  res.json((await Buggies.findBuggies(buggy.compatibleWith)).filter(isLendable));
 }
 
 export async function create(req, res) {

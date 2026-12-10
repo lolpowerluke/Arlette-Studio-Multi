@@ -7,7 +7,8 @@ export interface BuggyFilters {
   status?: BuggyStatus[];      // repeatable `status` param
   features?: FeatureId[];      // sent comma separated
   zone?: string;
-  includeLent?: boolean;       // default false for vrijwilliger, ignored for admin
+  includeLent?: boolean;       // ignored by the backend: lent out buggies are never listed in the catalogue
+  all?: boolean;               // admin only: every status (admin buggy list)
   isNew?: boolean;
   // Not sent: the backend has no query params for these. Applied in the
   // browser with matchesListFilters (lib/filters).
@@ -26,6 +27,7 @@ export function getBuggies(filters: BuggyFilters = {}): Promise<Buggy[]> {
   if (filters.features?.length) params.set("features", filters.features.join(","));
   if (filters.zone) params.set("zone", filters.zone);
   if (filters.includeLent !== undefined) params.set("includeLent", String(filters.includeLent));
+  if (filters.all) params.set("all", "true");
   if (filters.isNew !== undefined) params.set("isNew", String(filters.isNew));
   const qs = params.toString();
   return api<Buggy[]>(`/api/buggies${qs ? `?${qs}` : ""}`);

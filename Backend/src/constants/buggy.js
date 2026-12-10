@@ -1,7 +1,7 @@
 export const BUGGY_STATUSES = ['beschikbaar', 'uitgeleend', 'te_herstellen', 'in_reparatie'];
 
-// Statuses a volunteer may never see
-export const HIDDEN_FOR_VOLUNTEER = ['te_herstellen', 'in_reparatie'];
+// The only status a buggy can be lent out in, and the only one volunteers see
+export const LENDABLE_STATUS = 'beschikbaar';
 
 // Seeded into buggy_types; admins manage them afterwards
 export const BUGGY_TYPES = ['plooibuggy', 'onderstel', 'draagmand', 'zitje'];

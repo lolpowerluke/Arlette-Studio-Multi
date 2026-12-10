@@ -3,7 +3,7 @@ import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isEmail, isPhone, isIsoDate } from '../utils/validate.js';
 import { findBuggy } from '../models/buggies.js';
 import { startDateError } from '../utils/dates.js';
-import { visibleFor } from './buggies.js';
+import { visibleFor, isLendable } from './buggies.js';
 
 // Contact fields shared by single rentals and orders
 export const contactRules = {
@@ -22,6 +22,7 @@ export async function create(req, res) {
 
   const buggy = await findBuggy(req.body.buggyId);
   if (!buggy || !visibleFor(req.user, buggy)) throw ApiError.notFound('Buggy niet gevonden');
+  if (!isLendable(buggy)) throw ApiError.validation({ buggyId: 'Deze buggy is niet beschikbaar' });
 
   // TODO: set buggy to uitgeleend once team confirms
   const rental = {

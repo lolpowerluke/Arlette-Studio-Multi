@@ -201,7 +201,7 @@ interface Order {
 | POST | `/api/admins` | admin | `AdminInput` | `201` `User`. 409 if `name` is taken |
 
 **`GET /api/buggies` query params** (all optional, combinable):
-`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `includeLent=true|false` ("Uitgeleende buggy's tonen?", default `false` for vrijwilliger, ignored for admin = always all) · `isNew=true|false`.
+`q` (search name/brand/model/code) · `status` (`BuggyStatus`, repeatable) · `features` (comma separated `FeatureId`, buggy must have all) · `zone` · `all=true` (admin only: every status, for the admin buggy list; otherwise only `beschikbaar` is returned, also to admins) · `isNew=true|false`.
 
 > Filter labels "Aantal kinderen", "Leeftijd en gewicht", "Onderdeel" exist in Figma but have no data model yet → **TODO: decide with designers**. Until decided, frontend shows them disabled, backend ignores them.
 

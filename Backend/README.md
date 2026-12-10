@@ -79,7 +79,7 @@ Images are saved in `UPLOAD_DIR` and served at `/api/uploads/<file>`. The API re
 
 ## Domain notes
 
-- **Buggy statuses:** `beschikbaar`, `uitgeleend`, `te_herstellen`, `in_reparatie`. Volunteers never see the last two (`HIDDEN_FOR_VOLUNTEER`).
+- **Buggy statuses:** `beschikbaar`, `uitgeleend`, `te_herstellen`, `in_reparatie`. Volunteers only see `beschikbaar` (`LENDABLE_STATUS`); only that status can be lent out, by anyone.
 - **Buggy code** (e.g. `PLBUG001`) = type prefix (first 2 letters) + brand short code + a counter per brand. It is set once when the buggy is created and printed on the passport.
 - **Brands and types** are admin-managed. Renaming one updates every buggy that uses it. You can't delete one while a buggy still uses it (409).
 - **"Past met"** (`compatibleWith`) works both ways: saving buggy A also updates buggy B.

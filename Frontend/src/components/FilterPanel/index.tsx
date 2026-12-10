@@ -37,10 +37,10 @@ interface Props {
     showRepairDetail?: boolean;
 }
 
-// Backend never returns the repair statuses to a volunteer (HIDDEN_FOR_VOLUNTEER).
+// Backend never returns the non-available statuses to a volunteer (LENDABLE_STATUS).
 const STATUSES: Record<Role, BuggyStatus[]> = {
     admin: ["beschikbaar", "uitgeleend", "te_herstellen", "in_reparatie"],
-    vrijwilliger: ["beschikbaar", "uitgeleend"],
+    vrijwilliger: ["beschikbaar"],
 };
 
 /**

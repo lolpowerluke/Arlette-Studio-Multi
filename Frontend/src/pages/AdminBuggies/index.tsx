@@ -18,11 +18,11 @@ export default function AdminBuggies() {
   const filtersKey = JSON.stringify(filters);
 
   const { data: fetched, error, loading, retry } = useApi(
-    () => getBuggies(filters),
+    () => getBuggies({ ...filters, all: true }),
     [filtersKey],
   );
   const buggies = fetched?.filter((b) => matchesListFilters(b, filters)) ?? null;
-  const { data: allBuggies, retry: retryAll } = useApi(() => getBuggies(), []);
+  const { data: allBuggies, retry: retryAll } = useApi(() => getBuggies({ all: true }), []);
 
   // Own state: the URL value is trimmed, which would eat spaces while typing.
   const [search, setSearch] = useState(filters.q ?? "");

@@ -16,7 +16,7 @@ export default function BuggyEdit() {
     () => getBuggy(buggyId),
     [buggyId],
   );
-  const { data: allBuggies } = useApi(() => getBuggies(), []);
+  const { data: allBuggies } = useApi(() => getBuggies({ all: true }), []);
 
   if (errorKind === "notFound") {
     return (
