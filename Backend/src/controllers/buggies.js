@@ -8,7 +8,6 @@ import { findTypeByName } from '../models/types.js';
 import { isFeatureIdList } from '../models/features.js';
 import * as Buggies from '../models/buggies.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
-import { renderPassport } from '../views/passport.js';
 
 const isAdmin = (req) => req.user.role === 'admin';
 
@@ -137,8 +136,4 @@ export async function removeImage(req, res) {
 
   removeImageFile(buggy.images[index]);
   res.json(await Buggies.setBuggyImages(buggy.id, buggy.images.filter((_, i) => i !== index)));
-}
-
-export async function passport(req, res) {
-  res.type('html').send(await renderPassport(await getVisibleBuggy(req)));
 }

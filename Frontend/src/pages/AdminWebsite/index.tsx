@@ -135,7 +135,7 @@ export default function AdminWebsite() {
                 onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
               />
               <FormField
-                label="Minimum prijs (€)"
+                label="Minimum prijs per dag (€)"
                 type="number"
                 min={0}
                 step="0.01"

@@ -15,7 +15,6 @@ router.put('/:id', admin, buggies.update);
 router.delete('/:id', admin, buggies.remove);
 router.get('/:id/related', buggies.related);
 router.get('/:id/compatible', buggies.compatible);
-router.get('/:id/passport', admin, buggies.passport);
 router.post('/:id/images', admin, uploadImage, buggies.addImage);
 router.delete('/:id/images/:index', admin, buggies.removeImage);
 
