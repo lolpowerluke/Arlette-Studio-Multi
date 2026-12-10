@@ -328,7 +328,7 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 - [x] "Annuleren" → confirm when the form is dirty, then go back.
 - [x] Werkplaats (`pages/Workshop`): rentals move one step at a time; inspection starts with repair and cleaning ticked ("not done"); a technieker proposes scrapping, an admin confirms, rejects or undoes it. The buggy form only offers beschikbaar / te herstellen / in reparatie; other statuses link to the werkplaats.
 - [x] Technieker: no catalogue, cart or volunteers routes; the price field is hidden (the backend leaves `pricePerDay` and `minimumPrice` out).
-- [x] `/admin/vrijwilligers` is "Overzicht Accounts" (admin only): Vrijwilligers (add, edit, delete), Admins and Techniekers (read-only, `GET /api/admins`), so the dashboard's "Alle accounts" link shows every account. Removed: `VolunteerCard`'s read-only `editable` mode (techniekers no longer see volunteers).
+- [x] `/admin/vrijwilligers` is "Overzicht Accounts" (admin only): Vrijwilligers (add, edit, delete), Admins and Techniekers (read-only, `GET /api/admins`), so the dashboard's "Alle accounts" link shows every account. A filter (Alle / Vrijwilligers / Admins / Techniekers, `?rol=`) shows one role; the dashboard's role names link to it, and the add/edit dialogs keep it ("Account aanmaken" preselects that role). Removed: `VolunteerCard`'s read-only `editable` mode (techniekers no longer see volunteers).
 - [ ] Editing or deleting admin and technieker accounts (no endpoint yet).
 - [ ] No Figma frame for the Werkplaats yet: ask the designer.
 

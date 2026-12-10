@@ -288,3 +288,8 @@
 .message {
   padding: 0.5rem 0;
 }
+
+/* A role in the Accounts card: opens the overview filtered on it */
+.roleLink {
+  color: inherit;
+}

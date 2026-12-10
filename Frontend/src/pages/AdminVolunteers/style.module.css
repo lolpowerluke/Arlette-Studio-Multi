@@ -16,3 +16,8 @@
 .list + .list {
   margin-top: 2.5rem;
 }
+
+.filter {
+  max-width: 560px;
+  margin: 0 auto 2rem;
+}

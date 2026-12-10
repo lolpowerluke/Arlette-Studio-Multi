@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { createAdmin, createVolunteer, updateVolunteer, uploadVolunteerPhoto } from "@/api";
 import type { Role, Volunteer } from "@/api/types";
 import Avatar from "@/components/Avatar";
@@ -31,8 +31,14 @@ interface Done {
  */
 export default function AccountForm({ volunteer, onSaved }: Props) {
   const navigate = useNavigate();
+  // The overview's role filter (?rol=) picks the default role and is kept when going back
+  const { search } = useLocation();
+  const filtered = new URLSearchParams(search).get("rol");
+  const overview = `${OVERVIEW}${search}`;
   const fileInput = useRef<HTMLInputElement>(null);
-  const [role, setRole] = useState<Role>("vrijwilliger");
+  const [role, setRole] = useState<Role>(
+    !volunteer && (filtered === "admin" || filtered === "technieker") ? filtered : "vrijwilliger",
+  );
   const [firstName, setFirstName] = useState(volunteer?.firstName ?? "");
   const [lastName, setLastName] = useState(volunteer?.lastName ?? "");
   const [code, setCode] = useState(volunteer?.code ?? "");
@@ -66,7 +72,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
   const close = (): void => {
     if (saving) return;
     if (!done && dirty && !window.confirm("Wijzigingen negeren?")) return;
-    void navigate(OVERVIEW);
+    void navigate(overview);
   };
 
   const changeRole = (next: Role): void => {
@@ -104,7 +110,7 @@ export default function AccountForm({ volunteer, onSaved }: Props) {
     } finally {
       onSaved(); // the details are saved even if the photo fails
     }
-    void navigate(OVERVIEW);
+    void navigate(overview);
   };
 
   const submit = async (e: SyntheticEvent): Promise<void> => {

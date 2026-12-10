@@ -92,7 +92,9 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
         <ul className={s.accounts}>
           {(Object.keys(ACCOUNT_LABELS) as Role[]).map((role) => (
             <li key={role}>
-              <span>{ACCOUNT_LABELS[role]}</span>
+              <Link className={s.roleLink} to={`/admin/vrijwilligers?rol=${role}`}>
+                {ACCOUNT_LABELS[role]}
+              </Link>
               <strong>{accounts ? accounts[role] : "–"}</strong>
             </li>
           ))}
