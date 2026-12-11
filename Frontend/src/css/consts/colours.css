@@ -115,7 +115,7 @@
     --add-tile: var(--accent-pink);
     --add-tile-hover-bg: var(--bg-raised);
     --row-card-bg: var(--accent-yellow);
-    --dashboard-tile-bg: var(--accent-yellow);
+    --dashboard-tile-bg: var(--cream);
     --dashboard-card-bg: var(--cream);
     /* buggy status tiles and the repair-list status select */
     --status-te_herstellen-bg: var(--accent-greenblue);
