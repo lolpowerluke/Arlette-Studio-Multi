@@ -19,6 +19,7 @@ import {colorLabels, colorSwatches, publicStatusLabels, statusLabels} from "@/li
 // import { getFeatures } from "@/api";
 // import FeatureCheckbox from "@/components/FeatureCheckbox";
 import SidebarFilter from "@/components/SidebarFilter";
+import { compareNl } from "@/lib/list";
 import s from "./style.module.css";
 
 interface Props {
@@ -90,7 +91,7 @@ export default function FilterPanel({
             ...(buggies ?? []).map((b) => b.brand),
             ...(filters.brands ?? []),
         ]),
-    ].sort((a, b) => a.localeCompare(b, "nl"));
+    ].sort(compareNl);
     // Only colours some buggy has (or that are selected), in the fixed order.
     const colors = COLORS.filter(
         (c) => buggies?.some((b) => b.color === c) || filters.colors?.includes(c),

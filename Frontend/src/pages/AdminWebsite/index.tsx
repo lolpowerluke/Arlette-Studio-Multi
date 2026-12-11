@@ -15,6 +15,7 @@ import InfoTip from "@/components/InfoTip";
 import Modal from "@/components/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
 import { errorMessage } from "@/lib/errors";
 import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
@@ -103,18 +104,8 @@ export default function AdminWebsite() {
 
   // Sync local form state when the server data arrives (state adjustment
   // during render, per react.dev/learn/you-might-not-need-an-effect).
-  const [prevLoaded, setPrevLoaded] = useState<{ settings: Settings | null; theme: Theme | null }>({
-    settings: null,
-    theme: null,
-  });
-  if (loadedSettings !== prevLoaded.settings) {
-    setPrevLoaded((p) => ({ ...p, settings: loadedSettings }));
-    if (loadedSettings) setSettings(loadedSettings);
-  }
-  if (loadedTheme !== prevLoaded.theme) {
-    setPrevLoaded((p) => ({ ...p, theme: loadedTheme }));
-    if (loadedTheme) setTheme(loadedTheme);
-  }
+  useOnChange(loadedSettings, (next) => next && setSettings(next));
+  useOnChange(loadedTheme, (next) => next && setTheme(next));
 
   // Buggies that saving would raise to the new minimum
   const pendingMinimum = settings?.minimumPrice ?? 0;

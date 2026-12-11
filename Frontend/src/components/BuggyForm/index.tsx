@@ -32,6 +32,7 @@ import { useApi } from "@/hooks/useApi";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
+import { byName, compareNl } from "@/lib/list";
 import { matchesBuggyText } from "@/lib/search";
 import {
   colorLabels,
@@ -153,9 +154,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   };
 
   // Brand dropdown: the admin-managed list (+ brands added here, + the current value).
-  const brands = [...new Set([...(brandList ?? []).map((b) => b.name), ...addedBrands])].sort(
-    (a, b) => a.localeCompare(b, "nl"),
-  );
+  const brands = [...new Set([...(brandList ?? []).map((b) => b.name), ...addedBrands])].sort(compareNl);
   if (input.brand && !brands.includes(input.brand)) brands.unshift(input.brand);
 
   // Type dropdown: the admin-managed list (GET /api/buggy-types), + the current value.
@@ -180,7 +179,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
     : [...WEIGHT_OPTIONS, input.maxWeightKg].sort((a, b) => a - b);
   const others = allBuggies
     .filter((b) => b.id !== buggy?.id)
-    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+    .sort(byName);
   // Ticked buggies stay listed while searching, so a search never hides what is selected.
   const shownOthers = others.filter(
     (b) => input.compatibleWith.includes(b.id) || matchesBuggyText(b, compatibleQuery),

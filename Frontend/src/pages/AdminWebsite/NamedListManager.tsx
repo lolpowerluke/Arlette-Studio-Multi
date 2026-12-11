@@ -1,5 +1,8 @@
 import { useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
+import { useRun } from "@/hooks/useRun";
+import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -63,15 +66,9 @@ export default function NamedListManager<T extends Item>({
   const [newName, setNewName] = useState("");
   const [newShort, setNewShort] = useState("");
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const [prevLoaded, setPrevLoaded] = useState<T[] | null>(null);
-  if (loaded !== prevLoaded) {
-    setPrevLoaded(loaded);
-    setItems(loaded);
-  }
+  useOnChange(loaded, setItems);
 
-  const sorted = (list: T[]) => [...list].sort((a, b) => a.name.localeCompare(b.name, "nl"));
   const shortOf = (value: string): Pick<NamedInput, "short"> =>
     code?.editable && value.trim() ? { short: value.trim() } : {};
 
@@ -86,21 +83,16 @@ export default function NamedListManager<T extends Item>({
   const addProblem = codeProblem(newShort);
   const editProblem = editing ? codeProblem(editing.short, editing.id) : null;
 
-  const run = async (action: () => Promise<void>): Promise<void> => {
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      const fields = errorFields(err);
-      setError(fields?.name ?? fields?.short ?? errorMessage(err));
-    }
-  };
+  const { run, error } = useRun((err) => {
+    const fields = errorFields(err);
+    return fields?.name ?? fields?.short ?? errorMessage(err);
+  });
 
   const add = (e: SyntheticEvent): void => {
     e.preventDefault();
     void run(async () => {
       const created = await create({ name: newName, ...shortOf(newShort) });
-      setItems((prev) => sorted([...(prev ?? []), created]));
+      setItems((prev) => sortByName([...(prev ?? []), created]));
       setNewName("");
       setNewShort("");
     });
@@ -110,7 +102,7 @@ export default function NamedListManager<T extends Item>({
     if (!editing || editProblem) return;
     void run(async () => {
       const updated = await update(editing.id, { name: editing.name, ...shortOf(editing.short) });
-      setItems((prev) => sorted((prev ?? []).map((item) => (item.id === updated.id ? updated : item))));
+      setItems((prev) => sortByName(replaceById(prev ?? [], updated)));
       setEditing(null);
     });
   };
@@ -119,7 +111,7 @@ export default function NamedListManager<T extends Item>({
     if (!window.confirm(`${noun.charAt(0).toUpperCase() + noun.slice(1)} "${item.name}" verwijderen?`)) return;
     void run(async () => {
       await remove(item.id);
-      setItems((prev) => (prev ?? []).filter((other) => other.id !== item.id));
+      setItems((prev) => removeById(prev ?? [], item.id));
     });
   };
 

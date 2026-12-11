@@ -11,6 +11,9 @@ import {
 } from "@/api";
 import type { Feature, FeatureCategory } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
+import { useRun } from "@/hooks/useRun";
+import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -18,7 +21,6 @@ type Editing =
   | { kind: "category"; id: number; name: string }
   | { kind: "feature"; id: number; categoryId: number; label: string; info: string };
 
-const byName = (a: FeatureCategory, b: FeatureCategory) => a.name.localeCompare(b.name, "nl");
 
 /**
  * "Kenmerken": feature categories and their features. The same features are the
@@ -34,26 +36,17 @@ export default function FeatureManager() {
   const [newCategory, setNewCategory] = useState("");
   const [newFeature, setNewFeature] = useState<Record<number, { label: string; info: string }>>({});
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const [prevLoaded, setPrevLoaded] = useState<typeof loaded>(null);
-  if (loaded !== prevLoaded) {
-    setPrevLoaded(loaded);
-    if (loaded) {
-      setCategories([...loaded[0]].sort(byName));
-      setFeatures(loaded[1]);
-    }
-  }
+  useOnChange(loaded, (next) => {
+    if (!next) return;
+    setCategories(sortByName(next[0]));
+    setFeatures(next[1]);
+  });
 
-  const run = async (action: () => Promise<void>): Promise<void> => {
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      const fields = errorFields(err);
-      setError(fields?.name ?? fields?.label ?? fields?.info ?? errorMessage(err));
-    }
-  };
+  const { run, error } = useRun((err) => {
+    const fields = errorFields(err);
+    return fields?.name ?? fields?.label ?? fields?.info ?? errorMessage(err);
+  });
 
   /** featureCount follows the local list, so "Verwijderen" enables as soon as a category is empty. */
   const countIn = (categoryId: number, list: Feature[]) => list.filter((f) => f.categoryId === categoryId).length;
@@ -66,7 +59,7 @@ export default function FeatureManager() {
     e.preventDefault();
     void run(async () => {
       const created = await createFeatureCategory(newCategory);
-      setCategories((prev) => [...(prev ?? []), created].sort(byName));
+      setCategories((prev) => sortByName([...(prev ?? []), created]));
       setNewCategory("");
     });
   };
@@ -87,7 +80,7 @@ export default function FeatureManager() {
     void run(async () => {
       if (editing.kind === "category") {
         const updated = await renameFeatureCategory(editing.id, editing.name);
-        setCategories((prev) => (prev ?? []).map((c) => (c.id === updated.id ? updated : c)).sort(byName));
+        setCategories((prev) => sortByName(replaceById(prev ?? [], updated)));
         setFeatures((prev) => prev.map((f) => (f.categoryId === updated.id ? { ...f, category: updated.name } : f)));
       } else {
         const updated = await updateFeature(editing.id, {
@@ -95,7 +88,7 @@ export default function FeatureManager() {
           label: editing.label,
           info: editing.info,
         });
-        setFeatureList(features.map((f) => (f.id === updated.id ? updated : f)));
+        setFeatureList(replaceById(features, updated));
       }
       setEditing(null);
     });
@@ -105,7 +98,7 @@ export default function FeatureManager() {
     if (!window.confirm(`Categorie "${category.name}" verwijderen?`)) return;
     void run(async () => {
       await deleteFeatureCategory(category.id);
-      setCategories((prev) => (prev ?? []).filter((c) => c.id !== category.id));
+      setCategories((prev) => removeById(prev ?? [], category.id));
     });
   };
 
@@ -114,7 +107,7 @@ export default function FeatureManager() {
     if (!window.confirm(`Kenmerk "${feature.label}" verwijderen?${used}`)) return;
     void run(async () => {
       await deleteFeature(feature.id);
-      setFeatureList(features.filter((f) => f.id !== feature.id));
+      setFeatureList(removeById(features, feature.id));
     });
   };
 

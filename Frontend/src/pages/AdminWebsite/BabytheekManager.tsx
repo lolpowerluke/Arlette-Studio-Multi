@@ -2,6 +2,9 @@ import { useState, type SyntheticEvent } from "react";
 import { createBabytheek, deleteBabytheek, getBabytheken, updateBabytheek } from "@/api";
 import type { Babytheek, BabytheekInput } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
+import { useRun } from "@/hooks/useRun";
+import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
@@ -18,32 +21,21 @@ export default function BabytheekManager() {
   const [list, setList] = useState<Babytheek[] | null>(null);
   const [draft, setDraft] = useState<BabytheekInput>(EMPTY);
   const [editing, setEditing] = useState<Babytheek | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const [prevLoaded, setPrevLoaded] = useState<Babytheek[] | null>(null);
-  if (loaded !== prevLoaded) {
-    setPrevLoaded(loaded);
-    setList(loaded);
-  }
+  useOnChange(loaded, setList);
 
-  const sorted = (items: Babytheek[]) => [...items].sort((a, b) => a.name.localeCompare(b.name, "nl"));
   const complete = (b: BabytheekInput) => b.name.trim() !== "" && b.email.trim() !== "";
 
-  const run = async (action: () => Promise<void>): Promise<void> => {
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      const fields = errorFields(err);
-      setError(fields ? Object.values(fields).join(" ") : errorMessage(err));
-    }
-  };
+  const { run, error } = useRun((err) => {
+    const fields = errorFields(err);
+    return fields ? Object.values(fields).join(" ") : errorMessage(err);
+  });
 
   const add = (e: SyntheticEvent): void => {
     e.preventDefault();
     void run(async () => {
       const created = await createBabytheek(draft);
-      setList((prev) => sorted([...(prev ?? []), created]));
+      setList((prev) => sortByName([...(prev ?? []), created]));
       setDraft(EMPTY);
     });
   };
@@ -54,7 +46,7 @@ export default function BabytheekManager() {
     void run(async () => {
       const { id, ...input } = editing;
       const updated = await updateBabytheek(id, input);
-      setList((prev) => sorted((prev ?? []).map((b) => (b.id === updated.id ? updated : b))));
+      setList((prev) => sortByName(replaceById(prev ?? [], updated)));
       setEditing(null);
     });
   };
@@ -63,7 +55,7 @@ export default function BabytheekManager() {
     if (!window.confirm(`Babytheek "${babytheek.name}" verwijderen? Haar vrijwilligers krijgen dan geen babytheek meer.`)) return;
     void run(async () => {
       await deleteBabytheek(babytheek.id);
-      setList((prev) => (prev ?? []).filter((b) => b.id !== babytheek.id));
+      setList((prev) => removeById(prev ?? [], babytheek.id));
     });
   };
 

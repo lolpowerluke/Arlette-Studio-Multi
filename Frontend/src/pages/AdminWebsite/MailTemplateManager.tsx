@@ -2,6 +2,7 @@ import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { getMailTemplates, resetMailTemplate, updateMailTemplate } from "@/api";
 import type { MailTemplate } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./MailTemplateManager.module.css";
 import page from "./style.module.css";
@@ -20,11 +21,7 @@ export default function MailTemplateManager() {
   const { data: loaded, error: loadError } = useApi(getMailTemplates, []);
   const [list, setList] = useState<MailTemplate[] | null>(null);
 
-  const [prevLoaded, setPrevLoaded] = useState<MailTemplate[] | null>(null);
-  if (loaded !== prevLoaded) {
-    setPrevLoaded(loaded);
-    setList(loaded);
-  }
+  useOnChange(loaded, setList);
 
   const replace = (updated: MailTemplate): void =>
     setList((prev) => (prev ?? []).map((t) => (t.key === updated.key ? updated : t)));

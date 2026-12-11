@@ -2,6 +2,8 @@ import { useRef, useState, type SyntheticEvent } from "react";
 import { getBuggyTypes, updateBuggyTypeChecklist } from "@/api";
 import type { BuggyTypeEntry } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
+import { useOnChange } from "@/hooks/useOnChange";
+import { sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./ChecklistEditor.module.css";
 
@@ -39,7 +41,6 @@ const isDirty = (draft: Draft | null, type: BuggyTypeEntry | undefined): boolean
     draft.rows.length !== type.parts.length ||
     draft.rows.some((row, i) => row.text !== type.parts[i]));
 
-const byName = (a: BuggyTypeEntry, b: BuggyTypeEntry) => a.name.localeCompare(b.name, "nl");
 
 /**
  * "Checklist paspoort": the subtitle and the rows of the printed buggy passport,
@@ -60,16 +61,13 @@ export default function ChecklistEditor() {
   const dirty = isDirty(draft, current);
 
   // (Re)loaded list: keep the chosen type and any unsaved edits, else start at the first type.
-  const [prevLoaded, setPrevLoaded] = useState<BuggyTypeEntry[] | null>(null);
-  if (loaded !== prevLoaded) {
-    setPrevLoaded(loaded);
-    if (loaded) {
-      const list = [...loaded].sort(byName);
-      setTypes(list);
-      const still = list.find((t) => t.id === draft?.typeId);
-      if (!dirty || !still) setDraft(still ? draftOf(still) : list[0] ? draftOf(list[0]) : null);
-    }
-  }
+  useOnChange(loaded, (next) => {
+    if (!next) return;
+    const list = sortByName(next);
+    setTypes(list);
+    const still = list.find((t) => t.id === draft?.typeId);
+    if (!dirty || !still) setDraft(still ? draftOf(still) : list[0] ? draftOf(list[0]) : null);
+  });
 
   const resetMessages = () => {
     setErrors({});
