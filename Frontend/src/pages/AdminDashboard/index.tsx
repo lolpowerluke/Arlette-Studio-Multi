@@ -10,23 +10,13 @@ import { formatEuros } from "@/lib/format";
 import { statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
-const TILES: { status: BuggyStatus; text: string }[] = [
-  { status: "te_herstellen", text: "wachten op een technieker" },
-  { status: "in_reparatie", text: "momenteel in de werkplaats" },
-  { status: "beschikbaar", text: "klaar om uit te lenen" },
-  { status: "uitgeleend", text: "bij een gezin" },
-];
+const TILES: BuggyStatus[] = ["te_herstellen", "in_reparatie", "beschikbaar", "uitgeleend"];
 
 const REPAIR: BuggyStatus[] = ["te_herstellen", "in_reparatie"];
 /** What the repair list's select can switch to; "uitgeleend" only comes from rentals. */
 const SELECTABLE: BuggyStatus[] = ["te_herstellen", "in_reparatie", "beschikbaar"];
 
 type Filter = "open" | BuggyStatus;
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "open", label: "Open" },
-  { value: "te_herstellen", label: "Te herstellen" },
-  { value: "in_reparatie", label: "In reparatie" },
-];
 
 const ACCOUNT_LABELS: Record<Role, string> = {
   admin: "Admins",
@@ -45,6 +35,7 @@ export default function AdminDashboard() {
       <Container>
         <div className={s.heading}>
           <h1>Welkom{user ? `, ${user.firstName}` : ""}</h1>
+          <p>Hieronder vind je een overzicht van alles wat je moet weten als {isAdmin ? "admin" : "technieker"}.</p>
           {/* A technieker has no prices, so no catalogue */}
           {isAdmin && (
             <Link className="btn" to="/catalogus">
@@ -53,30 +44,16 @@ export default function AdminDashboard() {
           )}
         </div>
 
-        <div className={s.layout}>
-          <div className={s.main}>
-            <div className={s.cards}>
-              <WorkshopCard buggies={stats.data?.buggies} />
-              {isAdmin ? <AdminCards accounts={stats.data?.accounts} /> : <TechniekerCards />}
-            </div>
-            <RepairList onChange={stats.retry} />
-          </div>
-
-          <aside className={s.tiles} aria-label="Buggy's per status">
-            {stats.error && (
-              <p className={s.message} role="alert">
-                {stats.error}
-              </p>
-            )}
-            {TILES.map(({ status, text }) => (
-              <section key={status} className={`${s.tile} ${s[status]}`}>
-                <h2>{statusLabels[status]}</h2>
-                <p className={s.count}>{stats.data ? stats.data.buggies[status] : "–"}</p>
-                <p>{text}</p>
-              </section>
-            ))}
-          </aside>
+        <div className={s.cards}>
+          <WorkshopCard buggies={stats.data?.buggies} />
+          {isAdmin ? <AdminCards accounts={stats.data?.accounts} /> : <TechniekerCards />}
         </div>
+
+        <RepairList
+          onChange={stats.retry}
+          counts={stats.data?.buggies}
+          countsError={stats.error}
+        />
       </Container>
     </main>
   );
@@ -142,7 +119,7 @@ function WorkshopCard({ buggies }: { buggies?: Record<BuggyStatus, number> }) {
     ["af_te_schrijven", "voorgesteld om af te schrijven"],
   ];
   return (
-    <section className={`${s.card} ${s.highlight}`}>
+    <section className={`${s.card}`}>
       <h2>Werkplaats</h2>
       <ul className={s.accounts}>
         {waiting.map(([status, text]) => (
@@ -194,7 +171,15 @@ function TechniekerCards() {
 }
 
 /** Buggies waiting for or in repair; the status select saves right away. */
-function RepairList({ onChange }: { onChange: () => void }) {
+function RepairList({
+  onChange,
+  counts,
+  countsError,
+}: {
+  onChange: () => void;
+  counts?: Record<BuggyStatus, number>;
+  countsError: string | null;
+}) {
   const { data, error, loading } = useApi(() => getBuggies({ all: true, status: REPAIR }), []);
   // Local copy so a buggy set to "beschikbaar" can leave the open list without a refetch
   const [changed, setChanged] = useState<Record<number, Buggy>>({});
@@ -218,81 +203,83 @@ function RepairList({ onChange }: { onChange: () => void }) {
 
   return (
     <section className={s.repair}>
-      <div className={s.repairHead}>
-        <h2>Buggy&rsquo;s in herstelling</h2>
-        <div className={s.filters} role="group" aria-label="Filter">
-          {FILTERS.map((f) => (
+      <h2>Overview Buggy&rsquo;s</h2>
+
+      {/* Repair tiles double as filter; click again for all open */}
+      <div className={s.tiles} aria-label="Buggy's per status">
+        {TILES.map((status) => {
+          const label = (
+            <>
+              <span>{statusLabels[status]}:</span>
+              <strong className={s.count}>{counts ? counts[status] : "–"}</strong>
+            </>
+          );
+          return REPAIR.includes(status) ? (
             <button
-              key={f.value}
+              key={status}
               type="button"
-              className={filter === f.value ? "btnSmall" : `btnSmall ${s.off}`}
-              aria-pressed={filter === f.value}
-              onClick={() => setFilter(f.value)}
+              className={`${s.tile} ${s[status]} ${filter === status ? s.active : ""}`}
+              aria-pressed={filter === status}
+              onClick={() => setFilter(filter === status ? "open" : status)}
             >
-              {f.label}
+              {label}
             </button>
-          ))}
-        </div>
+          ) : (
+            <div key={status} className={`${s.tile} ${s[status]}`}>
+              {label}
+            </div>
+          );
+        })}
       </div>
 
       {loading && <p className={s.message}>Laden…</p>}
-      {(error ?? saveError) && (
+      {(countsError ?? error ?? saveError) && (
         <p className={s.message} role="alert">
-          {error ?? saveError}
+          {countsError ?? error ?? saveError}
         </p>
       )}
 
       {data && (
-        <div className={s.tableWrap}>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Buggy</th>
-                <th scope="col">Locatie</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((buggy) => (
-                <tr key={buggy.id}>
-                  <td className={s.code}>{buggy.code}</td>
-                  <td>
-                    <Link to={`/admin/buggies/${buggy.id}`}>
-                      {buggy.brand} - {buggy.name}
-                    </Link>
-                  </td>
-                  <td>{buggy.zone}</td>
-                  <td>
-                    <span className={s.selectWrap}>
-                      <select
-                        className={`${s.statusSelect} ${s[buggy.status]}`}
-                        aria-label={`Status van ${buggy.name}`}
-                        value={buggy.status}
-                        onChange={(e) => void change(buggy, e.target.value as BuggyStatus)}
-                      >
-                        {SELECTABLE.map((status) => (
-                          <option key={status} value={status}>
-                            {statusLabels[status]}
-                          </option>
-                        ))}
-                      </select>
-                      <svg className={s.chevron} viewBox="0 0 12 8" aria-hidden="true">
-                        <path d="M1 1l5 5 5-5" />
-                      </svg>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {rows.length === 0 && <p className={s.message}>Niets te doen in deze lijst.</p>}
-        </div>
+        <ul className={s.rows}>
+          {rows.map((buggy) => (
+            <li key={buggy.id} className={s.row}>
+              <div>
+                <h3>Code:</h3>
+                <p className={s.code}>{buggy.code}</p>
+              </div>
+              <div>
+                <h3>Buggy:</h3>
+                <Link to={`/admin/buggies/${buggy.id}`}>
+                  {buggy.brand} {buggy.name}
+                </Link>
+              </div>
+              <div>
+                <h3>Locatie:</h3>
+                <p>{buggy.zone}</p>
+              </div>
+              <span className={s.selectWrap}>
+                <select
+                  className={`${s.statusSelect} ${s[buggy.status]}`}
+                  aria-label={`Status van ${buggy.name}`}
+                  value={buggy.status}
+                  onChange={(e) => void change(buggy, e.target.value as BuggyStatus)}
+                >
+                  {SELECTABLE.map((status) => (
+                    <option key={status} value={status}>
+                      {statusLabels[status]}
+                    </option>
+                  ))}
+                </select>
+                <svg className={s.chevron} viewBox="0 0 12 8" aria-hidden="true">
+                  <path d="M1 1l5 5 5-5" />
+                </svg>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
+      {data && rows.length === 0 && <p className={s.message}>Niets te doen in deze lijst.</p>}
 
-      <Link className={s.textLink} to="/admin/buggies">
-        Alle buggy&rsquo;s
-      </Link>
     </section>
   );
 }

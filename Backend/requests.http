@@ -147,18 +147,6 @@ Content-Type: application/json
 
 { "features": [1, 3] }
 
-### Rental request
-POST {{api}}/rentals
-Content-Type: application/json
-
-{
-  "buggyId": 1,
-  "contactName": "An Janssens",
-  "email": "an@example.com",
-  "phone": "0470 12 34 56",
-  "startDate": "2027-01-15"
-}
-
 ### Volunteers
 GET {{api}}/volunteers
 

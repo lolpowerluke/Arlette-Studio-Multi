@@ -5,25 +5,31 @@ import { toCents } from '../utils/money.js';
 import { SCRAPPED_RETENTION_DAYS } from '../constants/buggy.js';
 import { removeImageFile } from '../middleware/upload.js';
 
-const SELECT = 'SELECT * FROM buggies';
+const SELECT = `
+  SELECT b.*, t.name AS type, br.name AS brand FROM buggies b
+  JOIN buggy_types t ON t.id = b.type_id JOIN brands br ON br.id = b.brand_id
+`;
+const list = (ids) => ids.map(() => '?').join(', ');
 
-// Adds each buggy's feature ids, then serializes
+// Adds each buggy's feature and "past met" ids, then serializes
 async function withFeatures(rows) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
-  const links = await db.all(
-    `SELECT buggy_id, feature_id FROM buggy_features WHERE buggy_id IN (${ids.map(() => '?').join(', ')})
-     ORDER BY feature_id`,
-    ...ids,
+  const features = await db.all(
+    `SELECT buggy_id, feature_id FROM buggy_features WHERE buggy_id IN (${list(ids)}) ORDER BY feature_id`, ...ids,
+  );
+  const compatible = await db.all(
+    `SELECT buggy_id, other_id FROM buggy_compatibility WHERE buggy_id IN (${list(ids)}) ORDER BY other_id`, ...ids,
   );
   return rows.map((row) => serializeBuggy({
     ...row,
-    features: JSON.stringify(links.filter((l) => l.buggy_id === row.id).map((l) => l.feature_id)),
+    features: features.filter((l) => l.buggy_id === row.id).map((l) => l.feature_id),
+    compatibleWith: compatible.filter((l) => l.buggy_id === row.id).map((l) => l.other_id),
   }));
 }
 
 export async function findBuggy(id) {
-  const row = await db.get(`${SELECT} WHERE id = ?`, id);
+  const row = await db.get(`${SELECT} WHERE b.id = ?`, id);
   return row && (await withFeatures([row]))[0];
 }
 
@@ -34,34 +40,34 @@ export async function listBuggies({ q, statuses, features, zone, isNew } = {}) {
   if (q) {
     // "#12" or "12" also matches buggy id 12
     const id = /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : -1;
-    where.push('(name LIKE ? OR brand LIKE ? OR model LIKE ? OR code LIKE ? OR intake_id LIKE ? OR id = ?)');
+    where.push('(b.name LIKE ? OR br.name LIKE ? OR b.model LIKE ? OR b.code LIKE ? OR b.intake_id LIKE ? OR b.id = ?)');
     params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, id);
   }
   if (statuses?.length) {
-    where.push(`status IN (${statuses.map(() => '?').join(', ')})`);
+    where.push(`b.status IN (${list(statuses)})`);
     params.push(...statuses);
   }
   if (zone) {
-    where.push('zone = ?');
+    where.push('b.zone = ?');
     params.push(zone);
   }
   if (isNew !== undefined) {
-    where.push('is_new = ?');
+    where.push('b.is_new = ?');
     params.push(isNew ? 1 : 0);
   }
   for (const feature of features ?? []) {
-    where.push('EXISTS (SELECT 1 FROM buggy_features WHERE buggy_id = buggies.id AND feature_id = ?)');
+    where.push('EXISTS (SELECT 1 FROM buggy_features WHERE buggy_id = b.id AND feature_id = ?)');
     params.push(feature);
   }
 
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  return withFeatures(await db.all(`${SELECT} ${clause} ORDER BY created_at DESC, id DESC`, ...params));
+  return withFeatures(await db.all(`${SELECT} ${clause} ORDER BY b.created_at DESC, b.id DESC`, ...params));
 }
 
 /** Buggies listed in `ids`, in id order. */
 export async function findBuggies(ids) {
   if (!ids.length) return [];
-  return withFeatures(await db.all(`${SELECT} WHERE id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`, ...ids));
+  return withFeatures(await db.all(`${SELECT} WHERE b.id IN (${list(ids)}) ORDER BY b.id`, ...ids));
 }
 
 export async function existingIds(ids) {
@@ -78,30 +84,33 @@ async function nextCode(type, brand) {
   return buggyCode(prefix, short, n);
 }
 
+const TYPE_ID = '(SELECT id FROM buggy_types WHERE name = @type COLLATE NOCASE)';
+const BRAND_ID = '(SELECT id FROM brands WHERE name = @brand COLLATE NOCASE)';
+
 export const createBuggy = (input) => db.transaction(async () => {
   const code = await nextCode(input.type, input.brand);
   const { id } = await db.run(`
-    INSERT INTO buggies (code, intake_id, name, type, brand, model, color, seat_type, status, zone,
-      max_weight_kg, max_rental_months, compatible_with, price_per_day, description, is_new)
-    VALUES (@code, @intakeId, @name, @type, @brand, @model, @color, @seatType, @status, @zone,
-      @maxWeightKg, @maxRentalMonths, @compatibleWith, @pricePerDay, @description, @isNew)
+    INSERT INTO buggies (code, intake_id, name, type_id, brand_id, model, color, seat_type, status, zone,
+      max_weight_kg, max_rental_months, price_per_day, description, is_new)
+    VALUES (@code, @intakeId, @name, ${TYPE_ID}, ${BRAND_ID}, @model, @color, @seatType, @status, @zone,
+      @maxWeightKg, @maxRentalMonths, @pricePerDay, @description, @isNew)
   `, { ...toRow(input), code });
   await setFeatures(id, input.features);
-  await syncCompatible(id, input.compatibleWith);
+  await setCompatible(id, input.compatibleWith);
   return findBuggy(id);
 });
 
 export const updateBuggy = (id, input) => db.transaction(async () => {
   await db.run(`
-    UPDATE buggies SET intake_id = @intakeId, name = @name, type = @type, brand = @brand,
+    UPDATE buggies SET intake_id = @intakeId, name = @name, type_id = ${TYPE_ID}, brand_id = ${BRAND_ID},
       model = @model, color = @color, seat_type = @seatType, status = @status, zone = @zone,
       max_weight_kg = @maxWeightKg, max_rental_months = @maxRentalMonths,
-      compatible_with = @compatibleWith, price_per_day = @pricePerDay, description = @description,
+      price_per_day = @pricePerDay, description = @description,
       is_new = @isNew
     WHERE id = @id
   `, { ...toRow(input), id });
   await setFeatures(id, input.features);
-  await syncCompatible(id, input.compatibleWith);
+  await setCompatible(id, input.compatibleWith);
   return findBuggy(id);
 });
 
@@ -112,14 +121,11 @@ async function setFeatures(id, featureIds) {
   }
 }
 
-// "Past met" is mutual: keep every other buggy's list in step with this one's.
-async function syncCompatible(id, ids) {
-  const wanted = new Set(ids);
-  for (const other of await db.all('SELECT id, compatible_with FROM buggies WHERE id != ?', id)) {
-    const list = JSON.parse(other.compatible_with).filter((x) => x !== id);
-    if (wanted.has(other.id)) list.push(id);
-    const next = JSON.stringify(list.sort((a, b) => a - b));
-    if (next !== other.compatible_with) await db.run('UPDATE buggies SET compatible_with = ? WHERE id = ?', next, other.id);
+// "Past met" is mutual: stored in both directions
+async function setCompatible(id, ids) {
+  await db.run('DELETE FROM buggy_compatibility WHERE buggy_id = ? OR other_id = ?', id, id);
+  for (const other of new Set(ids)) {
+    await db.run('INSERT INTO buggy_compatibility (buggy_id, other_id) VALUES (?, ?), (?, ?)', id, other, other, id);
   }
 }
 
@@ -156,10 +162,10 @@ export async function setBuggyImages(id, images) {
   return findBuggy(id);
 }
 
-export const deleteBuggy = (id) => db.transaction(async () => {
-  await syncCompatible(id, []);
-  await db.run('DELETE FROM buggies WHERE id = ?', id);
-});
+// Links to features and other buggies go by ON DELETE CASCADE
+export function deleteBuggy(id) {
+  return db.run('DELETE FROM buggies WHERE id = ?', id);
+}
 
 function toRow(input) {
   return {
@@ -174,7 +180,6 @@ function toRow(input) {
     zone: input.zone.trim(),
     maxWeightKg: input.maxWeightKg,
     maxRentalMonths: input.maxRentalMonths,
-    compatibleWith: JSON.stringify([...new Set(input.compatibleWith)].sort((a, b) => a - b)),
     pricePerDay: toCents(input.pricePerDay),
     description: (input.description ?? '').trim(),
     isNew: input.isNew ? 1 : 0,

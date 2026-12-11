@@ -154,14 +154,16 @@ await db.transaction(async () => {
 
   for (const [buggy, volunteer, contact, email, phone, start, months, status] of rentals) {
     const pricePerDay = buggies[buggy][10];
-    const { days, price } = rentalPrice(pricePerDay, start, months);
+    const { price } = rentalPrice(pricePerDay, start, months);
     const returnedAt = status === 'terug' ? addMonths(start, months) : null;
+    const { id: orderId } = await db.run(`
+      INSERT INTO orders (volunteer_id, babytheek_id, contact_name, email, phone, total_price)
+      VALUES (?, (SELECT babytheek_id FROM users WHERE id = ?), ?, ?, ?, ?)
+    `, volunteerIds[volunteer], volunteerIds[volunteer], contact, email, phone, toCents(price));
     await db.run(`
-      INSERT INTO rentals (buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
-        price_per_day, days, price, status, returned_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, buggyIds[buggy], volunteerIds[volunteer], contact, email, phone, start, addMonths(start, months), months,
-    toCents(pricePerDay), days, toCents(price), status, returnedAt);
+      INSERT INTO rentals (order_id, buggy_id, start_date, months, price_per_day, price, status, returned_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `, orderId, buggyIds[buggy], start, months, toCents(pricePerDay), toCents(price), status, returnedAt);
   }
   // Repair and cleaning are not done until the inspection says so
   await db.run("UPDATE buggies SET needs_repair = 1, needs_cleaning = 1 WHERE status = 'te_inspecteren'");

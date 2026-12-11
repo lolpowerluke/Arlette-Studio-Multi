@@ -22,6 +22,11 @@ export function deleteSession(id) {
   return db.run('DELETE FROM sessions WHERE id = ?', id);
 }
 
+/** Deletes expired sessions. Returns how many. */
+export async function purgeExpiredSessions() {
+  return (await db.run('DELETE FROM sessions WHERE expires_at <= ?', new Date().toISOString())).changes;
+}
+
 /** Logs a user out everywhere, except the session in `keepId` (the one making the request). */
 export function deleteUserSessions(userId, keepId = '') {
   return db.run('DELETE FROM sessions WHERE user_id = ? AND id <> ?', userId, keepId);

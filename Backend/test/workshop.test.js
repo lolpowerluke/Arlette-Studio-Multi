@@ -4,7 +4,6 @@ import request from 'supertest';
 import { app, db } from './setup.js';
 import { earliestStartDate } from '../src/utils/dates.js';
 import { purgeScrappedBuggies } from '../src/models/buggies.js';
-import { backfill } from '../src/migrations/sqlite/18-rental-flow.js';
 
 const admin = request.agent(app);
 const tech = request.agent(app);
@@ -172,35 +171,4 @@ describe('scrapping', () => {
     assert.equal(await db.get('SELECT id FROM rentals WHERE id = ?', rentalId), undefined);
     assert.ok(await db.get('SELECT id FROM buggies WHERE id = ?', recent.id));
   });
-});
-
-test('migration backfill: ended rentals are done, running ones follow their buggy', async () => {
-  const lent = await newBuggy('Backfill lent');
-  const free = await newBuggy('Backfill free');
-  await db.run("UPDATE buggies SET status = 'uitgeleend' WHERE id = ?", lent.id);
-  const insert = (buggyId, start, end) => db.run(`
-    INSERT INTO rentals (buggy_id, contact_name, email, phone, start_date, end_date) VALUES (?, 'a', 'a@x.be', '1', ?, ?)
-  `, buggyId, start, end);
-  const { id: ended } = await insert(free.id, '2026-01-01', '2026-02-01');
-  const { id: out } = await insert(lent.id, '2026-11-01', '2027-02-01');
-  const { id: upcoming } = await insert(free.id, '2026-12-20', '2027-01-20');
-  const overdueBuggy = await newBuggy('Backfill overdue');
-  await db.run("UPDATE buggies SET status = 'uitgeleend' WHERE id = ?", overdueBuggy.id);
-  const { id: overdue } = await insert(overdueBuggy.id, '2026-08-15', '2026-11-15');
-
-  const statements = [];
-  backfill((sql, ...v) => statements.push([sql, v]), '2026-12-10');
-  // Only touch this test's rows
-  for (const [sql, v] of statements) {
-    const scoped = sql.includes('UPDATE rentals')
-      ? `${sql} AND rentals.id IN (${ended}, ${out}, ${upcoming}, ${overdue})`
-      : `${sql} AND buggies.id IN (${lent.id}, ${free.id}, ${overdueBuggy.id})`;
-    await db.run(scoped, ...v);
-  }
-
-  assert.equal(await rentalStatus(ended), 'afgerond');
-  assert.equal(await rentalStatus(out), 'opgehaald');
-  assert.equal(await rentalStatus(upcoming), 'gereserveerd');
-  assert.equal(await rentalStatus(overdue), 'opgehaald', 'overdue, still with the family');
-  assert.equal((await buggyOf(free.id)).status, 'gereserveerd');
 });

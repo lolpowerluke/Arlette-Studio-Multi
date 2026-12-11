@@ -240,7 +240,6 @@ function RentalTable({ rentals, isAdmin, busy, act }: { rentals: StaffRental[]; 
                   <Link to={`/admin/buggies/${r.buggy.id}`}>{r.buggy.name}</Link>
                   <div className={s.code}>
                     {r.buggy.code}
-                    {r.buggy.intakeId && ` · ${r.buggy.intakeId}`}
                   </div>
                 </td>
                 <td>{r.buggy.zone}</td>

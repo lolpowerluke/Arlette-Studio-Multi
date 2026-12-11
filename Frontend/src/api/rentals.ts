@@ -1,9 +1,5 @@
 import { api } from "./client";
-import type { Rental, RentalRequest, RentalStatus, StaffRental } from "./types";
-
-export function createRental(request: RentalRequest): Promise<Rental> {
-  return api<Rental>("/api/rentals", { method: "POST", json: request });
-}
+import type { RentalStatus, StaffRental } from "./types";
 
 /** Werkplaats list (admin, technieker). Default: every rental still running. */
 export function getStaffRentals(statuses: RentalStatus[] = []): Promise<StaffRental[]> {

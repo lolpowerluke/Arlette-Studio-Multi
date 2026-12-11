@@ -8,6 +8,7 @@ import db from '../config/db.js';
 import { getSetting } from '../models/settings.js';
 import { sendMail } from '../utils/mail.js';
 import { toEuros } from '../utils/money.js';
+import { rentalEnd } from '../constants/rental.js';
 
 const formatDate = (iso) => iso && new Date(`${iso}T00:00:00Z`).toLocaleDateString('nl-BE', { timeZone: 'UTC' });
 const euros = (cents) => `€ ${toEuros(cents ?? 0).toFixed(2).replace('.', ',')}`;
@@ -20,16 +21,17 @@ async function recipients(babytheekId) {
 const rentalLine = (r) =>
   `- ${r.buggy_name} (${r.buggy_code}): ${formatDate(r.start_date)}${r.end_date ? ` tot ${formatDate(r.end_date)}` : ''}`;
 
-/** Rental with its buggy and the babytheek of its order (or of its volunteer for legacy rentals). */
-export function loadRental(id) {
-  return db.get(`
+const withEnd = (row) => row && { ...row, end_date: rentalEnd(row) };
+
+/** Rental with its buggy, and the contact and babytheek of its order. */
+export async function loadRental(id) {
+  return withEnd(await db.get(`
     SELECT r.*, b.name AS buggy_name, b.code AS buggy_code,
-      COALESCE(o.babytheek_id, u.babytheek_id) AS babytheek_id
+      o.contact_name, o.email, o.phone, o.babytheek_id
     FROM rentals r
     JOIN buggies b ON b.id = r.buggy_id
-    LEFT JOIN orders o ON o.id = r.order_id
-    LEFT JOIN users u ON u.id = r.volunteer_id
-    WHERE r.id = ?`, id);
+    JOIN orders o ON o.id = r.order_id
+    WHERE r.id = ?`, id));
 }
 
 export async function orderPlaced(orderId) {
@@ -38,7 +40,7 @@ export async function orderPlaced(orderId) {
     SELECT r.*, b.name AS buggy_name, b.code AS buggy_code FROM rentals r
     JOIN buggies b ON b.id = r.buggy_id WHERE r.order_id = ? ORDER BY r.id`, orderId);
   const { babytheek, arlette } = await recipients(order.babytheek_id);
-  const lines = rentals.map(rentalLine).join('\n');
+  const lines = rentals.map(withEnd).map(rentalLine).join('\n');
 
   await sendMail({
     to: [order.email],

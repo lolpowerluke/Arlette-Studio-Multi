@@ -149,22 +149,10 @@ export interface Feature {           // a buggy feature = an option in the "Wat 
   buggyCount: number;
 }
 
-export interface RentalRequest {
-  buggyId: number;
-  contactName: string;
-  email: string;
-  phone: string;
-  startDate: string;          // YYYY-MM-DD, must be >= today + bufferDays
-}
-
 /** POST /api/login body — one of the two login forms. */
 export type LoginBody =
   | { role: StaffRole; email: string; password: string }   // admin and technieker share this login
   | { role: "vrijwilliger"; code: string };
-
-export interface Rental extends RentalRequest {
-  id: number;
-}
 
 /** gereserveerd → klaar → opgehaald → terug → afgerond, one step at a time; an admin can cancel before pickup. */
 export type RentalStatus = "gereserveerd" | "klaar" | "opgehaald" | "terug" | "afgerond" | "geannuleerd";

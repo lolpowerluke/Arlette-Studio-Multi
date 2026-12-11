@@ -3,7 +3,7 @@ import db from '../config/db.js';
 export async function listBrands() {
   const rows = await db.all(`
     SELECT brands.id, brands.name, brands.short,
-      (SELECT COUNT(*) FROM buggies WHERE buggies.brand = brands.name COLLATE NOCASE) AS buggy_count
+      (SELECT COUNT(*) FROM buggies WHERE buggies.brand_id = brands.id) AS buggy_count
     FROM brands ORDER BY name COLLATE NOCASE
   `);
   return rows.map(serializeBrand);
@@ -19,8 +19,8 @@ export function findBrandByName(name) {
   return db.get('SELECT id, name FROM brands WHERE name = ? COLLATE NOCASE', name.trim());
 }
 
-export async function brandInUse(name) {
-  return Boolean(await db.get('SELECT 1 FROM buggies WHERE brand = ? COLLATE NOCASE', name));
+export async function brandInUse(id) {
+  return Boolean(await db.get('SELECT 1 FROM buggies WHERE brand_id = ?', id));
 }
 
 /** Shorts of every brand except `exceptId`. */
@@ -34,13 +34,11 @@ export async function createBrand(name, short) {
   return (await listBrands()).find((b) => b.id === id);
 }
 
-// Renaming also renames the brand on every buggy that uses it
-export const updateBrand = (id, name, short) => db.transaction(async () => {
-  const old = await findBrand(id);
+// Buggies link by id, so they follow a rename
+export async function updateBrand(id, name, short) {
   await db.run('UPDATE brands SET name = ?, short = ? WHERE id = ?', name, short, id);
-  await db.run('UPDATE buggies SET brand = ? WHERE brand = ? COLLATE NOCASE', name, old.name);
   return (await listBrands()).find((b) => b.id === id);
-});
+}
 
 export function deleteBrand(id) {
   return db.run('DELETE FROM brands WHERE id = ?', id);
