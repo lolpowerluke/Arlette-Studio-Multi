@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { getMailTemplates, resetMailTemplate, updateMailTemplate } from "@/api";
 import type { MailTemplate } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
@@ -65,6 +65,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
 
   const dirty = subject !== template.subject || body !== template.body;
   const id = `mail-${template.key}`;
+  const bodyId = useId();
 
   /** Runs a save or reset; on success `close` folds the card, on an error it stays open. */
   const run = async (action: () => Promise<MailTemplate>, close = false): Promise<void> => {
@@ -115,13 +116,16 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   };
 
   return (
-    <details className={s.item} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>
+    <section className={`${s.item} ${open ? s.open : ""}`}>
+      <button type="button" className={s.toggle} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         <span className={s.moment}>{template.moment}</span>
         <span className={s.to}>naar {template.to.map((w) => WHO[w]).join(" + ")}</span>
         {template.custom && <span className={s.badge}>Aangepast</span>}
-      </summary>
+      </button>
 
+      {/* Stays in the DOM so it can animate (like the product page fold-outs); inert while closed */}
+      <div id={bodyId} className={s.body} inert={!open}>
+      <div>
       <form className={s.form} onSubmit={save}>
         <label htmlFor={`${id}-subject`}>Onderwerp</label>
         <input
@@ -188,6 +192,8 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
           )}
         </div>
       </form>
-    </details>
+      </div>
+      </div>
+    </section>
   );
 }

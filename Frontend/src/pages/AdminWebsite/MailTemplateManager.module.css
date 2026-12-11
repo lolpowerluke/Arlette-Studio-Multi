@@ -9,33 +9,61 @@
   border: 1px solid var(--divider);
   border-radius: 8px;
   background-color: var(--accent-yellow);
+}
 
-  summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 0.75rem;
-    padding: 0.85rem 1rem;
-    cursor: pointer;
-    list-style: none;
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
 
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    /* Closed ▸, open ▾ */
-    &::before {
-      content: "\25B8";
-      width: 1ch;
-    }
+  /* Closed ▸, open ▾ */
+  &::before {
+    content: "\25B8";
+    width: 1ch;
   }
+}
 
-  &[open] summary {
-    border-bottom: 1px solid var(--divider);
+/* Swift fold: grid rows 0fr ↔ 1fr */
+.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease-out;
+
+  > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.open {
+  .toggle {
+    border-bottom-color: var(--divider);
 
     &::before {
       content: "\25BE";
     }
+  }
+
+  .body {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .toggle {
+    transition: none;
   }
 }
 
