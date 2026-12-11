@@ -48,6 +48,9 @@
     --cta-banner-bg: var(--accent-greenblue);
     --login-bg: var(--accent-yellow);
     --related-bg: var(--accent-yellow);
+    --product-accordion-bg: var(--accent-yellow);
+    --product-accordion-txt: var(--black);
+    --product-check: var(--accent-yellow);
     /* "Zie ook" on the product page */
     --cart-icon: var(--txt-dark);
     --cart-badge-bg: var(--accent-pink);

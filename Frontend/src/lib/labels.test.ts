@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BuggyStatus, RentalStatus } from "@/api/types";
-import { formatRentalMonths, formatWeight, MANUAL_STATUSES, publicStatusLabels, typeLabel, rentalStatusLabels, statusChipClass, statusLabels } from "./labels";
+import { buggySpecs, formatRentalMonths, formatWeight, MANUAL_STATUSES, publicStatusLabels, typeLabel, rentalStatusLabels, statusChipClass, statusLabels } from "./labels";
 
 const ALL_STATUSES: BuggyStatus[] = [
   "beschikbaar",
@@ -53,5 +53,30 @@ describe("typeLabel", () => {
   it("capitalises an admin-added type instead of returning undefined", () => {
     expect(typeLabel("duobuggy")).toBe("Duobuggy");
     expect(typeLabel("")).toBe("");
+  });
+});
+
+describe("buggySpecs", () => {
+  const full = {
+    type: "onderstel", brand: "Bugaboo", model: "Fox 5", color: "grijs", seatType: "omkeerbaar",
+    maxWeightKg: 22, maxRentalMonths: 6, isNew: false,
+  } as const;
+
+  it("lists every filled-in spec", () => {
+    expect(buggySpecs(full)).toEqual([
+      ["Type", "Onderstel"],
+      ["Merk", "Bugaboo"],
+      ["Model", "Fox 5"],
+      ["Kleur", "Grijs"],
+      ["Zitje", "Zitje kan beide kanten op (omkeerbare zitting)"],
+      ["Max gewicht", "22 kg (± 4 jaar)"],
+      ["Huurtermijn", "Tot 6 maanden"],
+      ["Staat", "Pre-Loved"],
+    ]);
+  });
+
+  it("leaves out empty specs", () => {
+    const labels = buggySpecs({ ...full, model: "", color: null, seatType: null, maxWeightKg: 0 }).map(([label]) => label);
+    expect(labels).toEqual(["Type", "Merk", "Huurtermijn", "Staat"]);
   });
 });

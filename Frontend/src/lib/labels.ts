@@ -1,5 +1,5 @@
 // Dutch labels for contract enums. Single source — every screen renders these.
-import type { BuggyColor, BuggyStatus, BuggyType, RentalStatus, SeatType } from "@/api/types";
+import type { Buggy, BuggyColor, BuggyStatus, BuggyType, RentalStatus, SeatType } from "@/api/types";
 
 export const statusLabels: Record<BuggyStatus, string> = {
   beschikbaar: "Beschikbaar",
@@ -111,4 +111,22 @@ export function categoryLabel(category: string): string {
 export function formatRentalMonths(months: number): string {
   if (months === 1) return "Tot 1 maand";
   return `Tot ${months} maanden`;
+}
+
+/**
+ * Product page "Specificaties": every public spec of a buggy as [label, value].
+ * Empty specs (no model, colour, seat type, weight) are left out.
+ */
+export function buggySpecs(buggy: Pick<Buggy, "type" | "brand" | "model" | "color" | "seatType" | "maxWeightKg" | "maxRentalMonths" | "isNew">): [string, string][] {
+  const specs: [string, string | null][] = [
+    ["Type", buggy.type ? typeLabel(buggy.type) : null],
+    ["Merk", buggy.brand || null],
+    ["Model", buggy.model || null],
+    ["Kleur", buggy.color ? colorLabels[buggy.color] : null],
+    ["Zitje", buggy.seatType ? seatTypeLabels[buggy.seatType] : null],
+    ["Max gewicht", buggy.maxWeightKg > 0 ? formatWeight(buggy.maxWeightKg) : null],
+    ["Huurtermijn", buggy.maxRentalMonths > 0 ? formatRentalMonths(buggy.maxRentalMonths) : null],
+    ["Staat", buggy.isNew ? "Nieuw" : "Pre-Loved"],
+  ];
+  return specs.filter((spec): spec is [string, string] => !!spec[1]);
 }

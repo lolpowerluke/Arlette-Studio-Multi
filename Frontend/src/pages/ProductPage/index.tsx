@@ -8,12 +8,13 @@ import ErrorPage from "@/components/ErrorPage";
 import {ApiError} from "@/api/client";
 import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
+import {Accordion, Promises} from "./InfoSections";
 import {PeriodPanel} from "./RentalForm";
 import {useRentalForm} from "./useRentalForm";
 import {useApi} from "@/hooks/useApi";
 import {formatEuros} from "@/lib/format";
 import {
-    formatWeight,
+    buggySpecs,
     publicStatusLabels,
     statusChipClass,
     typeLabel,
@@ -106,38 +107,6 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                             <BuggyFrame src={buggy.images[0]} alt={buggy.name}/>
                             {buggy.images.length > 1 && <ImageAlbum images={buggy.images.slice(1)} alt={buggy.name}/>}
                         </div>
-                        <dl className={s.specs}>
-                            {/*<div>*/}
-                            {/*    <dt>Type:</dt>*/}
-                            {/*    <dd>{typeLabel(buggy.type)}</dd>*/}
-                            {/*</div>*/}
-                            {/*<div>*/}
-                            {/*    <dt>Merk:</dt>*/}
-                            {/*    <dd>{buggy.brand}</dd>*/}
-                            {/*</div>*/}
-                            {/*{buggy.model && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Model:</dt>*/}
-                            {/*        <dd>{buggy.model}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            {/*{buggy.color && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Kleur:</dt>*/}
-                            {/*        <dd>{colorLabels[buggy.color]}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            {/*{buggy.seatType && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Zitje:</dt>*/}
-                            {/*        <dd>{seatTypeLabels[buggy.seatType]}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            <div>
-                                <dt>Max gewicht:</dt>
-                                <dd>{formatWeight(buggy.maxWeightKg)}</dd>
-                            </div>
-                        </dl>
                     </section>
 
                     <section className={s.info} aria-label="Reserveer deze buggy">
@@ -153,7 +122,22 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                                 <p className={s.price}>€ {formatEuros(buggy.pricePerDay)} per dag</p>
                             )}
                         </header>
-                        {buggy.description && <p className={s.description}>{buggy.description}</p>}
+                        <Accordion title="Specificaties">
+                            <dl className={s.specs}>
+                                {buggySpecs(buggy).map(([label, value]) => (
+                                    <div key={label}>
+                                        <dt>{label}:</dt>
+                                        <dd>{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Accordion>
+                        {buggy.description && (
+                            <Accordion title="Omschrijving">
+                                <p className={s.description}>{buggy.description}</p>
+                            </Accordion>
+                        )}
+                        <Promises/>
                         <p className={s.excluded} role="note">
                             <strong>Niet inbegrepen:</strong> accessoires en adapters
                         </p>
