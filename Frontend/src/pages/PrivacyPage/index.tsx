@@ -29,7 +29,7 @@ export default function PrivacyPage() {
                 </Container>
             </header>
 
-            <main className={s.main}>
+            <main id="main" className={s.main}>
                 <Container>
                     <article className={s.article}>
                         <div className={s.back}>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
                         </p>
                         <h2>Wie is verantwoordelijk?</h2>
                         <p>
-                            {organisationLabel()}, <Fill value={organisation.address}/>, ondernemingsnummer{" "}
+                            Verantwoordelijk is {organisationLabel()}, <Fill value={organisation.address}/>, ondernemingsnummer{" "}
                             <Fill value={organisation.companyNumber}/> (<Fill value={organisation.rpr}/>). Vragen over
                             uw gegevens stuurt u naar{" "}
                             {organisation.email
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
                         <h2>Welke gegevens houden we bij?</h2>
                         <h3>Gezinnen die een buggy lenen</h3>
                         <p>
-                            Naam, e-mailadres en telefoonnummer, welke buggy en de periode van de uitleen. Een
+                            Naam, e-mailadres en telefoonnummer, welke buggy en de periode van de reservatie. Een
                             vrijwilliger
                             vult dit samen met u in. Tot de reservatie geplaatst is, staan deze gegevens ook
                             tijdelijk in
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
                         <h2>Waarvoor en op welke basis?</h2>
                         <ul>
                             <li>
-                                <strong>Uitleningen opvolgen</strong>: weten wie welke buggy heeft, wanneer die terug
+                                <strong>Reservaties opvolgen</strong>: weten wie welke buggy heeft, wanneer die terug
                                 moet en
                                 u kunnen contacteren als er iets is. Basis: de uitleenovereenkomst met u
                                 (art. 6.1.b AVG).
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
 
                         <h2>Hoe lang bewaren we ze?</h2>
                         <ul>
-                            <li>Gegevens van een uitleen: <Fill value={organisation.retention}/>.</li>
+                            <li>Gegevens van een reservatie: <Fill value={organisation.retention}/>.</li>
                             <li>Accounts van vrijwilligers en beheerders: tot een beheerder uw account verwijdert; uw
                                 foto wordt dan mee verwijderd.
                             </li>
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
                         <h2>Beveiliging</h2>
                         <p>
                             De website werkt alleen over een versleutelde verbinding, wachtwoorden worden versleuteld
-                            opgeslagen en alleen ingelogde gebruikers zien de gegevens van uitleningen.
+                            opgeslagen en alleen ingelogde gebruikers zien de gegevens van reservaties.
                         </p>
 
                         <p className={s.updated}>Laatst bijgewerkt: december 2026.</p>
