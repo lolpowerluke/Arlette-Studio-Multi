@@ -22,6 +22,7 @@ import type {
   SeatType,
 } from "@/api/types";
 import BackButton from "@/components/BackButton";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
@@ -110,6 +111,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [compatibleQuery, setCompatibleQuery] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -230,7 +232,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   };
 
   const remove = async (): Promise<void> => {
-    if (!buggy || !window.confirm(`Buggy "${buggy.name}" verwijderen?`)) return;
+    if (!buggy) return;
+    setConfirmingDelete(false);
     try {
       await deleteBuggy(buggy.id);
       navigate("/admin/buggies");
@@ -597,13 +600,21 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 </button>
               )}
               {isAdmin && mode === "edit" && buggy && (
-                <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => void remove()}>
+                <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => setConfirmingDelete(true)}>
                   Verwijderen
                 </button>
               )}
             </div>
           </div>
         </form>
+        {confirmingDelete && (
+          <ConfirmDialog
+            text="Weet u zeker dat u door wilt gaan? Deze handeling kan niet ongedaan worden gemaakt en zal dit item definitief verwijderen."
+            confirmLabel="Buggy Verwijderen"
+            onConfirm={() => void remove()}
+            onCancel={() => setConfirmingDelete(false)}
+          />
+        )}
       </Container>
     </main>
   );
