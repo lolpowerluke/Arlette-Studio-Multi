@@ -17,10 +17,25 @@
     gap: 0.5rem 0.75rem;
     padding: 0.85rem 1rem;
     cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* Closed ▸, open ▾ */
+    &::before {
+      content: "\25B8";
+      width: 1ch;
+    }
   }
 
   &[open] summary {
     border-bottom: 1px solid var(--divider);
+
+    &::before {
+      content: "\25BE";
+    }
   }
 }
 
