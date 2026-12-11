@@ -96,6 +96,11 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
 
   const save = (e: SyntheticEvent): void => {
     e.preventDefault();
+    // Nothing changed: just fold the card, no request
+    if (!dirty) {
+      setOpen(false);
+      return;
+    }
     void run(() => updateMailTemplate(template.key, { to, subject, body }), true);
   };
 
@@ -192,7 +197,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
         {saved && !dirty && <p className={page.saved}>Opgeslagen.</p>}
 
         <div className={s.actions}>
-          <button className="btn" type="submit" disabled={busy || !dirty}>
+          <button className="btn" type="submit" disabled={busy}>
             {busy ? "Bezig…" : "Opslaan"}
           </button>
           {dirty && (
