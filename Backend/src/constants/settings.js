@@ -6,4 +6,5 @@ export const SETTING_DEFAULTS = {
   maxRentalDays: 365,     // longest rental period
   minimumPrice: 0,       // in cents
   arletteEmail: '',      // gets the order, pickup and return mails; '' = none
+  minimumPriceCheckedAt: null, // 'YYYY-MM-DD' an admin last set or confirmed the minimum price; dashboard asks yearly
 };

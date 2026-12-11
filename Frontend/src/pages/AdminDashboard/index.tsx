@@ -9,6 +9,7 @@ import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
 import { formatEuros } from "@/lib/format";
 import { statusLabels } from "@/lib/labels";
+import Warnings from "./Warnings";
 import s from "./style.module.css";
 
 /** Status tiles; gereserveerd = reserved by an order. Uitgeleend is for admins only. */
@@ -48,6 +49,8 @@ export default function AdminDashboard() {
             </Link>
           )}
         </div>
+
+        <Warnings isAdmin={isAdmin} />
 
         <div className={s.cards}>
           <WorkshopCard buggies={stats.data?.buggies} />

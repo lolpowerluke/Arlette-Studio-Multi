@@ -14,6 +14,7 @@ router.get('/settings', requireAuth, admin.getSettings);
 router.get('/settings/below-minimum-price', isAdmin, admin.belowMinimumPrice);
 router.get('/settings/rentals-over-term', isAdmin, admin.rentalsOverTerm);
 router.put('/settings', isAdmin, admin.updateSettings);
+router.post('/settings/minimum-price/checked', isAdmin, admin.confirmMinimumPrice);
 router.get('/mail-templates', isAdmin, mailTemplates.list);
 router.put('/mail-templates/:key', isAdmin, mailTemplates.update);
 router.delete('/mail-templates/:key', isAdmin, mailTemplates.reset);

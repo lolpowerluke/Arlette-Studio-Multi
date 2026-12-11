@@ -40,7 +40,10 @@ export async function dashboard(req, res) {
 export async function getSettings(req, res) {
   const settings = await readSettings();
   // Prices are not for techniekers, the mail address only for the admin page
-  if (req.user.role === 'technieker') delete settings.minimumPrice;
+  if (req.user.role === 'technieker') {
+    delete settings.minimumPrice;
+    delete settings.minimumPriceCheckedAt;
+  }
   if (req.user.role !== 'admin') delete settings.arletteEmail;
   res.json(settings);
 }
@@ -58,8 +61,18 @@ export async function updateSettings(req, res) {
   await setSetting('maxRentalDays', req.body.maxRentalDays);
   if (req.body.arletteEmail !== undefined) await setSetting('arletteEmail', req.body.arletteEmail.trim());
   const cents = toCents(req.body.minimumPrice);
+  // A new minimum counts as checked
+  if (cents !== toCents((await readSettings()).minimumPrice)) await setSetting('minimumPriceCheckedAt', today());
   await setSetting('minimumPrice', cents);
   await raiseToMinimumPrice(cents);
+  res.json(await readSettings());
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** The admin confirms the minimum price is still right (yearly dashboard check). */
+export async function confirmMinimumPrice(req, res) {
+  await setSetting('minimumPriceCheckedAt', today());
   res.json(await readSettings());
 }
 

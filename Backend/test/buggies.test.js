@@ -118,6 +118,19 @@ describe('minimum price', () => {
     assert.equal((await admin.get(`/api/buggies/${buggy.id}`)).body.pricePerDay, 1.5);
   });
 
+  test('yearly check: a new minimum or a confirm sets the date, admin only', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    await db.run("DELETE FROM settings WHERE `key` = 'minimumPriceCheckedAt'");
+    assert.equal((await admin.get('/api/settings')).body.minimumPriceCheckedAt, null);
+    assert.equal((await volunteer.post('/api/settings/minimum-price/checked')).status, 403);
+    assert.equal((await admin.post('/api/settings/minimum-price/checked')).body.minimumPriceCheckedAt, today);
+
+    await db.run("DELETE FROM settings WHERE `key` = 'minimumPriceCheckedAt'");
+    await admin.put('/api/settings').send({ ...settings, minimumPrice: 0.01 });
+    assert.equal((await admin.get('/api/settings')).body.minimumPriceCheckedAt, today);
+    await admin.put('/api/settings').send({ ...settings, minimumPrice: 0 });
+  });
+
   test('check endpoint is admin only', async () => {
     assert.equal((await volunteer.get('/api/settings/below-minimum-price?price=1')).status, 403);
   });

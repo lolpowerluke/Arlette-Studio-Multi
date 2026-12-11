@@ -258,3 +258,86 @@ a.tile {
 .roleLink {
   color: inherit;
 }
+
+/* Warnings: what still needs doing, above the cards */
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.8rem 1.2rem;
+  border-left: 6px solid var(--accent-pink);
+  border-radius: 12px;
+  background-color: var(--dashboard-tile-bg);
+  line-height: 1.4;
+
+  p {
+    flex: 1;
+    min-width: 16rem;
+  }
+
+  summary {
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
+
+details.warning {
+  display: block;
+}
+
+.warningActions {
+  display: flex;
+  gap: 0.5rem;
+
+  .btnSmall,
+  :global(.btnSmall) {
+    width: auto;
+    padding: 0 1rem;
+    white-space: nowrap;
+  }
+
+  /* links styled as buttons */
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+}
+
+/* secondary action: outline only */
+.warningOff {
+  background-color: transparent;
+  color: var(--button-bg);
+}
+
+.warningError {
+  flex-basis: 100%;
+}
+
+.warningList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+
+  a {
+    color: inherit;
+    font-weight: 500;
+  }
+}
+
+.warningCode {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}

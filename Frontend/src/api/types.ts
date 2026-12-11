@@ -137,6 +137,7 @@ export interface Settings {
   maxRentalDays: number;
   minimumPrice?: number;      // "Minimum prijs 15,60"; left out for a technieker
   arletteEmail?: string;      // admin only: gets the order, pickup and return mails; "" = none
+  minimumPriceCheckedAt?: string | null; // admin only: "YYYY-MM-DD" the minimum price was last set or confirmed
 }
 
 export interface Theme {             // "Website-Kleuren", all hex "#RRGGBB"
