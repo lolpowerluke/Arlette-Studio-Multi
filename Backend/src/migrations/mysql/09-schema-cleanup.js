@@ -11,8 +11,34 @@ async function foreignKey(db, table, column) {
   return row?.name;
 }
 
+const hasColumn = async (db, table, column) => !!(await db.get(`
+  SELECT 1 AS x FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
+`, table, column));
+
+const hasIndex = async (db, table, name) => !!(await db.get(`
+  SELECT 1 AS x FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?
+`, table, name));
+
 // Same as SQLite 21-schema-cleanup. FK columns are indexed by MySQL itself.
+// MySQL DDL auto-commits, so every step is rerunnable.
 export async function up(db) {
+  if (await hasColumn(db, 'buggies', 'type')) await migrateBuggies(db);
+  if (await hasColumn(db, 'rentals', 'volunteer_id')) await migrateRentals(db);
+
+  const indexes = [
+    ['rentals', 'rentals_buggy_status', 'buggy_id, status'],
+    ['rentals', 'rentals_status', 'status'],
+    ['buggies', 'buggies_status', 'status'],
+    ['sessions', 'sessions_expires_at', 'expires_at'],
+  ];
+  for (const [table, name, cols] of indexes) {
+    if (!(await hasIndex(db, table, name))) await db.exec(`CREATE INDEX ${name} ON ${table}(${cols})`);
+  }
+}
+
+async function migrateBuggies(db) {
   const buggies = await db.all('SELECT id, type, brand, compatible_with FROM buggies');
   const { newTypes, newBrands } = missingTypesAndBrands(
     buggies, await db.all('SELECT name, prefix FROM buggy_types'), await db.all('SELECT name, short FROM brands'),
@@ -20,13 +46,23 @@ export async function up(db) {
   for (const t of newTypes) await db.run('INSERT INTO buggy_types (name, prefix) VALUES (?, ?)', t.name, t.prefix);
   for (const b of newBrands) await db.run('INSERT INTO brands (name, short) VALUES (?, ?)', b.name, b.short);
 
+  if (!(await hasColumn(db, 'buggies', 'type_id'))) {
+    await db.exec('ALTER TABLE buggies ADD COLUMN type_id INT, ADD COLUMN brand_id INT');
+  }
+  await db.exec('DROP TABLE IF EXISTS buggy_compatibility');
   await db.exec(`
-    ALTER TABLE buggies ADD COLUMN type_id INT, ADD COLUMN brand_id INT;
     UPDATE buggies JOIN buggy_types t ON t.name = buggies.type SET buggies.type_id = t.id;
     UPDATE buggies JOIN brands b ON b.name = buggies.brand SET buggies.brand_id = b.id;
-    ALTER TABLE buggies MODIFY type_id INT NOT NULL, MODIFY brand_id INT NOT NULL,
-      ADD FOREIGN KEY (type_id) REFERENCES buggy_types(id) ON DELETE RESTRICT,
-      ADD FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT;
+    ALTER TABLE buggies MODIFY type_id INT NOT NULL, MODIFY brand_id INT NOT NULL
+  `);
+  if (!(await foreignKey(db, 'buggies', 'type_id'))) {
+    await db.exec(`
+      ALTER TABLE buggies
+        ADD FOREIGN KEY (type_id) REFERENCES buggy_types(id) ON DELETE RESTRICT,
+        ADD FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT
+    `);
+  }
+  await db.exec(`
     CREATE TABLE buggy_compatibility (
       buggy_id INT NOT NULL,
       other_id INT NOT NULL,
@@ -40,7 +76,9 @@ export async function up(db) {
     await db.run('INSERT IGNORE INTO buggy_compatibility (buggy_id, other_id) VALUES (?, ?)', a, b);
   }
   await db.exec('ALTER TABLE buggies DROP COLUMN type, DROP COLUMN brand, DROP COLUMN compatible_with');
+}
 
+async function migrateRentals(db) {
   // Legacy rentals without an order get one of their own
   for (const r of await db.all('SELECT * FROM rentals WHERE order_id IS NULL')) {
     const { id } = await db.run(`
@@ -50,13 +88,10 @@ export async function up(db) {
     await db.run('UPDATE rentals SET order_id = ? WHERE id = ?', id, r.id);
   }
 
-  await db.exec(`ALTER TABLE rentals DROP FOREIGN KEY \`${await foreignKey(db, 'rentals', 'volunteer_id')}\``);
+  const fk = await foreignKey(db, 'rentals', 'volunteer_id');
+  if (fk) await db.exec(`ALTER TABLE rentals DROP FOREIGN KEY \`${fk}\``);
   await db.exec(`
     ALTER TABLE rentals DROP COLUMN volunteer_id, DROP COLUMN contact_name, DROP COLUMN email, DROP COLUMN phone,
-      DROP COLUMN end_date, DROP COLUMN days, MODIFY order_id INT NOT NULL;
-    CREATE INDEX rentals_buggy_status ON rentals(buggy_id, status);
-    CREATE INDEX rentals_status ON rentals(status);
-    CREATE INDEX buggies_status ON buggies(status);
-    CREATE INDEX sessions_expires_at ON sessions(expires_at)
+      DROP COLUMN end_date, DROP COLUMN days, MODIFY order_id INT NOT NULL
   `);
 }
