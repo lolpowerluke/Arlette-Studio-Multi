@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { BelowMinimumBuggy, Settings } from "./types";
+import type { BelowMinimumBuggy, RentalOverTerm, Settings } from "./types";
 
 export function getSettings(): Promise<Settings> {
   return api<Settings>("/api/settings");
@@ -7,6 +7,10 @@ export function getSettings(): Promise<Settings> {
 
 export function updateSettings(settings: Settings): Promise<Settings> {
   return api<Settings>("/api/settings", { method: "PUT", json: settings });
+}
+
+export function getRentalsOverTerm(days: number): Promise<RentalOverTerm[]> {
+  return api<RentalOverTerm[]>(`/api/settings/rentals-over-term?days=${days}`);
 }
 
 export function getBuggiesBelowMinimum(price: number): Promise<BelowMinimumBuggy[]> {

@@ -115,6 +115,15 @@ export type AdminInput = { role?: StaffRole; firstName: string; lastName: string
 /** PUT /api/admins/:id. password left out = unchanged; a new password or role logs the account out. */
 export type StaffAccountInput = { role: StaffRole; firstName: string; lastName: string; email: string; password?: string };
 
+/** GET /api/settings/rentals-over-term: running rental longer than a candidate max huurtermijn */
+export interface RentalOverTerm {
+  id: number;
+  contactName: string;
+  startDate: string;
+  endDate: string;
+  buggy: { id: number; code: string; name: string };
+}
+
 export interface BelowMinimumBuggy {
   id: number;
   code: string;

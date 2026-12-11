@@ -12,6 +12,7 @@ router.get('/theme', admin.getTheme);
 router.put('/theme', isAdmin, admin.updateTheme);
 router.get('/settings', requireAuth, admin.getSettings);
 router.get('/settings/below-minimum-price', isAdmin, admin.belowMinimumPrice);
+router.get('/settings/rentals-over-term', isAdmin, admin.rentalsOverTerm);
 router.put('/settings', isAdmin, admin.updateSettings);
 router.get('/mail-templates', isAdmin, mailTemplates.list);
 router.put('/mail-templates/:key', isAdmin, mailTemplates.update);

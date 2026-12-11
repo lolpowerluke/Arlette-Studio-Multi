@@ -2,12 +2,13 @@ import { useEffect, useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getBuggiesBelowMinimum,
+  getRentalsOverTerm,
   getSettings,
   getTheme,
   updateSettings,
   updateTheme,
 } from "@/api";
-import type { BelowMinimumBuggy, Settings, Theme } from "@/api/types";
+import type { BelowMinimumBuggy, RentalOverTerm, Settings, Theme } from "@/api/types";
 import PageHeading from "@/components/PageHeading";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
@@ -26,6 +27,8 @@ import FeatureManager from "./FeatureManager";
 import BabytheekManager from "./BabytheekManager";
 import MailTemplateManager from "./MailTemplateManager";
 import s from "./style.module.css";
+
+const formatDay = (iso: string): string => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE");
 
 // The seven "Website-Kleuren" (order = Figma order): name after what the colour is used for,
 // plus where it shows up. Keep in sync with THEME_VAR_MAP (ThemeProvider) and css/consts/colours.css.
@@ -120,6 +123,16 @@ export default function AdminWebsite() {
   );
   const affected = priceChanged ? (belowMinimum ?? []) : [];
 
+  // Running rentals longer than a shorter new term: they keep their period, only new orders are limited
+  const pendingTerm = settings?.maxRentalDays ?? 0;
+  const termShortened =
+    settings !== null && loadedSettings !== null && Number.isInteger(pendingTerm) && pendingTerm < loadedSettings.maxRentalDays;
+  const { data: overTerm } = useApi<RentalOverTerm[]>(
+    () => (termShortened ? getRentalsOverTerm(pendingTerm) : Promise.resolve([])),
+    [termShortened, pendingTerm],
+  );
+  const longRentals = termShortened ? (overTerm ?? []) : [];
+
   const dirty =
     (settings !== null &&
       loadedSettings !== null &&
@@ -136,7 +149,7 @@ export default function AdminWebsite() {
 
   const submit = (e: SyntheticEvent): void => {
     e.preventDefault();
-    if (affected.length) setConfirming(true);
+    if (affected.length || longRentals.length) setConfirming(true);
     else void save();
   };
 
@@ -271,7 +284,12 @@ export default function AdminWebsite() {
         )}
 
         {confirming && settings && (
-          <Modal title="Buggyprijzen Verhogen" icon={<WarningIcon />} onClose={() => setConfirming(false)}>
+          <Modal
+            title={affected.length ? "Buggyprijzen Verhogen" : "Kortere Huurtermijn"}
+            icon={<WarningIcon />}
+            onClose={() => setConfirming(false)}
+          >
+            {affected.length > 0 && (<>
             <div className={s.danger} role="alert">
               <p>
                 Let op: {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
@@ -287,12 +305,28 @@ export default function AdminWebsite() {
                 </li>
               ))}
             </ul>
+            </>)}
+            {longRentals.length > 0 && (<>
+            <div className={s.danger} role="alert">
+              <p>
+                {longRentals.length} lopende verhuur/verhuren duren langer dan de nieuwe termijn van {pendingTerm} dagen.
+                Die blijven zoals ze zijn; alleen nieuwe bestellingen worden beperkt.
+              </p>
+            </div>
+            <ul className={s.affected}>
+              {longRentals.map((r) => (
+                <li key={r.id}>
+                  {r.buggy.name} ({r.buggy.code}), {r.contactName}: {formatDay(r.startDate)} – {formatDay(r.endDate)}
+                </li>
+              ))}
+            </ul>
+            </>)}
             <div className={s.confirmActions}>
               <button className="btn btnOutline" type="button" onClick={() => setConfirming(false)}>
                 Annuleren
               </button>
               <button className="btn" type="button" onClick={() => void save()}>
-                Prijzen Verhogen en Opslaan
+                {affected.length ? "Prijzen Verhogen en Opslaan" : "Opslaan"}
               </button>
             </div>
           </Modal>

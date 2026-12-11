@@ -232,3 +232,17 @@ describe('scrapping', () => {
     assert.ok(await db.get('SELECT id FROM buggies WHERE id = ?', recent.id));
   });
 });
+
+describe('shorter max huurtermijn', () => {
+  test('lists running rentals past a candidate term, admin only; they keep their period', async () => {
+    const { rentalId } = await rentOne(); // 1 month
+    const over = await admin.get('/api/settings/rentals-over-term?days=10');
+    assert.equal(over.status, 200);
+    const own = over.body.find((r) => r.id === rentalId);
+    assert.equal(own.contactName, contact.contactName);
+    assert.ok(own.endDate > own.startDate);
+    assert.equal((await admin.get('/api/settings/rentals-over-term?days=365')).body.some((r) => r.id === rentalId), false);
+    assert.equal((await volunteer.get('/api/settings/rentals-over-term?days=10')).status, 403);
+    assert.equal((await admin.get('/api/settings/rentals-over-term?days=x')).status, 400);
+  });
+});

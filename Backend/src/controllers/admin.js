@@ -5,6 +5,11 @@ import { BUGGY_STATUSES } from '../constants/buggy.js';
 import { ROLES } from '../constants/roles.js';
 import { toCents, toEuros } from '../utils/money.js';
 import { raiseToMinimumPrice } from '../models/buggies.js';
+import { listRentals } from '../models/rentals.js';
+import { rentalEnd, rentalLength } from '../constants/rental.js';
+
+// Rentals not back yet: their period can still be too long for a new term
+const RUNNING_RENTAL_STATUSES = ['gereserveerd', 'klaar', 'opgehaald'];
 
 const THEME_KEYS = [
   'background1',
@@ -69,6 +74,24 @@ export async function belowMinimumPrice(req, res) {
     toCents(price),
   );
   res.json(rows.map((r) => ({ id: r.id, code: r.code, name: r.name, pricePerDay: toEuros(r.price_per_day) })));
+}
+
+/**
+ * Running rentals longer than a candidate "Max huurtermijn" (days). A shorter term only limits new orders:
+ * these keep their period; the admin is told before saving.
+ */
+export async function rentalsOverTerm(req, res) {
+  const days = Number(req.query.days);
+  await validate({ days }, {
+    days: (v) => !(Number.isInteger(v) && v >= 0) && 'Termijn moet een geheel getal ≥ 0 zijn',
+  });
+  const rows = await listRentals(RUNNING_RENTAL_STATUSES);
+  res.json(rows
+    .filter((r) => rentalEnd(r) && rentalLength(r.start_date, rentalEnd(r)) > days)
+    .map((r) => ({
+      id: r.id, contactName: r.contact_name, startDate: r.start_date, endDate: rentalEnd(r),
+      buggy: { id: r.buggy_id, code: r.buggy_code, name: r.buggy_name },
+    })));
 }
 
 export async function getTheme(req, res) {
