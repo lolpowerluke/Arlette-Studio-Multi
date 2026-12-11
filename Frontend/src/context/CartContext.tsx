@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 
-/** A buggy in the volunteer's list ("mijn lijst"), with its own rental period. */
+/** A buggy in the volunteer's list ("mijn winkelwagen"), with its own rental period. */
 export interface CartItem {
   buggyId: number;
   name: string;

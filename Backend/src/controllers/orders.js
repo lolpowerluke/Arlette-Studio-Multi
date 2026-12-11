@@ -13,7 +13,7 @@ import { orderPlaced } from '../services/notify.js';
 // Checks every cart item; errors are keyed "items.<i>.<field>" so the UI can mark the row
 async function checkItems(items, user) {
   if (!Array.isArray(items) || items.length === 0) {
-    throw ApiError.validation({ items: 'Je lijst is leeg' });
+    throw ApiError.validation({ items: 'Uw winkelwagen is leeg' });
   }
 
   const fields = {};
@@ -29,7 +29,7 @@ async function checkItems(items, user) {
     } else if (!isLendable(buggy)) {
       fields[key('buggyId')] = 'Deze buggy is niet beschikbaar';
     } else if (seen.has(buggy.id)) {
-      fields[key('buggyId')] = 'Deze buggy staat al in je lijst';
+      fields[key('buggyId')] = 'Deze buggy staat al in uw winkelwagen';
     }
     if (buggy) seen.add(buggy.id);
 
@@ -39,9 +39,9 @@ async function checkItems(items, user) {
     if (!dateError && buggy) {
       const months = allowedMonths(item.startDate, buggy.maxRentalMonths, maxRentalDays);
       if (!months.includes(item?.months)) {
-        fields[key('months')] = months.length
-          ? `Kies een periode van ${months[0]} tot ${months.at(-1)} maanden`
-          : 'Deze buggy kan niet zo lang uitgeleend worden';
+        fields[key('months')] = !months.length ? 'Deze buggy kan niet zo lang uitgeleend worden'
+          : months.length === 1 ? `Kies een periode van ${months[0]} ${months[0] === 1 ? 'maand' : 'maanden'}`
+          : `Kies een periode van ${months[0]} tot ${months.at(-1)} maanden`;
       }
     }
 

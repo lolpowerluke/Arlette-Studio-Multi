@@ -83,7 +83,7 @@ describe("Workshop", () => {
   });
 
   it("onderhoud ticks off what is done, and leaves out what was never needed", () => {
-    expect(render("onderhoud")).toMatch(/Herstellen<span[^>]*aria-label="gedaan"/);
+    expect(render("onderhoud")).toMatch(/Herstellen<span[^>]*>.*?\(gedaan\)/);
     data.buggies[1].repairDone = false;
     try {
       expect(render("onderhoud")).not.toContain("Herstellen");

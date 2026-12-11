@@ -28,7 +28,7 @@ export async function update(req, res) {
     else if (value.length > max) fields[name] = `Maximaal ${max} tekens`;
     else {
       const unknown = unknownPlaceholders(value, key);
-      if (unknown.length) fields[name] = `Onbekend: ${unknown.map((n) => `{${n}}`).join(', ')}`;
+      if (unknown.length) fields[name] = `Onbekende gegevens: ${unknown.map((n) => `{${n}}`).join(', ')}`;
     }
   }
   if (Object.keys(fields).length) throw ApiError.validation(fields);

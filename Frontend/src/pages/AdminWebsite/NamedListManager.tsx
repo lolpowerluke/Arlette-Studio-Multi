@@ -39,6 +39,8 @@ interface Props<T extends Item> {
   update: (id: number, input: NamedInput) => Promise<T>;
   remove: (id: number) => Promise<void>;
   code?: CodePart<T>;
+  /** Display form of a stored name (types are stored lowercase). */
+  format?: (name: string) => string;
 }
 
 interface Editing {
@@ -62,6 +64,7 @@ export default function NamedListManager<T extends Item>({
   update,
   remove,
   code,
+  format = (name) => name,
 }: Props<T>) {
   const { data: loaded, error: loadError, loading } = useApi(load, []);
   const [items, setItems] = useState<T[] | null>(null);
@@ -81,7 +84,7 @@ export default function NamedListManager<T extends Item>({
     if (!code?.editable || !short) return null;
     if (short.length !== code.maxLength) return `${code.label} moet precies ${code.maxLength} tekens zijn.`;
     const owner = items?.find((item) => item.id !== exceptId && code.read(item).toUpperCase() === short);
-    return owner ? `${code.label} ${short} is al in gebruik bij ${owner.name}. Kies een andere.` : null;
+    return owner ? `${code.label} ${short} is al in gebruik bij ${format(owner.name)}. Kies een andere.` : null;
   };
   const addProblem = codeProblem(newShort);
   const editProblem = editing ? codeProblem(editing.short, editing.id) : null;
@@ -111,7 +114,7 @@ export default function NamedListManager<T extends Item>({
   };
 
   const removeItem = async (item: T): Promise<void> => {
-    const text = `${noun.charAt(0).toUpperCase() + noun.slice(1)} "${item.name}" verwijderen?`;
+    const text = `${noun.charAt(0).toUpperCase() + noun.slice(1)} "${format(item.name)}" verwijderen?`;
     if (!(await confirm({ text, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await remove(item.id);
@@ -165,7 +168,7 @@ export default function NamedListManager<T extends Item>({
       </form>
       <ErrorText className={s.codeError} id={`${id}-new-short-error`}>{addProblem}</ErrorText>
 
-      {loading && !items && <p className={s.hint}>Laden…</p>}
+      {loading && !items && <p className={s.hint} role="status">Laden…</p>}
       {items?.length === 0 && <p className={s.hint}>{emptyText}</p>}
 
       {items && items.length > 0 && (
@@ -175,7 +178,7 @@ export default function NamedListManager<T extends Item>({
               {editing?.id === item.id ? (
                 <>
                   <input
-                    aria-label={`Nieuwe naam voor ${item.name}`}
+                    aria-label={`Nieuwe naam voor ${format(item.name)}`}
                     value={editing.name}
                     autoFocus
                     onChange={(e) => setEditing({ ...editing, name: e.target.value })}
@@ -183,11 +186,12 @@ export default function NamedListManager<T extends Item>({
                   />
                   {code?.editable && (
                     <input
-                      aria-label={`${code.label} voor ${item.name}`}
+                      aria-label={`${code.label} voor ${format(item.name)}`}
                       className={s.shortInput}
                       minLength={code.maxLength}
                       maxLength={code.maxLength}
                       aria-invalid={editProblem ? true : undefined}
+                      aria-describedby={editProblem ? `${id}-edit-short-error` : undefined}
                       value={editing.short}
                       onChange={(e) => setEditing({ ...editing, short: e.target.value.toUpperCase() })}
                       onKeyDown={keys}
@@ -199,19 +203,20 @@ export default function NamedListManager<T extends Item>({
                   <button type="button" onClick={() => setEditing(null)}>
                     Annuleren
                   </button>
-                  <ErrorText className={s.codeError}>{editProblem}</ErrorText>
+                  <ErrorText className={s.codeError} id={`${id}-edit-short-error`}>{editProblem}</ErrorText>
                 </>
               ) : (
                 <>
                   <span className={s.brandName}>
-                    {item.name}
+                    {format(item.name)}
                     {code && <span className={s.code}>{code.read(item)}</span>}
                     <small>
-                      {item.buggyCount} {item.buggyCount === 1 ? "buggy" : "buggy's"}
+                      {item.buggyCount} {item.buggyCount === 1 ? "buggy" : "buggy’s"}
                     </small>
                   </span>
                   <button
                     type="button"
+                    aria-label={`${format(item.name)} wijzigen`}
                     onClick={() => setEditing({ id: item.id, name: item.name, short: code?.read(item) ?? "" })}
                   >
                     Wijzigen
@@ -219,6 +224,7 @@ export default function NamedListManager<T extends Item>({
                   <button
                     type="button"
                     disabled={item.buggyCount > 0}
+                    aria-label={`${format(item.name)} verwijderen`}
                     title={item.buggyCount > 0 ? "Nog in gebruik" : undefined}
                     onClick={() => void removeItem(item)}
                   >

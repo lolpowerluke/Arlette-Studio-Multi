@@ -288,6 +288,10 @@
   padding: 0.25rem 0;
 }
 
+.status {
+  display: contents;
+}
+
 .saved {
   font-weight: 600;
 }

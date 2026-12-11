@@ -31,7 +31,7 @@ const COPY: Record<ErrorKind, Copy> = {
   crash: {
     tag: "Er ging iets mis",
     title: "Er ging iets mis",
-    text: "Deze pagina kon niet geladen worden. Probeer het opnieuw; uw winkelwagen blijft bewaard.",
+    text: "Deze pagina kon niet geladen worden. Probeer het opnieuw.",
   },
 };
 

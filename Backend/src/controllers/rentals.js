@@ -10,8 +10,8 @@ import { rentalStep } from '../services/notify.js';
 // Contact fields of an order
 export const contactRules = {
   contactName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
-  email: (v) => !isEmail(v) && 'Ongeldig e-mailadres',
-  phone: (v) => !isPhone(v) && 'Ongeldig telefoonnummer',
+  email: (v) => !isEmail(v?.trim?.()) && 'Ongeldig e-mailadres',
+  phone: (v) => !isPhone(v?.trim?.()) && 'Ongeldig telefoonnummer',
 };
 
 const toList = (value) => [value].flat().filter(Boolean).flatMap((v) => String(v).split(','));

@@ -47,7 +47,7 @@ export default function AdminList({
         </Link>
       )}
 
-      {loading && <p className={s.message}>Laden…</p>}
+      {loading && <p className={s.message} role="status">Laden…</p>}
       <ErrorText className={s.message}>{error}</ErrorText>
       {emptyText && <p className={s.message}>{emptyText}</p>}
       {grid ? (

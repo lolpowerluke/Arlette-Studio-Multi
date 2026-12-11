@@ -26,10 +26,13 @@ export function daysBetween(a, b) {
 export async function startDateError(value, isIsoDate) {
   const { bufferDays, maxBufferDays } = await readSettings();
   if (!isIsoDate(value)) return 'Ongeldige datum';
-  if (value < earliestStartDate(bufferDays)) {
-    return `U kunt alleen een startdatum kiezen die ${bufferDays} dagen vanaf vandaag ligt.`;
-  }
-  if (value > earliestStartDate(maxBufferDays)) {
-    return `U kunt een startdatum kiezen tot ${maxBufferDays} dagen vanaf vandaag.`;
-  }
+  const min = earliestStartDate(bufferDays);
+  const max = earliestStartDate(maxBufferDays);
+  // Same wording as the Frontend (CartPage, RentalForm)
+  if (value < min) return `Kies een startdatum vanaf ${formatDateNl(min)}`;
+  if (value > max) return `Kies een startdatum tot ${formatDateNl(max)}`;
 }
+
+// 20 nov. 2026, like Frontend/src/lib/format.ts → formatDateNl()
+const formatDateNl = (iso) => new Date(`${iso}T00:00:00Z`)
+  .toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });

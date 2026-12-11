@@ -51,3 +51,9 @@
   visibility: visible;
   opacity: 1;
 }
+
+/* Escape pressed: hidden even while hovered or focused */
+.tip.dismissed .bubble {
+  visibility: hidden;
+  opacity: 0;
+}

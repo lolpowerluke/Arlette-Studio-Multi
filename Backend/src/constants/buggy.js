@@ -37,16 +37,22 @@ export const SEAT_TYPES = ['tegen_rijrichting', 'met_rijrichting', 'omkeerbaar']
 
 // Seeded into the brands table; admins can add/rename/remove afterwards
 export const DEFAULT_BRANDS = [
-  'ABC Design', 'Bébéconfort', 'Bugaboo', 'Dreambee', 'Chic4baby', 'Chicco', 'Cybex',
-  'Ergobaby', 'Graco', 'Joolz', 'Little Dutch', 'Maxi Cosi', 'McClaren', 'Mountain buggy',
+  'ABC Design', 'Bébé Confort', 'Bugaboo', 'Dreambee', 'Chic 4 Baby', 'Chicco', 'Cybex',
+  'Ergobaby', 'Graco', 'Joolz', 'Little Dutch', 'Maxi-Cosi', 'Maclaren', 'Mountain Buggy',
   'Mutsy', 'Pericles', 'Quinny', 'Thule', 'Topmark',
+];
+
+// Old seed spelling -> official name (migrations 12/24-brand-names)
+export const BRAND_RENAMES = [
+  ['Bébéconfort', 'Bébé Confort'], ['Chic4baby', 'Chic 4 Baby'], ['Maxi Cosi', 'Maxi-Cosi'],
+  ['McClaren', 'Maclaren'], ['Mountain buggy', 'Mountain Buggy'],
 ];
 
 // Always 3 chars; others get derived ones
 export const BRAND_SHORTS = {
-  'ABC Design': 'ABC', 'Bébéconfort': 'BBC', Bugaboo: 'BUG', Dreambee: 'DRB', Chic4baby: 'C4B',
+  'ABC Design': 'ABC', 'Bébé Confort': 'BBC', Bugaboo: 'BUG', Dreambee: 'DRB', 'Chic 4 Baby': 'C4B',
   Chicco: 'CHI', Cybex: 'CYB', Ergobaby: 'ERG', Graco: 'GRA', Joolz: 'JOO', 'Little Dutch': 'LDU',
-  'Maxi Cosi': 'MCO', McClaren: 'MCL', 'Mountain buggy': 'MBU', Mutsy: 'MUT', Pericles: 'PER',
+  'Maxi-Cosi': 'MCO', Maclaren: 'MCL', 'Mountain Buggy': 'MBU', Mutsy: 'MUT', Pericles: 'PER',
   Quinny: 'QUI', Thule: 'THU', Topmark: 'TOP',
 };
 

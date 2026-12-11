@@ -127,7 +127,6 @@ a.tile {
   &:hover,
   &:focus-visible {
     border-color: var(--txt-dark);
-    outline: none;
   }
 }
 
@@ -198,7 +197,6 @@ a.tile {
   &:hover,
   &:focus-visible {
     border-color: var(--txt-dark);
-    outline: none;
   }
 
   option {

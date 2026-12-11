@@ -23,7 +23,7 @@ export default function BuggyCard({ buggy }: Props) {
         <p className={s.brand}>{buggy.brand}</p>
       </div>
       <Link className={`btn ${s.button}`} to={`/buggy/${buggy.id}`}>
-        {buggy.status === "beschikbaar" ? "Reserveer Nu" : "Bekijk"}
+        {buggy.status === "beschikbaar" ? "Reserveer nu" : "Bekijk"}
       </Link>
     </article>
   );

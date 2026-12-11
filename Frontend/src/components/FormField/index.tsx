@@ -14,9 +14,12 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
  * Label + input + field error in one, for the contract's error.fields flow.
  * The input itself is global-styled by css/input.css.
  */
-export default function FormField({ label, error, hint, id, className, ...inputProps }: Props) {
+export default function FormField({ label, error, hint, id, className, "aria-describedby": describedBy, ...inputProps }: Props) {
   const autoId = useId();
   const inputId = id ?? autoId;
+  const errorId = `${inputId}-error`;
+  // keep a caller's own description and add the error to it
+  const describedByIds = [describedBy, error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={`${s.field} ${className ?? ""}`}>
@@ -25,13 +28,13 @@ export default function FormField({ label, error, hint, id, className, ...inputP
         {hint && <InfoTip text={hint} label={label} />}
       </span>
       <input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${inputId}-error` : undefined}
         {...inputProps}
+        id={inputId}
+        aria-invalid={error ? true : inputProps["aria-invalid"]}
+        aria-describedby={describedByIds}
       />
       {error && (
-        <p className={s.fieldError} id={`${inputId}-error`} role="alert">
+        <p className={s.fieldError} id={errorId} role="alert">
           {error}
         </p>
       )}

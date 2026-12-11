@@ -37,11 +37,11 @@ export default function BuggyPassport() {
         title="Buggy niet gevonden"
         text="Deze buggy bestaat niet (meer). Misschien is hij verwijderd."
         homeTo="/admin/buggies"
-        homeLabel="Naar buggy's"
+        homeLabel="Naar buggy’s"
       />
     );
   }
-  if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy's" />;
+  if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy’s" />;
 
   if (loading || typesLoading || !buggy) {
     return (
@@ -76,7 +76,7 @@ export default function BuggyPassport() {
               <td>{buggy.model}</td>
             </tr>
             <tr>
-              <th scope="row">Vrijwilliger:</th>
+              <th scope="row">Vrijwilliger</th>
               <td />
               <th scope="row">Datum</th>
               <td />
@@ -94,14 +94,14 @@ export default function BuggyPassport() {
           </colgroup>
           <thead>
             <tr>
-              <th rowSpan={2} className={s.left}>Onderdeel</th>
-              <th colSpan={PASSPORT_GRADES.length}>Kwaliteit</th>
-              <th rowSpan={2}>Ontbreekt</th>
-              <th rowSpan={2}>n.v.t.</th>
-              <th rowSpan={2} className={s.left}>Opmerking/Todo</th>
+              <th scope="col" rowSpan={2} className={s.left}>Onderdeel</th>
+              <th scope="colgroup" colSpan={PASSPORT_GRADES.length}>Kwaliteit</th>
+              <th scope="col" rowSpan={2}>Ontbreekt</th>
+              <th scope="col" rowSpan={2}>n.v.t.</th>
+              <th scope="col" rowSpan={2} className={s.left}>Opmerking/todo</th>
             </tr>
             <tr>
-              {PASSPORT_GRADES.map((g) => <th key={g}>{g}</th>)}
+              {PASSPORT_GRADES.map((g) => <th key={g} scope="col">{g}</th>)}
             </tr>
           </thead>
           <tbody>

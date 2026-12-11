@@ -292,6 +292,11 @@
   scale: 1;
 }
 
+/* Live region around .added: no box of its own, so no extra gap while empty */
+.addedRegion {
+  display: contents;
+}
+
 .added {
   text-align: center;
   font-size: 0.9rem;

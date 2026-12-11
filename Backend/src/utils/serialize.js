@@ -1,12 +1,6 @@
 import { toEuros } from './money.js';
 import { rentalEnd } from '../constants/rental.js';
 import { daysBetween } from './dates.js';
-const toCamelKey = (key) => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-
-export function toCamel(row) {
-  if (!row) return row;
-  return Object.fromEntries(Object.entries(row).map(([k, v]) => [toCamelKey(k), v]));
-}
 
 export function serializeUser(row) {
   return { id: row.id, role: row.role, firstName: row.first_name, lastName: row.last_name };

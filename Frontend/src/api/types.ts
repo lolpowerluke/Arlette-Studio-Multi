@@ -51,7 +51,7 @@ export interface Buggy {
   pricePerDay?: number;       // euro per dag; left out for a technieker
   description: string;        // free text, "" = none
   images: string[];           // absolute-path URLs, e.g. "/api/uploads/abc.jpg"; [] = no image yet
-  isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
+  isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-loved"
   needsRepair: boolean;       // werkplaats: repair still to do
   needsCleaning: boolean;     // werkplaats: cleaning still to do
   repairDone: boolean;        // werkplaats: repair done in onderhoud (false if never needed)
@@ -238,7 +238,7 @@ export interface OrderRequest {
 export interface OrderItem extends OrderItemRequest {
   rentalId: number;
   endDate: string;            // startDate + months (computed by the backend)
-  pricePerDay: number;        // euro, the buggy's price when the order was placed
+  pricePerDay: number;        // euro, the buggy’s price when the order was placed
   days: number;               // startDate..endDate
   price: number;              // euro, calculated and stored by the backend (same formula as lib/rental.ts)
 }

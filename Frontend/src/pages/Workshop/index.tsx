@@ -1,4 +1,4 @@
-import {useState, type FormEvent, type ReactNode} from "react";
+import {useState, type FormEvent, type KeyboardEvent, type ReactNode} from "react";
 import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import {
     finishMaintenance,
@@ -21,7 +21,7 @@ import {useApi} from "@/hooks/useApi";
 import { useConfirm } from "@/hooks/useConfirm";
 import {errorMessage} from "@/lib/errors";
 import {deletedOn, SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
-import { formatPhone } from "@/lib/format";
+import { formatPhone, todayIso } from "@/lib/format";
 import {matchesRental} from "./search";
 import s from "./style.module.css";
 
@@ -52,7 +52,6 @@ const DEFAULT_TAB: TabId = "reservaties";
 
 const formatDate = (iso: string | null): string =>
     iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
-const today = (): string => new Date().toISOString().slice(0, 10);
 
 /**
  * Werkplaats (admin, technieker): every step between an order and the buggy being lendable again.
@@ -103,10 +102,23 @@ export default function Workshop() {
     const count = (t: Tab) => (t.rental ? rentalsIn(t.rental).length : buggiesIn(t.buggies ?? []).length);
 
     const loading = rentals.loading || buggies.loading;
+
+    // Tab pattern: one tab stop, arrows/Home/End move between the tabs and open them
+    const openTab = (id: TabId) => setParams({tab: id}, {replace: true});
+    const tabKeys = (e: KeyboardEvent<HTMLButtonElement>) => {
+        const i = tabs.findIndex((t) => t.id === tab.id);
+        const moves: Record<string, number> = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1};
+        const to = moves[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        openTab(next.id);
+        document.getElementById(`werkplaats-tab-${next.id}`)?.focus();
+    };
     const error = rentals.error ?? buggies.error ?? actionError;
 
     return (
-        <main>
+        <div>
             {dialog}
             <Container>
                 <PageHeading title="Werkplaats" backTo="/admin">
@@ -120,8 +132,12 @@ export default function Workshop() {
                             type="button"
                             role="tab"
                             aria-selected={t.id === tab.id}
+                            id={`werkplaats-tab-${t.id}`}
+                            aria-controls="werkplaats-panel"
+                            tabIndex={t.id === tab.id ? 0 : -1}
                             className={t.id === tab.id ? "btnSmall" : `btnSmall ${s.off}`}
-                            onClick={() => setParams({tab: t.id}, {replace: true})}
+                            onClick={() => openTab(t.id)}
+                            onKeyDown={tabKeys}
                         >
                             {t.label} <span className={s.count}>{count(t)}</span>
                         </button>
@@ -139,8 +155,8 @@ export default function Workshop() {
                     />
                 )}
 
-                <section className={s.panel} role="tabpanel" aria-label={tab.label}>
-                    {loading && <p className={s.message}>Laden…</p>}
+                <section className={s.panel} id="werkplaats-panel" role="tabpanel" aria-labelledby={`werkplaats-tab-${tab.id}`}>
+                    {loading && <p className={s.message} role="status">Laden…</p>}
                     <ErrorText className={s.message}>{error}</ErrorText>
 
                     {tab.rental && rentals.data && (
@@ -150,20 +166,20 @@ export default function Workshop() {
                             isAdmin={isAdmin} busy={busy} act={act}/>
                     )}
                     {tab.id === "intake" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["intake"])} detail="Todo" extra="Paspoort"
-                                    empty="Geen nieuwe buggy's in intake.">
+                        <BuggyTable buggies={buggiesIn(["intake"])} detail="Te doen" extra="Paspoort"
+                                    empty="Geen nieuwe buggy’s in intake.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "inspectie" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Todo" extra="Paspoort"
-                                    empty="Geen buggy's in inspectie.">
+                        <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Te doen" extra="Paspoort"
+                                    empty="Geen buggy’s in inspectie.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "onderhoud" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Todo" extra="Paspoort"
-                                    empty="Geen buggy's in onderhoud.">
+                        <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Te doen" extra="Paspoort"
+                                    empty="Geen buggy’s in onderhoud.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} extra={<PassportButton buggy={b}/>} detail={
                                     <>
@@ -209,7 +225,7 @@ export default function Workshop() {
                     )}
                     {tab.id === "buitengebruik" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["af_te_schrijven"])} detail="Reden"
-                                    empty="Geen buggy's buiten gebruik.">
+                                    empty="Geen buggy’s buiten gebruik.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} detail={
                                     <span className={s.reason}>{b.scrapReason ?? "–"}</span>
@@ -240,7 +256,7 @@ export default function Workshop() {
                     )}
                     {tab.id === "afgeschreven" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["afgeschreven"])} detail="Verwijderd op"
-                                    empty="Geen afgeschreven buggy's.">
+                                    empty="Geen afgeschreven buggy’s.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} detail={b.scrappedAt ? deletedOn(b.scrappedAt) : "–"}>
                                     <button className={`btnSmall ${s.off}`} disabled={busy}
@@ -266,7 +282,7 @@ export default function Workshop() {
                     />
                 )}
             </Container>
-        </main>
+        </div>
     );
 }
 
@@ -357,7 +373,7 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                 <tbody>
                 {rentals.map((r) => {
                     const next = NEXT_STEP[r.status];
-                    const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < today();
+                    const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < todayIso();
                     return (
                         <tr key={r.id}>
                             <td>
@@ -383,6 +399,7 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                                 <div className={s.actions}>
                                     {next && (
                                         <button className="btnSmall" disabled={busy}
+                                                aria-label={`${next.label}: ${r.buggy.name}`}
                                                 onClick={() => void act(() => setRentalStatus(r.id, next.status))}>
                                             {next.label}
                                         </button>
@@ -391,9 +408,10 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                                         <button
                                             className={`btnSmall ${s.off}`}
                                             disabled={busy}
+                                            aria-label={`Annuleren: reservatie van ${r.buggy.name}`}
                                             onClick={async () => {
-                                                const text = `Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`;
-                                                if (await confirm({text, confirmLabel: "Verhuur annuleren"})) {
+                                                const text = `Reservatie van "${r.buggy.name}" voor ${r.contactName} annuleren?`;
+                                                if (await confirm({text, confirmLabel: "Reservatie annuleren"})) {
                                                     void act(() => setRentalStatus(r.id, "geannuleerd"));
                                                 }
                                             }}
@@ -472,13 +490,19 @@ function PassportButton({buggy}: { buggy: Buggy }) {
     const navigate = useNavigate();
     return (
         <button className={`btnSmall ${s.off} ${s.passport}`} type="button"
+                aria-label={`Paspoort: ${buggy.name}`}
                 onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}>
             Paspoort
         </button>
     );
 }
 
-const Done = () => <span className={s.done} aria-label="gedaan"> ✓</span>;
+const Done = () => (
+    <span className={s.done}>
+        <span aria-hidden="true"> ✓</span>
+        <span className="visuallyHidden"> (gedaan)</span>
+    </span>
+);
 
 /** Repair and cleaning start ticked (todo); untick what isn't needed. */
 function Inspection({buggy, busy, act, askScrap}: {
@@ -496,7 +520,7 @@ function Inspection({buggy, busy, act, askScrap}: {
             <PassportButton buggy={buggy}/>
         } detail={
             <fieldset className={s.checks}>
-                <legend className="visuallyHidden">Todo</legend>
+                <legend className="visuallyHidden">Te doen</legend>
                 <label>
                     <input type="checkbox" checked={needsRepair}
                            onChange={(e) => setNeedsRepair(e.target.checked)}/> Herstellen

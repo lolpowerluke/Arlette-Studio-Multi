@@ -19,22 +19,22 @@ export default function MatchResult() {
   const { data, error, loading } = useApi(() => match(features), [featuresKey]);
 
   return (
-    <main>
       <Container>
         <BackButton to="/noden" label="Terug" />
         <h1>Uw persoonlijke match</h1>
 
         <ErrorText>{error}</ErrorText>
-        {loading && <p>Match zoeken…</p>}
+        {loading && <p role="status">Match zoeken…</p>}
 
         {data && !data.match && (
           <p className={s.empty}>
-            We vonden helaas geen buggy die past bij je noden. Pas je selectie gerust aan.
+            We vonden helaas geen buggy die past bij uw noden. Pas uw selectie gerust aan.
           </p>
         )}
 
         {data?.match && (
           <>
+            <h2 className="visuallyHidden">Beste match</h2>
             <div className={s.matchRow}>
               <BuggyCard buggy={data.match} />
             </div>
@@ -50,6 +50,5 @@ export default function MatchResult() {
           </>
         )}
       </Container>
-    </main>
   );
 }

@@ -43,7 +43,7 @@ export async function removeCategory(req, res) {
 
 async function readFeature(body, id) {
   await validate(body, {
-    categoryId: async (v) => !(await Features.findCategory(v)) && 'Ongeldige categorie',
+    categoryId: async (v) => !(Number.isInteger(v) && (await Features.findCategory(v))) && 'Ongeldige categorie',
     label: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     info: (v) => v !== undefined && typeof v !== 'string' && 'Ongeldige uitleg',
   });

@@ -49,12 +49,12 @@ export default function BuggyCardAdmin({ buggy, onDelete }: Props) {
             <dd>{buggy.zone}</dd>
           </div>
           <div>
-            <dt>Max Gewicht Kind:</dt>
-            <dd>{buggy.maxWeightKg}kg</dd>
+            <dt>Max. gewicht kind:</dt>
+            <dd>{buggy.maxWeightKg} kg</dd>
           </div>
         </dl>
-        <Link className={s.print} to={`/admin/buggies/${buggy.id}/paspoort`}>
-          Paspoort Openen
+        <Link className={s.print} to={`/admin/buggies/${buggy.id}/paspoort`} aria-label={`Paspoort openen: ${title}`}>
+          Paspoort openen
         </Link>
       </div>
     </article>

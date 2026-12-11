@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import s from "./style.module.css";
 
 interface Props {
@@ -6,18 +7,28 @@ interface Props {
   filters: { name: string, amount?: number, swatch?: string }[];
   selected: string[];
   onToggle: (option: string) => void;
+  /** Start folded open (default: closed). */
+  defaultOpen?: boolean;
 }
 
-export default function SidebarFilter({ title, filters, selected, onToggle }: Props) {
-  const checkboxID = title.replaceAll(" ", "").toLowerCase();
+/** Fold-out filter section; the header is a real button, so it opens with Enter/Space too. */
+export default function SidebarFilter({ title, filters, selected, onToggle, defaultOpen = false }: Props) {
+  const [open, setOpen] = useState(defaultOpen);
+  const listId = useId();
   return (
-    <div className={s.filter}>
-      <input type="checkbox" hidden id={checkboxID} className={s.controller} />
-      <label htmlFor={checkboxID}>
+    <div className={`${s.filter} ${open ? s.open : ""}`}>
+      <button
+        type="button"
+        className={s.toggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+      >
         <span>{title}</span>
-        <div className={s.chevron}></div>
-      </label>
-      <div className={s.optionList}>
+        <span className={s.chevron} aria-hidden="true" />
+      </button>
+      {/* Stays in the DOM so it can animate; inert keeps the options out of the tab order while closed */}
+      <div id={listId} className={s.optionList} role="group" aria-label={title} inert={!open}>
         <div className={s.inner}>
           {filters.map((f) => {
             const checked = selected.includes(f.name);

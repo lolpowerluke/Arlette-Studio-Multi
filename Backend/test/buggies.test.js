@@ -70,7 +70,7 @@ describe('product fiche', () => {
 describe('brands', () => {
   test('seeded with the default list, admin-only changes', async () => {
     const res = await volunteer.get('/api/brands');
-    assert.ok(res.body.some((b) => b.name === 'Bébéconfort'));
+    assert.ok(res.body.some((b) => b.name === 'Bébé Confort'));
     assert.equal((await volunteer.post('/api/brands').send({ name: 'X' })).status, 403);
   });
 

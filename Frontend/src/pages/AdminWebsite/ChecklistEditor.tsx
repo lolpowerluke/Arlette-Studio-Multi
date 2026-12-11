@@ -4,6 +4,7 @@ import type { BuggyTypeEntry } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useConfirm } from "@/hooks/useConfirm";
+import { typeLabel } from "@/lib/labels";
 import { sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./ChecklistEditor.module.css";
@@ -88,7 +89,7 @@ export default function ChecklistEditor() {
   const pickType = async (id: number) => {
     const type = types?.find((t) => t.id === id);
     if (!type || type.id === draft?.typeId) return;
-    if (dirty && !(await confirm({ text: "Je wijzigingen aan deze checklist zijn nog niet opgeslagen.", confirmLabel: "Toch wisselen" }))) return;
+    if (dirty && !(await confirm({ text: "Uw wijzigingen aan deze checklist zijn nog niet opgeslagen.", confirmLabel: "Toch wisselen" }))) return;
     setDraft(draftOf(type));
     setNewPart("");
     resetMessages();
@@ -151,11 +152,11 @@ export default function ChecklistEditor() {
       <h2 id="checklist-title">Checklist paspoort</h2>
       <p className={s.hint}>
         De onderdelen op het afdrukbare paspoort van een buggy, per type, in de volgorde van het blad. De
-        ondertitel staat onder de buggycode. Wijzigingen gelden voor elk paspoort dat je daarna afdrukt.
+        ondertitel staat onder de buggycode. Wijzigingen gelden voor elk paspoort dat u daarna afdrukt.
       </p>
 
       <ErrorText className={s.error}>{loadError ?? errors.general}</ErrorText>
-      {loading && !types && <p className={s.hint}>Laden…</p>}
+      {loading && !types && <p className={s.hint} role="status">Laden…</p>}
       {types?.length === 0 && <p className={s.hint}>Nog geen types.</p>}
 
       {types && draft && (
@@ -169,7 +170,7 @@ export default function ChecklistEditor() {
             >
               {types.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name}
+                  {typeLabel(t.name)}
                 </option>
               ))}
             </select>
@@ -188,7 +189,7 @@ export default function ChecklistEditor() {
               onChange={(e) => edit({ subtitle: e.target.value })}
             />
             {errors.subtitle && (
-              <p id="checklist-subtitle-error" className={s.error}>
+              <p id="checklist-subtitle-error" className={s.error} role="alert">
                 {errors.subtitle}
               </p>
             )}
@@ -201,7 +202,7 @@ export default function ChecklistEditor() {
           {draft.rows.length > 0 && (
             <ol className={s.parts} aria-labelledby="checklist-parts-title">
               {draft.rows.map((row, i) => {
-                const name = row.text.trim() || `onderdeel ${i + 1}`;
+                const name = row.text.trim() || `Onderdeel ${i + 1}`;
                 return (
                   <li key={row.key}>
                     <span className={s.index} aria-hidden="true">

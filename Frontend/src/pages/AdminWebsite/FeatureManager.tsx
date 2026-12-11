@@ -14,6 +14,7 @@ import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useRun } from "@/hooks/useRun";
 import { useConfirm } from "@/hooks/useConfirm";
+import { categoryLabel } from "@/lib/labels";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -98,7 +99,7 @@ export default function FeatureManager() {
   };
 
   const removeCategory = async (category: FeatureCategory): Promise<void> => {
-    if (!(await confirm({ text: `Categorie "${category.name}" verwijderen?`, confirmLabel: "Verwijderen" }))) return;
+    if (!(await confirm({ text: `Categorie "${categoryLabel(category.name)}" verwijderen?`, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteFeatureCategory(category.id);
       setCategories((prev) => removeById(prev ?? [], category.id));
@@ -106,7 +107,7 @@ export default function FeatureManager() {
   };
 
   const removeFeature = async (feature: Feature): Promise<void> => {
-    const used = feature.buggyCount > 0 ? ` Het wordt ook weggehaald bij ${feature.buggyCount} buggy('s).` : "";
+    const used = feature.buggyCount > 0 ? ` Het wordt ook weggehaald bij ${feature.buggyCount} ${feature.buggyCount === 1 ? "buggy" : "buggy’s"}.` : "";
     if (!(await confirm({ text: `Kenmerk "${feature.label}" verwijderen?${used}`, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteFeature(feature.id);
@@ -127,9 +128,9 @@ export default function FeatureManager() {
       {dialog}
       <h2 id="features-title">Kenmerken</h2>
       <p className={s.hint}>
-        De kenmerken die je bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
+        De kenmerken die u bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
         wizard "Wat zijn uw noden?"; de uitleg verschijnt daar in het paneel. Een kenmerk verwijderen
-        haalt het ook bij alle buggy's weg; een categorie kan pas weg als ze leeg is.
+        haalt het ook bij alle buggy’s weg; een categorie kan pas weg als ze leeg is.
       </p>
       <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
 
@@ -148,7 +149,7 @@ export default function FeatureManager() {
         </button>
       </form>
 
-      {loading && !categories && <p className={s.hint}>Laden…</p>}
+      {loading && !categories && <p className={s.hint} role="status">Laden…</p>}
       {categories?.length === 0 && <p className={s.hint}>Nog geen categorieën.</p>}
 
       {categories?.map((category) => {
@@ -160,7 +161,7 @@ export default function FeatureManager() {
               {editing?.kind === "category" && editing.id === category.id ? (
                 <>
                   <input
-                    aria-label={`Nieuwe naam voor ${category.name}`}
+                    aria-label={`Nieuwe naam voor ${categoryLabel(category.name)}`}
                     value={editing.name}
                     autoFocus
                     onChange={(e) => setEditing({ ...editing, name: e.target.value })}
@@ -175,13 +176,14 @@ export default function FeatureManager() {
                 </>
               ) : (
                 <>
-                  <h3>{category.name}</h3>
-                  <button type="button" onClick={() => setEditing({ kind: "category", id: category.id, name: category.name })}>
+                  <h3>{categoryLabel(category.name)}</h3>
+                  <button type="button" aria-label={`${categoryLabel(category.name)} wijzigen`} onClick={() => setEditing({ kind: "category", id: category.id, name: category.name })}>
                     Wijzigen
                   </button>
                   <button
                     type="button"
                     disabled={category.featureCount > 0}
+                    aria-label={`${categoryLabel(category.name)} verwijderen`}
                     title={category.featureCount > 0 ? "Heeft nog kenmerken" : undefined}
                     onClick={() => void removeCategory(category)}
                   >
@@ -193,13 +195,13 @@ export default function FeatureManager() {
 
             <form className={s.featureAdd} onSubmit={(e) => addFeature(e, category.id)}>
               <input
-                aria-label={`Nieuw kenmerk in ${category.name}`}
+                aria-label={`Nieuw kenmerk in ${categoryLabel(category.name)}`}
                 placeholder="Nieuw kenmerk"
                 value={draft.label}
                 onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, label: e.target.value } }))}
               />
               <input
-                aria-label={`Uitleg bij het nieuwe kenmerk in ${category.name}`}
+                aria-label={`Uitleg bij het nieuwe kenmerk in ${categoryLabel(category.name)}`}
                 placeholder="Uitleg (optioneel)"
                 value={draft.info}
                 onChange={(e) => setNewFeature((prev) => ({ ...prev, [category.id]: { ...draft, info: e.target.value } }))}
@@ -242,12 +244,13 @@ export default function FeatureManager() {
                         <span className={s.brandName}>
                           {feature.label}
                           <small>
-                            {feature.buggyCount} {feature.buggyCount === 1 ? "buggy" : "buggy's"}
-                            {feature.info ? ` · ${feature.info}` : " · geen uitleg"}
+                            {feature.buggyCount} {feature.buggyCount === 1 ? "buggy" : "buggy’s"}
+                            {feature.info ? ` · ${feature.info}` : " · Geen uitleg"}
                           </small>
                         </span>
                         <button
                           type="button"
+                          aria-label={`${feature.label} wijzigen`}
                           onClick={() =>
                             setEditing({
                               kind: "feature",
@@ -260,7 +263,7 @@ export default function FeatureManager() {
                         >
                           Wijzigen
                         </button>
-                        <button type="button" onClick={() => void removeFeature(feature)}>
+                        <button type="button" aria-label={`${feature.label} verwijderen`} onClick={() => void removeFeature(feature)}>
                           Verwijderen
                         </button>
                       </>

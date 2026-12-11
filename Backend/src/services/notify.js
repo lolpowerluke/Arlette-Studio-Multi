@@ -10,11 +10,11 @@ import { getSetting } from '../models/settings.js';
 import { getTemplate, render } from '../models/mailTemplates.js';
 import { MAIL_TEMPLATES } from '../constants/mailTemplates.js';
 import { sendMail } from '../utils/mail.js';
-import { toEuros } from '../utils/money.js';
+import { formatEuros, toEuros } from '../utils/money.js';
 import { rentalEnd } from '../constants/rental.js';
 
 const formatDate = (iso) => iso && new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('nl-BE', { timeZone: 'UTC' });
-const euros = (cents) => (cents == null ? '-' : `€ ${toEuros(cents).toFixed(2).replace('.', ',')}`);
+const euros = (cents) => (cents == null ? '-' : formatEuros(toEuros(cents)));
 const months = (n) => (n ? `${n} ${n === 1 ? 'maand' : 'maanden'}` : '');
 
 async function recipients(babytheekId) {
@@ -61,7 +61,7 @@ const shared = (contact, babytheek) => ({
 /** The overview in the order mails: one block per buggy, then the total. Not an invoice. */
 function receipt(order, rentals, babytheek, volunteer) {
   const lines = [
-    `Reservering #${order.id} van ${formatDate(order.created_at)}`,
+    `Reservatie #${order.id} van ${formatDate(order.created_at)}`,
     babytheek && `Babytheek: ${[babytheek.name, babytheek.address].filter(Boolean).join(', ')}`,
     volunteer && `Vrijwilliger: ${volunteer}`,
     `Klant: ${order.contact_name}, ${order.email}, ${order.phone}`,

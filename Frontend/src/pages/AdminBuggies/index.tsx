@@ -15,7 +15,7 @@ import { matchesListFilters } from "@/lib/filters";
 import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
 
-/** "Overzicht Buggy's": BuggyCardAdm grid + admin panel. */
+/** "Overzicht buggy's": BuggyCardAdm grid + admin panel. */
 export default function AdminBuggies() {
   const { filters, setFilters, toggleValue, resetFilters } = useBuggyFilters();
   const filtersKey = JSON.stringify(filters);
@@ -59,10 +59,10 @@ export default function AdminBuggies() {
   };
 
   return (
-    <main>
+    <div>
       {dialog}
       <Container>
-        <PageHeading title="Overzicht Buggy’s" backTo="/admin" />
+        <PageHeading title="Overzicht buggy’s" backTo="/admin" />
 
         <div className={s.layout}>
           <aside className={s.panel}>
@@ -76,14 +76,14 @@ export default function AdminBuggies() {
               }}
               buggies={allBuggies}
               role={role}
-              title="Admin Panel"
+              title="Adminpaneel"
               showRepairDetail
             />
           </aside>
 
           <AdminList
             className={s.results}
-            title="Bestaande Buggy’s"
+            title="Bestaande buggy’s"
             addTo="/admin/buggies/nieuw"
             addLabel="Nieuwe buggy toevoegen"
             grid={view === "grid"}
@@ -92,8 +92,8 @@ export default function AdminBuggies() {
                 <input
                   className={s.search}
                   type="search"
-                  aria-label="Buggy's opzoeken"
-                  placeholder="Buggy's Opzoeken"
+                  aria-label="Buggy’s opzoeken"
+                  placeholder="Buggy’s opzoeken"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -148,8 +148,8 @@ export default function AdminBuggies() {
             emptyText={
               buggies?.length === 0
                 ? allBuggies?.length
-                  ? "Geen buggy's gevonden."
-                  : "Nog geen buggy's."
+                  ? "Geen buggy’s gevonden."
+                  : "Nog geen buggy’s."
                 : null
             }
           >
@@ -172,6 +172,6 @@ export default function AdminBuggies() {
           </AdminList>
         </div>
       </Container>
-    </main>
+    </div>
   );
 }

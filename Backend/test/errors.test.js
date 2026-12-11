@@ -52,3 +52,17 @@ test('theme is public', async () => {
   const res = await request(app).get('/api/theme');
   assert.equal(res.status, 200);
 });
+
+// Bad input used to crash with a 500 instead of a field error
+test('odd request bodies are validation errors, not crashes', async () => {
+  const admin = request.agent(app);
+  await admin.post('/api/login').send({ role: 'admin', email: 'gwen@example.com', password: 'secret' });
+
+  const settings = await admin.put('/api/settings');
+  assert.equal(settings.status, 400);
+  assert.ok(settings.body.error.fields.bufferDays);
+
+  const feature = await admin.post('/api/features').send({ categoryId: { id: 1 }, label: 'X' });
+  assert.equal(feature.status, 400);
+  assert.ok(feature.body.error.fields.categoryId);
+});

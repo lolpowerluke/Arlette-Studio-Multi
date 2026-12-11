@@ -25,20 +25,20 @@ export default function BuggyEdit() {
         title="Buggy niet gevonden"
         text="Deze buggy bestaat niet (meer). Misschien is hij verwijderd."
         homeTo="/admin/buggies"
-        homeLabel="Naar buggy's"
+        homeLabel="Naar buggy’s"
       />
     );
   }
-  if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy's" />;
+  if (errorKind) return <ErrorPage kind={errorKind} onRetry={retry} homeTo="/admin/buggies" homeLabel="Naar buggy’s" />;
 
   if (loading || !buggy) {
     return (
-      <main>
+      <div>
         <Container>
           <BackButton to="/admin/buggies" label="Terug" />
           <p className={s.message}>Buggy laden…</p>
         </Container>
-      </main>
+      </div>
     );
   }
 
