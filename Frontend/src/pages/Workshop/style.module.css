@@ -192,15 +192,6 @@
   font-weight: 700;
 }
 
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* "Buiten gebruik stellen" popup */
 .reasonForm {
   display: flex;
@@ -210,7 +201,6 @@
   textarea {
     width: 100%;
     padding: 0.5rem;
-    font: inherit;
     resize: vertical;
   }
 }

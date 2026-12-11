@@ -139,7 +139,7 @@ export default function NamedListManager<T extends Item>({
       )}
 
       <form className={s.brandAdd} onSubmit={add}>
-        <label htmlFor={`${id}-new`} className={s.visuallyHidden}>
+        <label htmlFor={`${id}-new`} className="visuallyHidden">
           Nieuw {noun}
         </label>
         <input
@@ -150,7 +150,7 @@ export default function NamedListManager<T extends Item>({
         />
         {code?.editable && (
           <>
-            <label htmlFor={`${id}-new-short`} className={s.visuallyHidden}>
+            <label htmlFor={`${id}-new-short`} className="visuallyHidden">
               {code.label} (optioneel)
             </label>
             <input

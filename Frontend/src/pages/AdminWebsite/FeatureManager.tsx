@@ -141,7 +141,7 @@ export default function FeatureManager() {
       )}
 
       <form className={s.brandAdd} onSubmit={addCategory}>
-        <label htmlFor="new-category" className={s.visuallyHidden}>
+        <label htmlFor="new-category" className="visuallyHidden">
           Nieuwe categorie
         </label>
         <input
