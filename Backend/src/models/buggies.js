@@ -149,6 +149,15 @@ export function setBuggyState(id, state) {
 }
 
 /** Deletes buggies scrapped more than SCRAPPED_RETENTION_DAYS ago, with their images. Returns how many. */
+/**
+ * Raises every buggy priced below the minimum price (cents) to that minimum. Runs when the minimum changes and at
+ * startup, so a buggy never stays below it (e.g. after a seed or a manual database edit). Returns how many changed.
+ */
+export async function raiseToMinimumPrice(minimumCents) {
+  const { changes } = await db.run('UPDATE buggies SET price_per_day = ? WHERE price_per_day < ?', minimumCents, minimumCents);
+  return changes ?? 0;
+}
+
 export async function purgeScrappedBuggies(now = new Date()) {
   const cutoff = new Date(now.getTime() - SCRAPPED_RETENTION_DAYS * 86_400_000).toISOString();
   const rows = await db.all("SELECT id FROM buggies WHERE status = 'afgeschreven' AND scrapped_at < ?", cutoff);

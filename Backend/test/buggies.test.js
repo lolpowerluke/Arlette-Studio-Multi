@@ -2,6 +2,7 @@ import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { app, db, createLendable } from './setup.js';
+import { raiseToMinimumPrice } from '../src/models/buggies.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -108,6 +109,13 @@ describe('minimum price', () => {
     assert.ok(low.body.error.fields.pricePerDay);
 
     await admin.put('/api/settings').send({ ...settings, minimumPrice: 0 });
+  });
+
+  test('startup raises buggies stored below the minimum (seed, manual edit)', async () => {
+    const { body: buggy } = await createLendable(admin, input({ pricePerDay: 2 }));
+    await db.run('UPDATE buggies SET price_per_day = 50 WHERE id = ?', buggy.id);
+    assert.ok((await raiseToMinimumPrice(150)) >= 1);
+    assert.equal((await admin.get(`/api/buggies/${buggy.id}`)).body.pricePerDay, 1.5);
   });
 
   test('check endpoint is admin only', async () => {

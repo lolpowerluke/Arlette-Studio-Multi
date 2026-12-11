@@ -31,8 +31,9 @@ export function getBuggies(filters: BuggyFilters = {}): Promise<Buggy[]> {
   return api<Buggy[]>(`/api/buggies${qs ? `?${qs}` : ""}`);
 }
 
+/** Always from the server (no http cache): price and status change behind an open tab. */
 export function getBuggy(id: number): Promise<Buggy> {
-  return api<Buggy>(`/api/buggies/${id}`);
+  return api<Buggy>(`/api/buggies/${id}`, { cache: "no-store" });
 }
 
 export function getRelatedBuggies(id: number): Promise<Buggy[]> {

@@ -181,7 +181,7 @@ await db.transaction(async () => {
   await setSetting('bufferDays', 28);
   await setSetting('maxBufferDays', 112);
   await setSetting('maxRentalDays', 365);
-  await setSetting('minimumPrice', 1560);
+  await setSetting('minimumPrice', 70); // € 0,70/dag: the cheapest seeded buggy
   await setSetting('theme', theme);
   await setSetting('arletteEmail', 'info@arlette.example');
 });

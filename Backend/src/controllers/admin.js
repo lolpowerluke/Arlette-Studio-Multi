@@ -4,6 +4,7 @@ import { getSetting, readSettings, setSetting } from '../models/settings.js';
 import { BUGGY_STATUSES } from '../constants/buggy.js';
 import { ROLES } from '../constants/roles.js';
 import { toCents, toEuros } from '../utils/money.js';
+import { raiseToMinimumPrice } from '../models/buggies.js';
 
 const THEME_KEYS = [
   'background1',
@@ -53,8 +54,7 @@ export async function updateSettings(req, res) {
   if (req.body.arletteEmail !== undefined) await setSetting('arletteEmail', req.body.arletteEmail.trim());
   const cents = toCents(req.body.minimumPrice);
   await setSetting('minimumPrice', cents);
-  // Raise buggies below the new minimum
-  await db.run('UPDATE buggies SET price_per_day = ? WHERE price_per_day < ?', cents, cents);
+  await raiseToMinimumPrice(cents);
   res.json(await readSettings());
 }
 
