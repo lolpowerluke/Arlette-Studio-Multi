@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { assetUrl } from "@/api/client";
+import type { ReactNode } from "react";
+import BuggyPhoto from "@/components/BuggyPhoto";
 import s from "./style.module.css";
 
 interface Props {
@@ -11,9 +11,6 @@ interface Props {
 
 /** Wavy teal picture frame around a buggy photo. */
 export default function BuggyFrame({ src, alt, children }: Props) {
-  // Remember which url failed, so a new photo gets a fresh chance.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-
   return (
     <div className={s.frame}>
       <svg className={s.wave} viewBox="0 0 170 165" preserveAspectRatio="none" aria-hidden="true">
@@ -23,15 +20,7 @@ export default function BuggyFrame({ src, alt, children }: Props) {
         />
       </svg>
       <div className={s.inner}>
-        {src && src !== failedSrc ? (
-          <img src={assetUrl(src)} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} />
-        ) : (
-          <svg className={s.placeholder} viewBox="0 0 48 48" role="img" aria-label={`${alt} (geen foto)`}>
-            <rect width="48" height="48" rx="8" fill="var(--buggy-placeholder-bg)" />
-            <circle cx="15" cy="16" r="5" fill="var(--buggy-placeholder-icon)" />
-            <path d="M5 39 17 27 24 33 35 21 44 30" fill="none" stroke="var(--buggy-placeholder-icon)" strokeWidth="5" strokeLinejoin="round" />
-          </svg>
-        )}
+        <BuggyPhoto src={src} alt={alt} placeholderClassName={s.placeholder} />
       </div>
       {children}
     </div>

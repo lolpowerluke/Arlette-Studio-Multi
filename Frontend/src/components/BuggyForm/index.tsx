@@ -26,6 +26,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
+import { PhotoPlaceholder } from "@/components/Icons";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
@@ -266,11 +267,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 {images[0] ? (
                   <PhotoTile src={images[0]} alt={`${input.name || "Buggy"} 1`} onDelete={() => void removeImage(0)} />
                 ) : (
-                  <svg className={s.placeholder} viewBox="0 0 48 48" role="img" aria-label="Geen foto">
-                    <rect width="48" height="48" rx="6" fill="var(--accent-greenblue)" />
-                    <circle cx="15" cy="16" r="5" fill="var(--bg-raised)" />
-                    <path d="M5 39 17 27 24 33 35 21 44 30" fill="none" stroke="var(--bg-raised)" strokeWidth="5" strokeLinejoin="round" />
-                  </svg>
+                  <PhotoPlaceholder className={s.placeholder} label="Geen foto" />
                 )}
               </div>
               {Array.from({ length: SLOTS }, (_, i) => {

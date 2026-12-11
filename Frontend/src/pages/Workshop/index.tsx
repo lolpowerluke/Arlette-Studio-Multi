@@ -18,7 +18,7 @@ import PageHeading from "@/components/PageHeading";
 import {useAuth} from "@/context/AuthContext";
 import {useApi} from "@/hooks/useApi";
 import {errorMessage} from "@/lib/errors";
-import {SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
+import {deletedOn, SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
 import { formatPhone } from "@/lib/format";
 import s from "./style.module.css";
 
@@ -50,12 +50,6 @@ const DEFAULT_TAB: TabId = "reservaties";
 const formatDate = (iso: string | null): string =>
     iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
 const today = (): string => new Date().toISOString().slice(0, 10);
-
-/** Deletion date of a scrapped buggy. */
-function deletedOn(scrappedAt: string): string {
-    const date = new Date(new Date(scrappedAt).getTime() + SCRAPPED_RETENTION_DAYS * 86_400_000);
-    return date.toLocaleDateString("nl-BE");
-}
 
 /**
  * Werkplaats (admin, technieker): every step between an order and the buggy being lendable again.

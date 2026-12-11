@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { Link, Outlet, useSearchParams } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 import { deleteStaffAccount, deleteVolunteer, getStaffAccounts, getVolunteers } from "@/api";
 import type { Role, StaffAccount, Volunteer } from "@/api/types";
 import AdminList from "@/components/AdminList";
 import Avatar from "@/components/Avatar";
+import RowActions from "@/components/RowActions";
 import Container from "@/components/Container";
 import PageHeading from "@/components/PageHeading";
 import SegmentedControl from "@/components/SegmentedControl";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/lib/errors";
+import { roleLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 /** For the add/edit dialogs rendered in the Outlet. */
@@ -24,9 +26,7 @@ type RoleFilter = "alle" | Role;
 /** "?rol=" values; anything else shows every account. */
 const FILTERS: { value: RoleFilter; label: string }[] = [
   { value: "alle", label: "Alle" },
-  { value: "admin", label: "Admin" },
-  { value: "technieker", label: "Technieker" },
-  { value: "vrijwilliger", label: "Vrijwilliger" },
+  ...(["admin", "technieker", "vrijwilliger"] as const).map((value) => ({ value, label: roleLabels[value] })),
 ];
 
 interface Row {
@@ -142,25 +142,14 @@ export default function AdminVolunteers() {
                   <dd title={r.extra}>{r.extra}</dd>
                 </div>
               </dl>
-              <div className={s.actions}>
-                <Link className={`iconBtn ${s.edit}`} to={r.editTo} aria-label={`${r.firstName} ${r.lastName} aanpassen`}>
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M3 17.2V21h3.8L17.8 10 14 6.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z" />
-                  </svg>
-                </Link>
-                {r.onDelete && (
-                  <button
-                    className="iconBtn iconBtnDelete"
-                    type="button"
-                    onClick={r.onDelete}
-                    aria-label={`${r.firstName} ${r.lastName} verwijderen`}
-                  >
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                      <path d="M5 5l14 14M19 5L5 19" />
-                    </svg>
-                  </button>
-                )}
-              </div>
+              <RowActions
+                className={s.actions}
+                editClassName={s.edit}
+                title={`${r.firstName} ${r.lastName}`}
+                editTo={r.editTo}
+                onDelete={r.onDelete}
+                size={32}
+              />
             </article>
           ))}
         </AdminList>

@@ -11,19 +11,15 @@ import {
 import type { Role, StaffAccount, Volunteer } from "@/api/types";
 import Avatar from "@/components/Avatar";
 import FormField from "@/components/FormField";
+import { EditIcon } from "@/components/Icons";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
 import { errorFields, errorMessage } from "@/lib/errors";
+import { roleLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 const OVERVIEW = "/admin/vrijwilligers";
-
-const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  technieker: "Technieker",
-  vrijwilliger: "Vrijwilliger",
-};
 
 interface Props {
   /** The volunteer being edited. Omit both to create an account. */
@@ -81,7 +77,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   // Admin and technieker both log in with email + password
   const isAdmin = role !== "vrijwilliger";
-  const title = `${ROLE_LABELS[role]} Account ${editing ? "Aanpassen" : "Aanmaken"}`;
+  const title = `${roleLabels[role]} Account ${editing ? "Aanpassen" : "Aanmaken"}`;
   const dirty =
     role !== initialRole ||
     firstName !== (person?.firstName ?? "") ||
@@ -115,7 +111,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
     setPassword("");
     onSaved();
     setDone({
-      message: `${created.firstName} kan nu inloggen als ${ROLE_LABELS[role].toLowerCase()} met ${email.trim()}.`,
+      message: `${created.firstName} kan nu inloggen als ${roleLabels[role].toLowerCase()} met ${email.trim()}.`,
     });
   };
 
@@ -229,7 +225,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                         title={isMe ? "Je kunt je eigen rol niet wijzigen" : undefined}
                         onChange={() => changeRole(r)}
                       />
-                      {ROLE_LABELS[r]}
+                      {roleLabels[r]}
                     </label>
                   ),
                 )}
@@ -319,9 +315,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   aria-label="Foto kiezen"
                   onClick={() => fileInput.current?.click()}
                 >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M3 17.2V21h3.8L17.8 10 14 6.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z" />
-                  </svg>
+                  <EditIcon width={28} height={28} />
                 </button>
                 <input
                   ref={fileInput}

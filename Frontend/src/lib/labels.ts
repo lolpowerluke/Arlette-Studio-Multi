@@ -1,5 +1,5 @@
 // Dutch labels for contract enums. Single source — every screen renders these.
-import type { Buggy, BuggyColor, BuggyStatus, BuggyType, RentalStatus, SeatType } from "@/api/types";
+import type { Buggy, BuggyColor, BuggyStatus, BuggyType, RentalStatus, Role, SeatType } from "@/api/types";
 
 export const statusLabels: Record<BuggyStatus, string> = {
   beschikbaar: "Beschikbaar",
@@ -27,6 +27,23 @@ export const MANUAL_STATUSES: BuggyStatus[] = ["beschikbaar", "te_herstellen", "
 
 /** Scrapped buggies are deleted this many days after scrappedAt (Backend SCRAPPED_RETENTION_DAYS). */
 export const SCRAPPED_RETENTION_DAYS = 14;
+
+/** Date a scrapped buggy gets deleted, as "dd/mm/yyyy". */
+export function deletedOn(scrappedAt: string): string {
+  const date = new Date(new Date(scrappedAt).getTime() + SCRAPPED_RETENTION_DAYS * 86_400_000);
+  return date.toLocaleDateString("nl-BE");
+}
+
+/** "Brand - Name", the admin title of a buggy. */
+export function buggyTitle(buggy: Pick<Buggy, "brand" | "name">): string {
+  return `${buggy.brand} - ${buggy.name}`;
+}
+
+export const roleLabels: Record<Role, string> = {
+  admin: "Admin",
+  technieker: "Technieker",
+  vrijwilliger: "Vrijwilliger",
+};
 
 // Public side (catalogue, product page): both repair statuses read as one.
 export const publicStatusLabels: Record<BuggyStatus, string> = {
