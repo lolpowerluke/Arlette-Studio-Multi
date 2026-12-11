@@ -13,15 +13,16 @@
 }
 
 .month {
-  font-weight: 600;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.35rem;
 }
 
 .nav {
   border: none;
   background: transparent;
   color: inherit;
-  font-size: 1.6rem;
+  font-size: 2.2rem;
+  font-weight: 700;
   line-height: 1;
   padding: 0 0.4rem;
   cursor: pointer;
@@ -35,29 +36,34 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: 0.35rem;
+  row-gap: 0.45rem;
 }
 
 .weekday {
-  padding-bottom: 0.35rem;
-  margin-bottom: 0.2rem;
-  border-bottom: 1px solid var(--calendar-muted-txt);
-  font-size: 0.7rem;
-  font-weight: 600;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 2px solid var(--calendar-txt);
+  font-size: 0.85rem;
+  font-weight: 700;
   text-align: center;
 }
 
 .day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: 1;
   min-width: 0;
+  padding: 0;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
 
-  &:hover:not(:disabled, .selected) {
+  &:hover:not(:disabled, .selected) .num {
     text-decoration: underline;
   }
 
@@ -71,22 +77,46 @@
   }
 }
 
+/* The number; on the pickup day this is the dot */
+.num {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 85%;
+  height: 85%;
+  border-radius: 999px;
+}
+
+/* Other months and days that can't be picked */
 .outside {
   color: var(--calendar-muted-txt);
 }
 
-/* Days before the earliest start that are still in the future: the buffer */
-.buffer,
-.range {
-  background-color: var(--calendar-buffer-bg);
+/* Buffer ("wachttijd"): a slash through the number */
+.buffer .num::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.35em;
+  height: 1.5px;
+  background-color: currentColor;
+  border-radius: 1px;
+  transform: translate(-50%, -50%) rotate(-55deg);
 }
 
+/* Rental period: a band over the days, row by row */
 .range {
   background-color: var(--calendar-range-bg);
 }
 
-.selected {
-  border-radius: 999px;
+/* The band starts halfway the dot */
+.rangeStart {
+  background: linear-gradient(to right, transparent 50%, var(--calendar-range-bg) 50%);
+}
+
+.selected .num {
   background-color: var(--calendar-selected-bg);
   color: var(--calendar-selected-txt);
   font-weight: 700;

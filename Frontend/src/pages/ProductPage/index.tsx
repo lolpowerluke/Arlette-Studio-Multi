@@ -8,12 +8,13 @@ import ErrorPage from "@/components/ErrorPage";
 import {ApiError} from "@/api/client";
 import Container from "@/components/Container";
 import ImageAlbum from "@/components/ImageAlbum";
+import {Accordion, Promises} from "./InfoSections";
 import {PeriodPanel} from "./RentalForm";
 import {useRentalForm} from "./useRentalForm";
 import {useApi} from "@/hooks/useApi";
-import {formatEuros} from "@/lib/format";
+import {monthlyFromLabel} from "@/lib/rental";
 import {
-    formatWeight,
+    buggySpecs,
     publicStatusLabels,
     statusChipClass,
     typeLabel,
@@ -101,68 +102,56 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                 </div>
 
                 <div className={s.layout}>
-                    <section className={s.details} aria-label={`${buggy.name} details`}>
-                        <div className={s.gallery}>
-                            <BuggyFrame src={buggy.images[0]} alt={buggy.name}/>
-                            {buggy.images.length > 1 && <ImageAlbum images={buggy.images.slice(1)} alt={buggy.name}/>}
-                        </div>
-                        {settings && (
-                            <p className={s.notice} role="note">
-                                <strong>Opgelet:</strong> U kunt alleen een startdatum kiezen die {bufferDays} dagen
-                                vanaf vandaag ligt. Deze marge zorgt ervoor dat alles soepel verloopt.
-                            </p>
+                    <header className={s.title}>
+                        <h1>{buggy.name}</h1>
+                        <p>{[buggy.brand, buggy.model].filter(Boolean).join(" ")}</p>
+                        {buggy.status !== "beschikbaar" && (
+                            <span className={`chip ${statusChipClass[buggy.status]}`}>
+                                {publicStatusLabels[buggy.status]}
+                            </span>
                         )}
-                        <dl className={s.specs}>
-                            {/*<div>*/}
-                            {/*    <dt>Type:</dt>*/}
-                            {/*    <dd>{typeLabel(buggy.type)}</dd>*/}
-                            {/*</div>*/}
-                            {/*<div>*/}
-                            {/*    <dt>Merk:</dt>*/}
-                            {/*    <dd>{buggy.brand}</dd>*/}
-                            {/*</div>*/}
-                            {/*{buggy.model && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Model:</dt>*/}
-                            {/*        <dd>{buggy.model}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            {/*{buggy.color && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Kleur:</dt>*/}
-                            {/*        <dd>{colorLabels[buggy.color]}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            {/*{buggy.seatType && (*/}
-                            {/*    <div>*/}
-                            {/*        <dt>Zitje:</dt>*/}
-                            {/*        <dd>{seatTypeLabels[buggy.seatType]}</dd>*/}
-                            {/*    </div>*/}
-                            {/*)}*/}
-                            <div>
-                                <dt>Max gewicht:</dt>
-                                <dd>{formatWeight(buggy.maxWeightKg)}</dd>
-                            </div>
-                        </dl>
+                    </header>
+
+                    <section className={s.details} aria-label={`${buggy.name} foto's`}>
+                        <BuggyFrame src={buggy.images[0]} alt={buggy.name}/>
+                        {buggy.images.length > 1 && <ImageAlbum images={buggy.images.slice(1)} alt={buggy.name}/>}
                     </section>
 
-                    <section className={s.info} aria-label="Reserveer deze buggy">
-                        <header className={s.title}>
-                            <h1>{buggy.name}</h1>
-                            <p>{[buggy.brand, buggy.model].filter(Boolean).join(" ")}</p>
-                            {buggy.status !== "beschikbaar" && (
-                                <span className={`chip ${statusChipClass[buggy.status]}`}>
-                  {publicStatusLabels[buggy.status]}
-                </span>
+                    <section className={s.info} aria-label={`${buggy.name} details`}>
+                        {buggy.pricePerDay !== undefined && buggy.pricePerDay > 0 && (
+                            <p className={s.price}>{monthlyFromLabel(buggy.pricePerDay)}</p>
+                        )}
+                        <Accordion title="Specificaties">
+                            <dl className={s.specs}>
+                                {buggySpecs(buggy).map(([label, value]) => (
+                                    <div key={label}>
+                                        <dt>{label}:</dt>
+                                        <dd>{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Accordion>
+                        <Accordion title="Omschrijving">
+                            {buggy.description && <p className={s.description}>{buggy.description}</p>}
+                            <p className={s.excluded} role="note">
+                                <strong>Niet inbegrepen:</strong> accessoires en adapters
+                            </p>
+                            {compatible && compatible.length > 0 && (
+                                <section className={s.features}>
+                                    <h3>Past met</h3>
+                                    <ul>
+                                        {compatible.map((other) => (
+                                            <li key={other.id}>
+                                                <Link to={`/buggy/${other.id}`}>
+                                                    {other.name} ({typeLabel(other.type).toLowerCase()})
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
                             )}
-                            {buggy.pricePerDay !== undefined && buggy.pricePerDay > 0 && (
-                                <p className={s.price}>€ {formatEuros(buggy.pricePerDay)} per dag</p>
-                            )}
-                        </header>
-                        {buggy.description && <p className={s.description}>{buggy.description}</p>}
-                        <p className={s.excluded} role="note">
-                            <strong>Niet inbegrepen:</strong> accessoires en adapters
-                        </p>
+                        </Accordion>
+                        <Promises/>
                         {/* TODO: re-enable "Kenmerken Buggy" once the design is confirmed (built to the December 2026 design). */}
                         {/*{buggyFeatures.length > 0 && (*/}
                         {/*    <section className={s.features}>*/}
@@ -174,26 +163,11 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         {/*        </ul>*/}
                         {/*    </section>*/}
                         {/*)}*/}
-
-                        {compatible && compatible.length > 0 && (
-                            <section className={s.features}>
-                                <h2>Past met</h2>
-                                <ul>
-                                    {compatible.map((other) => (
-                                        <li key={other.id}>
-                                            <Link to={`/buggy/${other.id}`}>
-                                                {other.name} ({typeLabel(other.type).toLowerCase()})
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
                     </section>
 
                     <section className={s.rental} aria-label="Huurperiode kiezen">
                         {settings ? (
-                            <PeriodPanel form={form}/>
+                            <PeriodPanel form={form} bufferDays={bufferDays}/>
                         ) : (
                             <p className={s.message}>Instellingen laden…</p>
                         )}

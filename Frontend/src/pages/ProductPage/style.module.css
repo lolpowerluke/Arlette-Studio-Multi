@@ -1,90 +1,49 @@
 .back {
-  /* Fixed height: .details subtracts it to end above the fold. */
-  box-sizing: border-box;
-  height: 6.5rem;
   padding: 2rem 0 1rem;
 }
 
+/* Title over photo + details; "Huurperiode" runs down the right next to both */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 3.6fr) minmax(0, 3.2fr);
-  gap: 3rem;
+  grid-template-rows: auto 1fr;
+  column-gap: 3rem;
+  row-gap: 1.5rem;
   align-items: start;
   padding-bottom: 4rem;
 }
 
+/* Placed by line numbers: CSS modules rename grid-area names */
+.title {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+
+.info {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.rental {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+/* Main photo fills its column, album underneath */
 .details {
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  container-type: inline-size;
-
-  >* {
-    flex-shrink: 0;
-  }
-}
-
-/* The main photo gives up height so the whole column fits the screen. */
-.gallery {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  min-height: 0;
-
-  > :first-child {
-    flex: 0 1 calc(100cqw * 165 / 250);
-    width: auto;
-    max-width: 100%;
-    min-height: 0;
-  }
-
-  > :not(:first-child) {
-    flex-shrink: 0;
-    align-self: stretch;
-  }
-}
-
-.details>.gallery {
-  flex-shrink: 1;
-}
-
-@media (min-width: 701px) {
-  .details {
-    /* Viewport minus header, back row and a little breathing room. */
-    max-height: calc(100svh - var(--header-h, 0px) - 6.5rem - 1.5rem);
-  }
-}
-
-.notice {
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
-.specs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-
-  div {
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  dd {
-    margin: 0;
-  }
 }
 
 .title {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding-bottom: 1.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.5rem;
+  row-gap: 0.5rem;
 
   h1 {
     font-size: 2.75rem;
@@ -95,21 +54,178 @@
   p {
     font-size: 1.75rem;
   }
+
+  :global(.chip) {
+    align-self: center;
+  }
 }
 
-.title .price {
-  font-size: 1.25rem;
-  font-weight: 600;
+/* Buffer disclaimer above the buttons: small print */
+.notice {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* "Vanaf €7/maand": plain text above the fold-outs */
+.price {
+  padding-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+/* Middle column: "Specificaties" / "Omschrijving" fold-outs.
+   Opens like the catalogue filters (SidebarFilter): rows 0fr → 1fr, chevron flips, underline grows. */
+.accordion {
+  margin-bottom: 1.25rem;
+  border-radius: 16px;
+  background-color: var(--product-accordion-bg);
+  color: var(--product-accordion-txt);
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+.accordionToggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+}
+
+.accordionTitle {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    height: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transition: transform 0.5s;
+  }
+}
+
+.chevron {
+  width: 11px;
+  height: 11px;
+  margin: 0 0.4rem 0.4rem;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.5s, margin 0.5s;
+}
+
+.accordionBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s;
+
+  > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.accordionContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.accordionOpen {
+  .accordionTitle::after {
+    transform: scaleX(1);
+  }
+
+  .chevron {
+    margin: 0.4rem 0.4rem 0;
+    transform: rotate(225deg);
+  }
+
+  .accordionBody {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordionTitle::after,
+  .chevron,
+  .accordionBody {
+    transition: none;
+  }
+}
+
+.specs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
 }
 
 .description {
-  padding-bottom: 1.25rem;
   line-height: 1.5;
   white-space: pre-line;
 }
 
+/* Checkmark list: the check is two text lines high */
+.promises {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0.5rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+}
+
+.check {
+  flex-shrink: 0;
+  width: 2.8em;
+  height: 2.8em;
+  color: var(--product-check);
+}
+
 .excluded {
-  padding-bottom: 1.5rem;
   font-size: 0.9rem;
 }
 
@@ -139,6 +255,18 @@
     height: 38px;
     padding: 0 0.5rem;
     font: inherit;
+  }
+}
+
+/* "Gewenste pickup": small title above the calendar */
+.pickup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 400;
   }
 }
 
@@ -175,17 +303,16 @@
   }
 }
 
+/* "Past met" inside Omschrijving */
 .features {
-  padding-top: 1.75rem;
-
-  h2 {
-    font-size: 1.35rem;
+  h3 {
+    font-size: 1.1rem;
     font-weight: 600;
   }
 
   ul {
     list-style: none;
-    margin: 1rem 0 0;
+    margin: 0.6rem 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -226,6 +353,7 @@
 
   .rental {
     grid-column: 1 / -1;
+    grid-row: 3;
     max-width: 420px;
   }
 }
@@ -233,6 +361,14 @@
 @media (max-width: 700px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    row-gap: 2rem;
+  }
+
+  .title,
+  .details,
+  .info,
+  .rental {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
