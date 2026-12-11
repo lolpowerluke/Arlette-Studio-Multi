@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { createAdmin, createVolunteer, getBabytheken, updateStaffAccount, updateVolunteer, uploadVolunteerPhoto } from "@/api";
+import {
+  createAdmin,
+  createVolunteer,
+  getBabytheken,
+  updateStaffAccount,
+  updateVolunteer,
+  uploadVolunteerPhoto,
+} from "@/api";
 import type { Role, StaffAccount, Volunteer } from "@/api/types";
 import Avatar from "@/components/Avatar";
 import FormField from "@/components/FormField";
@@ -12,7 +19,11 @@ import s from "./style.module.css";
 
 const OVERVIEW = "/admin/vrijwilligers";
 
-const ROLE_LABELS: Record<Role, string> = { admin: "Admin", technieker: "Medewerker", vrijwilliger: "Vrijwilliger" };
+const ROLE_LABELS: Record<Role, string> = {
+  admin: "Admin",
+  technieker: "Technieker",
+  vrijwilliger: "Vrijwilliger",
+};
 
 interface Props {
   /** The volunteer being edited. Omit both to create an account. */
@@ -95,10 +106,18 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   };
 
   const saveAdmin = async (): Promise<void> => {
-    const created = await createAdmin({ role: role === "technieker" ? "technieker" : "admin", firstName, lastName, email, password });
+    const created = await createAdmin({
+      role: role === "technieker" ? "technieker" : "admin",
+      firstName,
+      lastName,
+      email,
+      password,
+    });
     setPassword("");
     onSaved();
-    setDone({ message: `${created.firstName} kan nu inloggen als ${ROLE_LABELS[role].toLowerCase()} met ${email.trim()}.` });
+    setDone({
+      message: `${created.firstName} kan nu inloggen als ${ROLE_LABELS[role].toLowerCase()} met ${email.trim()}.`,
+    });
   };
 
   const editStaff = async (account: StaffAccount): Promise<void> => {
@@ -114,7 +133,13 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   };
 
   const addVolunteer = async (): Promise<void> => {
-    const created = await createVolunteer({ firstName, lastName, municipality, babytheekId, ...(code ? { code } : {}) });
+    const created = await createVolunteer({
+      firstName,
+      lastName,
+      municipality,
+      babytheekId,
+      ...(code ? { code } : {}),
+    });
     // The account exists from here on: a failed photo must not invite a second create
     let warning: string | undefined;
     if (photo) {
@@ -125,11 +150,21 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
       }
     }
     onSaved();
-    setDone({ message: "Geef de vrijwilliger deze code om in te loggen:", code: created.code, warning });
+    setDone({
+      message: "Geef de vrijwilliger deze code om in te loggen:",
+      code: created.code,
+      warning,
+    });
   };
 
   const editVolunteer = async (id: number): Promise<void> => {
-    await updateVolunteer(id, { firstName, lastName, municipality, babytheekId, code });
+    await updateVolunteer(id, {
+      firstName,
+      lastName,
+      municipality,
+      babytheekId,
+      code,
+    });
     try {
       if (photo) await uploadVolunteerPhoto(id, photo.file);
     } finally {
@@ -177,31 +212,32 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   return (
     <Modal title={title} onClose={close}>
-      {!volunteer && (
-        <fieldset className={s.roles}>
-          <h3><legend>Soort account</legend></h3>
-          {(staff ? (["admin", "technieker"] as const) : (["admin", "technieker", "vrijwilliger"] as const)).map((r) => (
-            <label key={r} className={s.radio}>
-              <input
-                type="radio"
-                name="role"
-                value={r}
-                checked={role === r}
-                disabled={isMe}
-                title={isMe ? "Je kunt je eigen rol niet wijzigen" : undefined}
-                onChange={() => changeRole(r)}
-              />
-              {ROLE_LABELS[r]}
-            </label>
-          ))}
-        </fieldset>
-      )}
-
       <form className={s.form} onSubmit={(e) => void submit(e)}>
         <div className={s.columns}>
           <div className={s.fields}>
+            {!volunteer && (
+              <fieldset className={s.roles}>
+                <legend>Soort Account</legend>
+                {(staff ? (["technieker", "admin"] as const) : (["technieker", "vrijwilliger", "admin"] as const)).map(
+                  (r) => (
+                    <label key={r} className={s.radio}>
+                      <input
+                        type="radio"
+                        name="role"
+                        value={r}
+                        checked={role === r}
+                        disabled={isMe}
+                        title={isMe ? "Je kunt je eigen rol niet wijzigen" : undefined}
+                        onChange={() => changeRole(r)}
+                      />
+                      {ROLE_LABELS[r]}
+                    </label>
+                  ),
+                )}
+              </fieldset>
+            )}
             <FormField
-              label="Voornaam"
+              label="Naam"
               required
               value={firstName}
               error={fieldErrors.firstName}
@@ -280,46 +316,55 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
             )}
           </div>
 
-          {!isAdmin && (
-            <div className={s.photo}>
-              <Avatar className={s.preview} src={photo?.url ?? volunteer?.photo ?? null} />
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Foto"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setPhoto({ file, url: URL.createObjectURL(file) });
-                  e.target.value = "";
-                }}
-              />
-              <button className={`btn btnOutline ${s.upload}`} type="button" onClick={() => fileInput.current?.click()}>
-                Bestand Uploaden
+          <div className={s.side}>
+            {!isAdmin && (
+              <div className={s.photo}>
+                <Avatar className={s.preview} src={photo?.url ?? volunteer?.photo ?? null} />
+                <button
+                  className={s.upload}
+                  type="button"
+                  aria-label="Foto kiezen"
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 17.2V21h3.8L17.8 10 14 6.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z" />
+                  </svg>
+                </button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Foto"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) setPhoto({ file, url: URL.createObjectURL(file) });
+                    e.target.value = "";
+                  }}
+                />
+                {fieldErrors.image && (
+                  <p className={s.error} role="alert">
+                    {fieldErrors.image}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {generalError && (
+              <p className={s.error} role="alert">
+                {generalError}
+              </p>
+            )}
+
+            <div className={s.sideActions}>
+              <button className="btn" type="submit" disabled={saving}>
+                {saving ? "Bezig…" : editing ? "Opslaan" : "Account Toevoegen"}
               </button>
-              {fieldErrors.image && (
-                <p className={s.error} role="alert">
-                  {fieldErrors.image}
-                </p>
-              )}
+              <button className="btn btnOutline" type="button" onClick={close}>
+                Annuleren
+              </button>
             </div>
-          )}
-        </div>
-
-        {generalError && (
-          <p className={s.error} role="alert">
-            {generalError}
-          </p>
-        )}
-
-        <div className={s.actions}>
-          <button className="btn" type="submit" disabled={saving}>
-            {saving ? "Bezig…" : editing ? "Opslaan" : "Account Toevoegen"}
-          </button>
-          <button className="btn btnOutline" type="button" onClick={close}>
-            Annuleren
-          </button>
+          </div>
         </div>
       </form>
     </Modal>
