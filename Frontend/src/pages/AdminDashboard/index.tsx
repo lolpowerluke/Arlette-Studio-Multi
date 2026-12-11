@@ -280,9 +280,6 @@ function RepairList({
       )}
       {data && rows.length === 0 && <p className={s.message}>Niets te doen in deze lijst.</p>}
 
-      <Link className={s.textLink} to="/admin/buggies">
-        Alle buggy&rsquo;s
-      </Link>
     </section>
   );
 }
