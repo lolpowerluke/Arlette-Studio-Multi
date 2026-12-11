@@ -6,14 +6,16 @@
   padding: 2rem 0 4rem;
 
   h1 {
-    font-size: 2rem;
+    margin-top: 2.5rem;
+    font-size: 2.75rem;
     font-weight: 600;
   }
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 565px) minmax(0, 317px);
+  justify-content: space-between;
   gap: 2.5rem;
   align-items: start;
   width: 100%;
@@ -58,36 +60,47 @@
   h2 {
     font-size: 1.35rem;
     font-weight: 500;
+    line-height: 1.3;
 
     a {
       color: inherit;
       text-decoration: none;
     }
   }
+}
 
-  p {
-    padding-top: 0.4rem;
-    font-size: 0.9rem;
-  }
+.brand {
+  margin-left: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
 .remove {
   border: none;
   background: transparent;
-  color: var(--cart-remove);
-  font-size: 1.5rem;
-  line-height: 1;
+  padding: 0;
+  color: var(--accent-pink);
   cursor: pointer;
+
+  svg {
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
 }
 
 .price {
-  font-size: 0.9rem;
+  font-size: 1rem;
+
+  span {
+    font-size: 0.85rem;
+  }
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 2.5rem;
   margin: 0;
   font-size: 0.85rem;
 
@@ -99,7 +112,7 @@
   }
 
   dt {
-    font-weight: 700;
+    font-size: 1.1rem;
   }
 
   dd {
@@ -111,13 +124,14 @@
 
   input,
   select {
-    height: 30px;
+    box-sizing: border-box;
+    width: 155px;
+    height: 28px;
+    border: 2px solid var(--accent-pink);
+    border-radius: 3px;
+    background-color: var(--bg-light);
     font: inherit;
   }
-}
-
-.until {
-  white-space: nowrap;
 }
 
 /* Start date on desktop: a field-like button that opens the Calendar below it */
@@ -126,11 +140,14 @@
 }
 
 .dateButton {
-  height: 30px;
+  box-sizing: border-box;
+  width: 155px;
+  height: 28px;
   padding: 0 0.6rem;
-  border: 2px solid var(--input-border-accent);
-  border-radius: 5px;
-  background-color: var(--input-bg);
+  border: 2px solid var(--accent-pink);
+  border-radius: 3px;
+  background-color: var(--bg-light);
+  text-align: left;
   color: var(--input-txt);
   font: inherit;
   white-space: nowrap;
@@ -161,6 +178,10 @@
     font-weight: 500;
   }
 
+  .count {
+    font-weight: 600;
+  }
+
   hr {
     width: 100%;
     margin: 0.25rem 0;
@@ -170,9 +191,55 @@
 }
 
 .periods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  span:last-child {
+    white-space: nowrap;
+  }
+}
+
+.total {
+  font-size: 1.1rem;
+}
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+
+  input {
+    flex-shrink: 0;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid var(--accent-pink);
+    border-radius: 4px;
+    background-color: var(--bg-light);
+    cursor: pointer;
+  }
+
+  input:checked {
+    background: var(--accent-pink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")
+      center / 80% no-repeat;
+  }
+
+  a {
+    color: inherit;
+  }
 }
 
 .contact {
@@ -181,23 +248,23 @@
   gap: 0.75rem;
   padding-top: 0.75rem;
 
-  h3 {
-    font-size: 1.05rem;
-    font-weight: 600;
+  h2 {
+    margin-bottom: 1rem;
   }
 
   input {
     box-sizing: border-box;
     width: 100%;
-    height: 36px;
+    max-width: 240px;
+    height: 34px;
     font: inherit;
   }
 }
 
 .submit {
   width: 100%;
-  max-width: 260px;
-  margin-top: 0.75rem;
+  max-width: 178px;
+  margin-top: 1rem;
   scale: 1;
   display: inline-flex;
   align-items: center;
@@ -265,8 +332,4 @@
     flex-basis: auto;
     max-width: 12rem;
   }
-}
-
-.hint {
-  font-size: 0.8rem;
 }

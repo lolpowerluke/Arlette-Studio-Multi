@@ -8,6 +8,8 @@ interface Props {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Show the pink warning icon. */
+  icon?: boolean;
 }
 
 /** Centered warning popup replacing window.confirm. */
@@ -18,6 +20,7 @@ export default function ConfirmDialog({
   cancelLabel = "Annuleren",
   onConfirm,
   onCancel,
+  icon = true,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -38,10 +41,20 @@ export default function ConfirmDialog({
         onCancel();
       }}
     >
-      <svg className={s.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 7v6M12 17h.01" />
-      </svg>
+      {icon && (
+        <svg
+          className={s.icon}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 7v6M12 17h.01" />
+        </svg>
+      )}
       <h2 className={s.title}>{title}</h2>
       <p className={s.text}>{text}</p>
       <div className={s.actions}>
