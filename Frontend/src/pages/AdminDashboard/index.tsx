@@ -119,7 +119,7 @@ function WorkshopCard({ buggies }: { buggies?: Record<BuggyStatus, number> }) {
     ["af_te_schrijven", "voorgesteld om af te schrijven"],
   ];
   return (
-    <section className={`${s.card} ${s.highlight}`}>
+    <section className={`${s.card}`}>
       <h2>Werkplaats</h2>
       <ul className={s.accounts}>
         {waiting.map(([status, text]) => (
