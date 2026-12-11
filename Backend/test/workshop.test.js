@@ -177,14 +177,14 @@ describe('scrapping', () => {
     assert.equal((await admin.post(`/api/buggies/${buggy.id}/scrap`)).status, 409);
   });
 
-  test('scrapped buggies are deleted after 3 days, with their rentals', async () => {
+  test('scrapped buggies are deleted after 14 days, with their rentals', async () => {
     const { buggy: old, rentalId } = await returned();
     const recent = await newBuggy();
     for (const b of [old, recent]) await admin.post(`/api/buggies/${b.id}/scrap`);
     const now = new Date();
     const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000).toISOString();
-    await db.run('UPDATE buggies SET scrapped_at = ? WHERE id = ?', daysAgo(3.01), old.id);
-    await db.run('UPDATE buggies SET scrapped_at = ? WHERE id = ?', daysAgo(2.9), recent.id);
+    await db.run('UPDATE buggies SET scrapped_at = ? WHERE id = ?', daysAgo(14.01), old.id);
+    await db.run('UPDATE buggies SET scrapped_at = ? WHERE id = ?', daysAgo(13.9), recent.id);
 
     assert.equal(await purgeScrappedBuggies(now), 1);
     assert.equal(await db.get('SELECT id FROM buggies WHERE id = ?', old.id), undefined);

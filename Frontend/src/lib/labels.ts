@@ -25,7 +25,7 @@ export const rentalStatusLabels: Record<RentalStatus, string> = {
 export const MANUAL_STATUSES: BuggyStatus[] = ["beschikbaar", "te_herstellen", "in_reparatie"];
 
 /** Scrapped buggies are deleted this many days after scrappedAt (Backend SCRAPPED_RETENTION_DAYS). */
-export const SCRAPPED_RETENTION_DAYS = 3;
+export const SCRAPPED_RETENTION_DAYS = 14;
 
 // Public side (catalogue, product page): both repair statuses read as one.
 export const publicStatusLabels: Record<BuggyStatus, string> = {

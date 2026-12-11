@@ -89,7 +89,7 @@ interface Buggy {
   needsCleaning: boolean;     // werkplaats: cleaning still to do
   repairDone: boolean;        // werkplaats: repair done in onderhoud (false if never needed)
   cleaningDone: boolean;      // werkplaats: cleaning done in onderhoud (false if never needed)
-  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 3 days later
+  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 14 days later
   createdAt: string;
 }
 
@@ -234,7 +234,7 @@ interface Order {
 | PATCH | `/api/buggies/:id/maintenance` | admin, technieker | `{ repaired?: true, cleaned?: true }` | `Buggy`; both done → beschikbaar (rental afgerond). 409 unless te_herstellen/in_reparatie |
 | POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | `{ scrapReason }` (required, max 500) | `Buggy` (af_te_schrijven, `scrapReason` set), from te_inspecteren/te_herstellen/in_reparatie |
 | DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen, `scrapReason` cleared) |
-| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 3 days later by a daily job, with its rentals |
+| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 14 days later by a daily job, with its rentals |
 | DELETE | `/api/buggies/:id/scrap` | admin | – | `Buggy` (undo, back to te_herstellen) |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |
@@ -328,7 +328,7 @@ Until an endpoint is done, the frontend uses mock data **shaped exactly like the
 - [x] Orders (`12-create-orders`): table `orders` (contact details once per order); `rentals` gets `order_id`, `end_date`, `months`. `POST /api/orders` validates every item (start date within `bufferDays`..`maxBufferDays`, months from 1 up to `maxRentalMonths` and within `maxRentalDays` days, no duplicates) and inserts all rentals in one transaction. `POST /api/rentals` still works but the UI no longer uses it.
 - [x] Rental price (`14-rental-price`, MySQL `02-rental-price`): `POST /api/orders` calculates each item's price itself from the buggy's stored `pricePerDay` (`constants/rental.js` → `rentalPrice`, same placeholder formula as the frontend: `pricePerDay × days`, rounded to cents) and stores it on the rental (`price_per_day`, `days`, `price`) plus the order total (`orders.total_price`). Prices sent by the client are ignored. The response includes them (see `Order`). Needed for the confirmation e-mail and to document the rental. Rentals made earlier, and the legacy `POST /api/rentals` (no period), have `NULL` prices. Restart the backend after pulling.
 - [x] Retention: finished rentals (`afgerond`, `geannuleerd`) are deleted 24 months after the buggy is returned (`models/rentals.js` → `purgeOldRentals`, run at startup and then once a day from `server.js` via `utils/daily.js`). Orders left without rentals go too. Uses `returned_at`, falling back to `end_date` (`start_date` for legacy rentals). Rentals still running are never deleted.
-- [x] **Werkplaats** (`18-rental-flow`, MySQL `06-rental-flow`): `rentals.status` + `returned_at`; buggies get the statuses `gereserveerd`, `te_inspecteren`, `af_te_schrijven`, `afgeschreven` and `needs_repair`, `needs_cleaning`, `scrapped_at`. Existing rentals are backfilled: started rentals of a lent buggy → `opgehaald`, other ended ones → `afgerond`, the rest → `gereserveerd` (and their buggy too). Flow: order → gereserveerd → klaar → opgehaald → terug (buggy te_inspecteren, repair + cleaning not done) → inspection → beschikbaar, te_herstellen (repair/cleaning ticked off) or af_te_schrijven. A technieker can propose scrapping, only an admin scraps (`afgeschreven`, undo possible) and a daily job deletes scrapped buggies after 3 days (`purgeScrappedBuggies`). Their rentals go with them (`ON DELETE CASCADE`); the order row and total stay.
+- [x] **Werkplaats** (`18-rental-flow`, MySQL `06-rental-flow`): `rentals.status` + `returned_at`; buggies get the statuses `gereserveerd`, `te_inspecteren`, `af_te_schrijven`, `afgeschreven` and `needs_repair`, `needs_cleaning`, `scrapped_at`. Existing rentals are backfilled: started rentals of a lent buggy → `opgehaald`, other ended ones → `afgerond`, the rest → `gereserveerd` (and their buggy too). Flow: order → gereserveerd → klaar → opgehaald → terug (buggy te_inspecteren, repair + cleaning not done) → inspection → beschikbaar, te_herstellen (repair/cleaning ticked off) or af_te_schrijven. A technieker can propose scrapping, only an admin scraps (`afgeschreven`, undo possible) and a daily job deletes scrapped buggies after 14 days (`purgeScrappedBuggies`). Their rentals go with them (`ON DELETE CASCADE`); the order row and total stay.
 
 ### 6. Volunteers (admin)
 - [x] CRUD per contract. Generate unique 6-digit code when omitted; `CONFLICT` if a given code already exists.

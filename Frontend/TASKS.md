@@ -89,7 +89,7 @@ interface Buggy {
   needsCleaning: boolean;     // werkplaats: cleaning still to do
   repairDone: boolean;        // werkplaats: repair done in onderhoud (false if never needed)
   cleaningDone: boolean;      // werkplaats: cleaning done in onderhoud (false if never needed)
-  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 3 days later
+  scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 14 days later
   createdAt: string;
 }
 
@@ -235,7 +235,7 @@ interface Order {
 | PATCH | `/api/buggies/:id/maintenance` | admin, technieker | `{ repaired?: true, cleaned?: true }` | `Buggy`; both done → beschikbaar (rental afgerond). 409 unless te_herstellen/in_reparatie |
 | POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | `{ scrapReason }` (required, max 500) | `Buggy` (af_te_schrijven, `scrapReason` set), from te_inspecteren/te_herstellen/in_reparatie |
 | DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen, `scrapReason` cleared) |
-| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 3 days later by a daily job, with its rentals |
+| POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 14 days later by a daily job, with its rentals |
 | DELETE | `/api/buggies/:id/scrap` | admin | – | `Buggy` (undo, back to te_herstellen) |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
 | POST | `/api/volunteers` | admin | `VolunteerInput` | `201` `Volunteer` |

@@ -16,7 +16,7 @@ export const MANUAL_STATUSES = ['beschikbaar', 'te_herstellen', 'in_reparatie'];
 export const RENTED_STATUSES = ['gereserveerd', 'uitgeleend'];
 
 // Scrapped buggies stay this long (an admin can still undo), then a daily job deletes them
-export const SCRAPPED_RETENTION_DAYS = 3;
+export const SCRAPPED_RETENTION_DAYS = 14;
 
 // The only status a buggy can be lent out in, and the only one volunteers see
 export const LENDABLE_STATUS = 'beschikbaar';
