@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addMonths, daysBetween, minStartDate } from "./format";
-import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths, rentalLength } from "./rental";
+import { cartBadgeLabel, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange, clampMonths, rentalLength, monthlyFromLabel } from "./rental";
 
 describe("rental period helpers", () => {
   it("addMonths matches the backend and clamps month ends", () => {
@@ -66,5 +66,12 @@ describe("rentalMonthOptions", () => {
     const { min, max } = startDateRange({ bufferDays: 15, maxBufferDays: 112 });
     expect(max).toBe(minStartDate(112));
     expect(min).toBe(minStartDate(15));
+  });
+});
+
+describe("monthlyFromLabel", () => {
+  it("prices the shortest month, whole euros without decimals", () => {
+    expect(monthlyFromLabel(0.25)).toBe("Vanaf €7/maand");
+    expect(monthlyFromLabel(0.3)).toBe("Vanaf €8,40/maand");
   });
 });

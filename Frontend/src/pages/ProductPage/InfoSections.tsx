@@ -1,21 +1,24 @@
 import { useId, useState, type ReactNode } from "react";
 import s from "./style.module.css";
 
-/** Yellow fold-out block of the middle column ("Specificaties", "Omschrijving"). */
+/** Yellow fold-out block of the middle column ("Specificaties", "Omschrijving"), animated like the catalogue filters. */
 export function Accordion({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
 
   return (
-    <section className={s.accordion}>
+    <section className={`${s.accordion} ${open ? s.accordionOpen : ""}`}>
       <h2>
         <button type="button" className={s.accordionToggle} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-          {title}
-          <span className={`${s.chevron} ${open ? s.chevronOpen : ""}`} aria-hidden="true" />
+          <span className={s.accordionTitle}>{title}</span>
+          <span className={s.chevron} aria-hidden="true" />
         </button>
       </h2>
-      <div id={bodyId} className={s.accordionBody} hidden={!open}>
-        {children}
+      {/* Stays in the DOM so it can animate; inert keeps it out of reach while closed */}
+      <div id={bodyId} className={s.accordionBody} inert={!open}>
+        <div>
+          <div className={s.accordionContent}>{children}</div>
+        </div>
       </div>
     </section>
   );

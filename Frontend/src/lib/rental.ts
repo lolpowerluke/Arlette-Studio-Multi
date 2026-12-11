@@ -11,6 +11,16 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
   return { days, total: Math.round(pricePerDay * days * 100) / 100 };
 }
 
+/** Days in the shortest month: the "Vanaf" monthly price on the product page. */
+const SHORTEST_MONTH_DAYS = 28;
+
+/** "Vanaf €7/maand": the lowest price of one month, whole euros without decimals. */
+export function monthlyFromLabel(pricePerDay: number): string {
+  const amount = Math.round(pricePerDay * SHORTEST_MONTH_DAYS * 100) / 100;
+  const euros = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(".", ",");
+  return `Vanaf €${euros}/maand`;
+}
+
 // Rental period limits. Keep Backend/src/constants/rental.js in sync.
 // The period is picked in whole months; MIN may be raised later.
 export const MIN_RENTAL_MONTHS = 1;
