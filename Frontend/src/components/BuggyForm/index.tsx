@@ -29,6 +29,7 @@ import FormField from "@/components/FormField";
 import { PhotoPlaceholder } from "@/components/Icons";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
+import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
@@ -111,9 +112,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   const [brandError, setBrandError] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>(buggy?.images ?? []);
   const [customBrand, setCustomBrand] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [generalError, setGeneralError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { saving, generalError, setGeneralError, fieldErrors, submit: save } = useFormSubmit();
   const [saved, setSaved] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [compatibleQuery, setCompatibleQuery] = useState("");
@@ -190,12 +189,9 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
 
   const submit = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
-    setSaving(true);
-    setGeneralError(null);
-    setFieldErrors({});
     setSaved(false);
     const payload: BuggyInput = { ...input };
-    try {
+    await save(async () => {
       if (mode === "add") {
         // Confirm in a popup; the user picks the list or the new buggy's edit page
         setCreated(await createBuggy(payload));
@@ -205,12 +201,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
       setInput(toInput(updated));
       setSaved(true);
       onSaved?.();
-    } catch (err) {
-      setGeneralError(errorMessage(err));
-      setFieldErrors(errorFields(err) ?? {});
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   const uploadImage = async (file: File): Promise<void> => {

@@ -15,8 +15,8 @@ import InfoTip from "@/components/InfoTip";
 import Modal from "@/components/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
+import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useOnChange } from "@/hooks/useOnChange";
-import { errorMessage } from "@/lib/errors";
 import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
 import FeatureManager from "./FeatureManager";
@@ -98,8 +98,7 @@ export default function AdminWebsite() {
 
   const [settings, setSettings] = useState<Settings | null>(null);
   const [theme, setTheme] = useState<Theme | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const { saving, generalError, submit: run } = useFormSubmit();
   const [saved, setSaved] = useState(false);
 
   // Sync local form state when the server data arrives (state adjustment
@@ -140,10 +139,8 @@ export default function AdminWebsite() {
   const save = async (): Promise<void> => {
     setConfirming(false);
     if (!settings || !theme) return;
-    setSaving(true);
-    setGeneralError(null);
     setSaved(false);
-    try {
+    await run(async () => {
       const [newSettings, newTheme] = await Promise.all([
         updateSettings(settings),
         updateTheme(theme),
@@ -152,11 +149,7 @@ export default function AdminWebsite() {
       setTheme(newTheme);
       refreshTheme(); // apply the new colours to the whole site immediately
       setSaved(true);
-    } catch (err) {
-      setGeneralError(errorMessage(err));
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   const cancel = (): void => {

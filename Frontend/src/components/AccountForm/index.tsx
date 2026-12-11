@@ -15,6 +15,7 @@ import { EditIcon } from "@/components/Icons";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
+import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { roleLabels } from "@/lib/labels";
@@ -65,9 +66,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const picker = useImagePicker((file) => setPhoto({ file, url: URL.createObjectURL(file) }), "Foto");
   const [email, setEmail] = useState(staff?.email ?? "");
   const [password, setPassword] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [generalError, setGeneralError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { saving, generalError, fieldErrors, clearErrors, submit: save } = useFormSubmit();
   const [done, setDone] = useState<Done | null>(null);
 
   useEffect(() => {
@@ -97,8 +96,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   const changeRole = (next: Role): void => {
     setRole(next);
-    setGeneralError(null);
-    setFieldErrors({});
+    clearErrors();
   };
 
   const saveAdmin = async (): Promise<void> => {
@@ -171,20 +169,12 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   const submit = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
-    setSaving(true);
-    setGeneralError(null);
-    setFieldErrors({});
-    try {
+    await save(async () => {
       if (volunteer) await editVolunteer(volunteer.id);
       else if (staff) await editStaff(staff);
       else if (isAdmin) await saveAdmin();
       else await addVolunteer();
-    } catch (err) {
-      setGeneralError(errorMessage(err));
-      setFieldErrors(errorFields(err) ?? {});
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   if (done) {
