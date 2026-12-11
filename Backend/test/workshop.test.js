@@ -70,6 +70,7 @@ describe('rentals in the werkplaats', () => {
     assert.equal(own.phone, contact.phone);
     for (const key of ['email', 'price', 'pricePerDay']) assert.equal(key in own, false, key);
     assert.equal(own.buggy.zone, '4A');
+    assert.ok('babytheek' in own && typeof own.municipality === 'string', 'babytheek and gemeente for the werkplaats search');
 
     const full = (await admin.get('/api/rentals?status=gereserveerd')).body.find((r) => r.id === rentalId);
     assert.equal(full.email, contact.email);

@@ -122,10 +122,10 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
 /** Shortcut to the werkplaats, with what is waiting there. */
 function WorkshopCard({ buggies }: { buggies?: Record<BuggyStatus, number> }) {
   const waiting: [BuggyStatus, string][] = [
-    ["intake", "intake"],
-    ["gereserveerd", "reservaties"],
-    ["te_inspecteren", "in inspectie"],
-    ["af_te_schrijven", "buiten gebruik"],
+    ["intake", "Intake"],
+    ["gereserveerd", "Reservaties"],
+    ["te_inspecteren", "In inspectie"],
+    ["af_te_schrijven", "Buiten gebruik"],
   ];
   return (
     <section className={`${s.card}`}>

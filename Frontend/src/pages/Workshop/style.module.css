@@ -35,6 +35,20 @@
   background-color: var(--dashboard-card-bg);
 }
 
+/* rental tabs: the header search pill, lower */
+.search {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 690px;
+  margin-bottom: 1.25rem;
+  padding: 0.55rem 1.2rem;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--search-bg);
+  font: inherit;
+  font-size: 1rem;
+}
+
 .message {
   padding: 0.5rem 0;
 }

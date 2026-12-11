@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { Buggy, BuggyStatus, StaffRental } from "@/api/types";
 import Workshop from "./index";
+import { matchesRental } from "./search";
 
 // Smoke test: every tab renders as the same table, without intake ids or phone links
 
@@ -23,6 +24,7 @@ const data = {
   ],
   rentals: [{
     id: 9, status: "gereserveerd", contactName: "Gezin Peeters", phone: "0470 12 34 56", email: "a@b.be",
+    babytheek: "Babytheek Gent", municipality: "Gentbrugge",
     startDate: "2026-12-01", endDate: "2026-12-31",
     buggy: { id: 1, name: "Belino Prima", code: "PLBUG001", intakeId: "IN-77", zone: "1A" },
   }] as unknown as StaffRental[],
@@ -111,5 +113,18 @@ describe("Workshop", () => {
 
   it("buiten gebruik shows the reason", () => {
     expect(render("buitengebruik")).toContain("Frame gebroken");
+  });
+
+  it("rental tabs have a search and show babytheek and gemeente", () => {
+    for (const tab of ["reservaties", "ophalen"]) expect(render(tab)).toContain('type="search"');
+    expect(render("reservaties")).toContain("Babytheek Gent · Gentbrugge");
+  });
+
+  it("search matches babytheek, gemeente, name, buggy and code, every word", () => {
+    const r = data.rentals[0];
+    for (const q of ["", "gent", "GENTBRUGGE", "peeters", "belino", "plbug001", "0470123456", "1a", "gent prima"]) {
+      expect(matchesRental(r, q), q).toBe(true);
+    }
+    for (const q of ["antwerpen", "IN-77", "peeters kite"]) expect(matchesRental(r, q), q).toBe(false);
   });
 });

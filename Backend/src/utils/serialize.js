@@ -69,6 +69,8 @@ export function serializeStaffRental(row, role) {
     returnedAt: row.returned_at,
     contactName: row.contact_name,
     phone: row.phone,
+    babytheek: row.babytheek_name ?? null, // babytheek of the order; null = none
+    municipality: row.municipality ?? '',  // gemeente of the volunteer who ordered; '' = unknown
     buggy: {
       id: row.buggy_id,
       code: row.buggy_code,

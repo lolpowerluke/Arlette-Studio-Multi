@@ -22,6 +22,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import {errorMessage} from "@/lib/errors";
 import {deletedOn, SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
 import { formatPhone } from "@/lib/format";
+import {matchesRental} from "./search";
 import s from "./style.module.css";
 
 type TabId = "intake" | "reservaties" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "buitengebruik" | "afgeschreven";
@@ -71,6 +72,8 @@ export default function Workshop() {
         [isAdmin],
     );
     const [actionError, setActionError] = useState<string | null>(null);
+    // Rental tabs: kept when switching tabs, so a family can be followed from reservatie to pickup
+    const [search, setSearch] = useState("");
     const [busy, setBusy] = useState(false);
     const { confirm, dialog } = useConfirm();
     // Open "buiten gebruik stellen" popup: the buggy and how to send the proposal with its reason
@@ -125,12 +128,26 @@ export default function Workshop() {
                     ))}
                 </div>
 
+                {tab.rental && (
+                    <input
+                        className={s.search}
+                        type="search"
+                        aria-label="Reservaties opzoeken"
+                        placeholder="Zoek op babytheek, gemeente, naam, buggy of code"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                )}
+
                 <section className={s.panel} role="tabpanel" aria-label={tab.label}>
                     {loading && <p className={s.message}>Laden…</p>}
                     <ErrorText className={s.message}>{error}</ErrorText>
 
                     {tab.rental && rentals.data && (
-                        <RentalTable rentals={rentalsIn(tab.rental)} isAdmin={isAdmin} busy={busy} act={act}/>
+                        <RentalTable
+                            rentals={rentalsIn(tab.rental).filter((r) => matchesRental(r, search))}
+                            empty={search.trim() && rentalsIn(tab.rental).length ? "Geen resultaten voor deze zoekopdracht." : undefined}
+                            isAdmin={isAdmin} busy={busy} act={act}/>
                     )}
                     {tab.id === "intake" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["intake"])} detail="Todo" extra="Paspoort"
@@ -314,14 +331,15 @@ const NEXT_STEP: Partial<Record<RentalStatus, { status: RentalStatus; label: str
     opgehaald: {status: "terug", label: "Terug binnen"},
 };
 
-function RentalTable({rentals, isAdmin, busy, act}: {
+function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, busy, act}: {
     rentals: StaffRental[];
+    empty?: string;
     isAdmin: boolean;
     busy: boolean;
     act: Act
 }) {
     const { confirm, dialog } = useConfirm();
-    if (!rentals.length) return <p className={s.message}>Niets te doen in deze stap.</p>;
+    if (!rentals.length) return <p className={s.message}>{empty}</p>;
 
     return (
         <div className={s.tableWrap}>
@@ -351,6 +369,11 @@ function RentalTable({rentals, isAdmin, busy, act}: {
                                 {r.contactName}
                                 <div className={s.muted}>{formatPhone(r.phone)}</div>
                                 {r.email && <div className={s.muted}>{r.email}</div>}
+                                {(r.babytheek || r.municipality) && (
+                                    <div className={s.muted}>
+                                        {[r.babytheek, r.municipality].filter(Boolean).join(" · ")}
+                                    </div>
+                                )}
                             </td>
                             <td>
                                 {formatDate(r.startDate)} – {formatDate(r.endDate)}

@@ -187,6 +187,8 @@ export interface StaffRental {
   returnedAt: string | null;
   contactName: string;
   phone: string;
+  babytheek: string | null;   // babytheek of the order; null = none
+  municipality: string;       // gemeente of the volunteer who ordered; "" = unknown
   buggy: { id: number; code: string; name: string; intakeId: string; zone: string; status: BuggyStatus };
   // admins only
   email?: string;

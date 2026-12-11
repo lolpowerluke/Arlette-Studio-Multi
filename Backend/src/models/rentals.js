@@ -23,8 +23,11 @@ export function purgeOldRentals(today = new Date().toISOString().slice(0, 10)) {
 
 const SELECT_WITH_BUGGY = `
   SELECT rentals.*, orders.contact_name, orders.email, orders.phone, buggies.code AS buggy_code, buggies.name AS buggy_name, buggies.intake_id AS buggy_intake_id,
-    buggies.zone AS buggy_zone, buggies.status AS buggy_status
+    buggies.zone AS buggy_zone, buggies.status AS buggy_status,
+    babytheken.name AS babytheek_name, users.municipality AS municipality
   FROM rentals JOIN orders ON orders.id = rentals.order_id JOIN buggies ON buggies.id = rentals.buggy_id
+  LEFT JOIN babytheken ON babytheken.id = orders.babytheek_id
+  LEFT JOIN users ON users.id = orders.volunteer_id
 `;
 
 /** Rentals in the given statuses, soonest start first. */
