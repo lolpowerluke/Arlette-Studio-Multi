@@ -13,6 +13,7 @@ import type { Feature, FeatureCategory } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useRun } from "@/hooks/useRun";
+import { useConfirm } from "@/hooks/useConfirm";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -37,6 +38,7 @@ export default function FeatureManager() {
   const [newCategory, setNewCategory] = useState("");
   const [newFeature, setNewFeature] = useState<Record<number, { label: string; info: string }>>({});
   const [editing, setEditing] = useState<Editing | null>(null);
+  const { confirm, dialog } = useConfirm();
 
   useOnChange(loaded, (next) => {
     if (!next) return;
@@ -95,17 +97,17 @@ export default function FeatureManager() {
     });
   };
 
-  const removeCategory = (category: FeatureCategory): void => {
-    if (!window.confirm(`Categorie "${category.name}" verwijderen?`)) return;
+  const removeCategory = async (category: FeatureCategory): Promise<void> => {
+    if (!(await confirm({ text: `Categorie "${category.name}" verwijderen?`, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteFeatureCategory(category.id);
       setCategories((prev) => removeById(prev ?? [], category.id));
     });
   };
 
-  const removeFeature = (feature: Feature): void => {
+  const removeFeature = async (feature: Feature): Promise<void> => {
     const used = feature.buggyCount > 0 ? ` Het wordt ook weggehaald bij ${feature.buggyCount} buggy('s).` : "";
-    if (!window.confirm(`Kenmerk "${feature.label}" verwijderen?${used}`)) return;
+    if (!(await confirm({ text: `Kenmerk "${feature.label}" verwijderen?${used}`, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteFeature(feature.id);
       setFeatureList(removeById(features, feature.id));
@@ -122,6 +124,7 @@ export default function FeatureManager() {
 
   return (
     <section className={s.brands} aria-labelledby="features-title">
+      {dialog}
       <h2 id="features-title">Kenmerken</h2>
       <p className={s.hint}>
         De kenmerken die je bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
@@ -180,7 +183,7 @@ export default function FeatureManager() {
                     type="button"
                     disabled={category.featureCount > 0}
                     title={category.featureCount > 0 ? "Heeft nog kenmerken" : undefined}
-                    onClick={() => removeCategory(category)}
+                    onClick={() => void removeCategory(category)}
                   >
                     Verwijderen
                   </button>
@@ -257,7 +260,7 @@ export default function FeatureManager() {
                         >
                           Wijzigen
                         </button>
-                        <button type="button" onClick={() => removeFeature(feature)}>
+                        <button type="button" onClick={() => void removeFeature(feature)}>
                           Verwijderen
                         </button>
                       </>

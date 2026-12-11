@@ -18,6 +18,7 @@ import PageHeading from "@/components/PageHeading";
 import ErrorText from "@/components/ErrorText";
 import {useAuth} from "@/context/AuthContext";
 import {useApi} from "@/hooks/useApi";
+import { useConfirm } from "@/hooks/useConfirm";
 import {errorMessage} from "@/lib/errors";
 import {deletedOn, SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
 import { formatPhone } from "@/lib/format";
@@ -71,6 +72,7 @@ export default function Workshop() {
     );
     const [actionError, setActionError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const { confirm, dialog } = useConfirm();
     // Open "buiten gebruik stellen" popup: the buggy and how to send the proposal with its reason
     const [scrapProposal, setScrapProposal] = useState<ScrapProposal | null>(null);
 
@@ -102,6 +104,7 @@ export default function Workshop() {
 
     return (
         <main>
+            {dialog}
             <Container>
                 <PageHeading title="Werkplaats" backTo="/admin">
                     <p>Nieuwe buggy&rsquo;s binnennemen, reservaties klaarzetten, buggy&rsquo;s meegeven, terugnemen en inspecteren.</p>
@@ -199,11 +202,9 @@ export default function Workshop() {
                                             <button
                                                 className="btnSmall"
                                                 disabled={busy}
-                                                onClick={() => {
-                                                    const ok = window.confirm(
-                                                        `"${b.name}" afschrijven? De buggy wordt na ${SCRAPPED_RETENTION_DAYS} dagen verwijderd.`,
-                                                    );
-                                                    if (ok) void act(() => scrapBuggy(b.id));
+                                                onClick={async () => {
+                                                    const text = `"${b.name}" afschrijven? De buggy wordt na ${SCRAPPED_RETENTION_DAYS} dagen verwijderd.`;
+                                                    if (await confirm({text, confirmLabel: "Afschrijven"})) void act(() => scrapBuggy(b.id));
                                                 }}
                                             >
                                                 Afschrijven
@@ -319,10 +320,12 @@ function RentalTable({rentals, isAdmin, busy, act}: {
     busy: boolean;
     act: Act
 }) {
+    const { confirm, dialog } = useConfirm();
     if (!rentals.length) return <p className={s.message}>Niets te doen in deze stap.</p>;
 
     return (
         <div className={s.tableWrap}>
+            {dialog}
             <table className={s.table}>
                 <thead>
                 <tr>
@@ -365,8 +368,9 @@ function RentalTable({rentals, isAdmin, busy, act}: {
                                         <button
                                             className={`btnSmall ${s.off}`}
                                             disabled={busy}
-                                            onClick={() => {
-                                                if (window.confirm(`Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`)) {
+                                            onClick={async () => {
+                                                const text = `Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`;
+                                                if (await confirm({text, confirmLabel: "Verhuur annuleren"})) {
                                                     void act(() => setRentalStatus(r.id, "geannuleerd"));
                                                 }
                                             }}

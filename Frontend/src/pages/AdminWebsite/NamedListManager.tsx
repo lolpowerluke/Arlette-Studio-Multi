@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useRun } from "@/hooks/useRun";
+import { useConfirm } from "@/hooks/useConfirm";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -67,6 +68,7 @@ export default function NamedListManager<T extends Item>({
   const [newName, setNewName] = useState("");
   const [newShort, setNewShort] = useState("");
   const [editing, setEditing] = useState<Editing | null>(null);
+  const { confirm, dialog } = useConfirm();
 
   useOnChange(loaded, setItems);
 
@@ -108,8 +110,9 @@ export default function NamedListManager<T extends Item>({
     });
   };
 
-  const removeItem = (item: T): void => {
-    if (!window.confirm(`${noun.charAt(0).toUpperCase() + noun.slice(1)} "${item.name}" verwijderen?`)) return;
+  const removeItem = async (item: T): Promise<void> => {
+    const text = `${noun.charAt(0).toUpperCase() + noun.slice(1)} "${item.name}" verwijderen?`;
+    if (!(await confirm({ text, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await remove(item.id);
       setItems((prev) => removeById(prev ?? [], item.id));
@@ -123,6 +126,7 @@ export default function NamedListManager<T extends Item>({
 
   return (
     <section className={s.brands} aria-labelledby={`${id}-title`}>
+      {dialog}
       <h2 id={`${id}-title`}>{title}</h2>
       <p className={s.hint}>{hint}</p>
       <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
@@ -216,7 +220,7 @@ export default function NamedListManager<T extends Item>({
                     type="button"
                     disabled={item.buggyCount > 0}
                     title={item.buggyCount > 0 ? "Nog in gebruik" : undefined}
-                    onClick={() => removeItem(item)}
+                    onClick={() => void removeItem(item)}
                   >
                     Verwijderen
                   </button>

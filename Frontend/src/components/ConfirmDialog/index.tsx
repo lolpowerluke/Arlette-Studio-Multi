@@ -38,6 +38,8 @@ export default function ConfirmDialog({
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         e.preventDefault();
+        // Keep a parent Modal from also closing
+        e.stopPropagation();
         onCancel();
       }}
     >

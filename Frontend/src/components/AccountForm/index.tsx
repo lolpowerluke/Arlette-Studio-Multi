@@ -19,6 +19,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
+import { DISCARD, useConfirm } from "@/hooks/useConfirm";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { roleLabels } from "@/lib/labels";
 import s from "./style.module.css";
@@ -50,6 +51,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const me = useAuth().user;
   const isMe = staff !== undefined && staff.id === me?.id;
   const navigate = useNavigate();
+  const { confirm, dialog } = useConfirm();
   // The overview's role filter (?rol=) picks the default role and is kept when going back
   const { search } = useLocation();
   const filtered = new URLSearchParams(search).get("rol");
@@ -90,9 +92,9 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
     email !== (staff?.email ?? "") ||
     password !== "";
 
-  const close = (): void => {
+  const close = async (): Promise<void> => {
     if (saving) return;
-    if (!done && dirty && !window.confirm("Wijzigingen negeren?")) return;
+    if (!done && dirty && !(await confirm(DISCARD))) return;
     void navigate(overview);
   };
 
@@ -181,12 +183,12 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   if (done) {
     return (
-      <Modal title="Account aangemaakt" onClose={close}>
+      <Modal title="Account aangemaakt" onClose={() => void close()}>
         <p>{done.message}</p>
         {done.code && <strong className={s.code}>{done.code}</strong>}
         <ErrorText className={s.error}>{done.warning}</ErrorText>
         <div className={s.actions}>
-          <button className="btn" type="button" autoFocus onClick={close}>
+          <button className="btn" type="button" autoFocus onClick={() => void close()}>
             Sluiten
           </button>
         </div>
@@ -195,7 +197,8 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   }
 
   return (
-    <Modal title={title} onClose={close}>
+    <Modal title={title} onClose={() => void close()}>
+      {dialog}
       <form className={s.form} onSubmit={(e) => void submit(e)}>
         <div className={s.columns}>
           <div className={s.fields}>
@@ -313,7 +316,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
               <SubmitButton busy={saving}>
                 {editing ? "Opslaan" : "Account Toevoegen"}
               </SubmitButton>
-              <button className="btn btnOutline" type="button" onClick={close}>
+              <button className="btn btnOutline" type="button" onClick={() => void close()}>
                 Annuleren
               </button>
             </div>

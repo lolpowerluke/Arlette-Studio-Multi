@@ -3,6 +3,7 @@ import { getBuggyTypes, updateBuggyTypeChecklist } from "@/api";
 import type { BuggyTypeEntry } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
+import { useConfirm } from "@/hooks/useConfirm";
 import { sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./ChecklistEditor.module.css";
@@ -57,6 +58,7 @@ export default function ChecklistEditor() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const nextKey = useRef(0);
+  const { confirm, dialog } = useConfirm();
 
   const current = types?.find((t) => t.id === draft?.typeId);
   const dirty = isDirty(draft, current);
@@ -83,10 +85,10 @@ export default function ChecklistEditor() {
 
   const setRows = (rows: Row[]) => edit({ rows });
 
-  const pickType = (id: number) => {
+  const pickType = async (id: number) => {
     const type = types?.find((t) => t.id === id);
     if (!type || type.id === draft?.typeId) return;
-    if (dirty && !window.confirm("Je wijzigingen aan deze checklist zijn nog niet opgeslagen. Toch wisselen?")) return;
+    if (dirty && !(await confirm({ text: "Je wijzigingen aan deze checklist zijn nog niet opgeslagen.", confirmLabel: "Toch wisselen" }))) return;
     setDraft(draftOf(type));
     setNewPart("");
     resetMessages();
@@ -145,6 +147,7 @@ export default function ChecklistEditor() {
 
   return (
     <section className={s.editor} aria-labelledby="checklist-title">
+      {dialog}
       <h2 id="checklist-title">Checklist paspoort</h2>
       <p className={s.hint}>
         De onderdelen op het afdrukbare paspoort van een buggy, per type, in de volgorde van het blad. De
@@ -162,7 +165,7 @@ export default function ChecklistEditor() {
             <select
               id="checklist-type"
               value={draft.typeId}
-              onChange={(e) => pickType(Number(e.target.value))}
+              onChange={(e) => void pickType(Number(e.target.value))}
             >
               {types.map((t) => (
                 <option key={t.id} value={t.id}>

@@ -4,6 +4,7 @@ import type { Babytheek, BabytheekInput } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useRun } from "@/hooks/useRun";
+import { useConfirm } from "@/hooks/useConfirm";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -22,6 +23,7 @@ export default function BabytheekManager() {
   const [list, setList] = useState<Babytheek[] | null>(null);
   const [draft, setDraft] = useState<BabytheekInput>(EMPTY);
   const [editing, setEditing] = useState<Babytheek | null>(null);
+  const { confirm, dialog } = useConfirm();
 
   useOnChange(loaded, setList);
 
@@ -52,8 +54,9 @@ export default function BabytheekManager() {
     });
   };
 
-  const remove = (babytheek: Babytheek): void => {
-    if (!window.confirm(`Babytheek "${babytheek.name}" verwijderen? Haar vrijwilligers krijgen dan geen babytheek meer.`)) return;
+  const remove = async (babytheek: Babytheek): Promise<void> => {
+    const text = `Babytheek "${babytheek.name}" verwijderen? Haar vrijwilligers krijgen dan geen babytheek meer.`;
+    if (!(await confirm({ text, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteBabytheek(babytheek.id);
       setList((prev) => removeById(prev ?? [], babytheek.id));
@@ -62,6 +65,7 @@ export default function BabytheekManager() {
 
   return (
     <section className={s.brands} aria-labelledby="babytheken-title">
+      {dialog}
       <h2 id="babytheken-title">E-mails babytheken</h2>
       <p className={s.hint}>
         Een babytheek krijgt de e-mails over de reserveringen van haar vrijwilligers. Welke babytheek bij
@@ -124,7 +128,7 @@ export default function BabytheekManager() {
                   <button type="button" onClick={() => setEditing(babytheek)}>
                     Wijzigen
                   </button>
-                  <button type="button" onClick={() => remove(babytheek)}>
+                  <button type="button" onClick={() => void remove(babytheek)}>
                     Verwijderen
                   </button>
                 </>

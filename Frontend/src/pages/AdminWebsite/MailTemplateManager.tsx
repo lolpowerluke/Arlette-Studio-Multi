@@ -3,6 +3,7 @@ import { getMailTemplates, resetMailTemplate, updateMailTemplate } from "@/api";
 import type { MailTemplate } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
+import { useConfirm } from "@/hooks/useConfirm";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./MailTemplateManager.module.css";
 import page from "./style.module.css";
@@ -55,6 +56,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const { confirm, dialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   // Where a clicked placeholder goes: the field last focused (default: the body)
@@ -99,8 +101,9 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
     void run(() => updateMailTemplate(template.key, { to, subject, body }), true);
   };
 
-  const reset = (): void => {
-    if (!window.confirm("De standaardtekst en -ontvangers van deze e-mail terugzetten? Je aanpassingen gaan verloren.")) return;
+  const reset = async (): Promise<void> => {
+    const text = "De standaardtekst en -ontvangers van deze e-mail terugzetten? Je aanpassingen gaan verloren.";
+    if (!(await confirm({ text, confirmLabel: "Terugzetten" }))) return;
     void run(() => resetMailTemplate(template.key));
   };
 
@@ -126,6 +129,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
 
   return (
     <section className={`${s.item} ${open ? s.open : ""}`}>
+      {dialog}
       <button type="button" className={s.toggle} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         <span className={s.moment}>{template.moment}</span>
         <span className={s.to}>
@@ -206,7 +210,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
             </button>
           )}
           {template.custom && (
-            <button className="btn btnOutline" type="button" disabled={busy} onClick={reset}>
+            <button className="btn btnOutline" type="button" disabled={busy} onClick={() => void reset()}>
               Standaardtekst terugzetten
             </button>
           )}

@@ -9,6 +9,7 @@ import Container from "@/components/Container";
 import PageHeading from "@/components/PageHeading";
 import SegmentedControl from "@/components/SegmentedControl";
 import { useApi } from "@/hooks/useApi";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useAuth } from "@/context/AuthContext";
 import { errorMessage } from "@/lib/errors";
 import { roleLabels } from "@/lib/labels";
@@ -50,6 +51,7 @@ export default function AdminVolunteers() {
   const volunteers = useApi(() => getVolunteers(), []);
   const staff = useApi(() => getStaffAccounts(), []);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const { confirm, dialog } = useConfirm();
   const me = useAuth().user;
   // In the URL, so the dashboard can link to one role
   const [params, setParams] = useSearchParams();
@@ -65,7 +67,7 @@ export default function AdminVolunteers() {
   };
 
   const confirmDelete = async (name: string, del: () => Promise<unknown>): Promise<void> => {
-    if (!window.confirm(`Account van ${name} verwijderen?`)) return;
+    if (!(await confirm({ text: `Account van ${name} verwijderen?`, confirmLabel: "Verwijderen" }))) return;
     setDeleteError(null);
     try {
       await del();
@@ -104,6 +106,7 @@ export default function AdminVolunteers() {
 
   return (
     <main>
+      {dialog}
       <Container>
         <PageHeading title="Overzicht Accounts" backTo="/admin" />
 

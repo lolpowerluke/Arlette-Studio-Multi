@@ -19,6 +19,7 @@ import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useOnChange } from "@/hooks/useOnChange";
+import { DISCARD, useConfirm } from "@/hooks/useConfirm";
 import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
 import FeatureManager from "./FeatureManager";
@@ -85,6 +86,7 @@ function useActiveSection(ids: string[]): string {
 export default function AdminWebsite() {
   const active = useActiveSection(SECTION_IDS);
   const navigate = useNavigate();
+  const { confirm, dialog } = useConfirm();
   const { refresh: refreshTheme } = useTheme();
 
   const {
@@ -154,13 +156,14 @@ export default function AdminWebsite() {
     });
   };
 
-  const cancel = (): void => {
-    if (dirty && !window.confirm("Wijzigingen negeren?")) return;
+  const cancel = async (): Promise<void> => {
+    if (dirty && !(await confirm(DISCARD))) return;
     navigate("/admin");
   };
 
   return (
     <main>
+      {dialog}
       <Container>
         <PageHeading title="Overzicht Website" backTo="/admin" />
 
@@ -260,7 +263,7 @@ export default function AdminWebsite() {
               <SubmitButton busy={saving} disabled={!dirty}>
                 Opslaan
               </SubmitButton>
-              <button className="btn btnOutline" type="button" onClick={cancel}>
+              <button className="btn btnOutline" type="button" onClick={() => void cancel()}>
                 Annuleren
               </button>
             </div>

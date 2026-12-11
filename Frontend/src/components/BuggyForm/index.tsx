@@ -33,6 +33,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
+import { DISCARD, useConfirm } from "@/hooks/useConfirm";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { byName, compareNl } from "@/lib/list";
@@ -100,6 +101,7 @@ interface Props {
  */
 export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Props) {
   const navigate = useNavigate();
+  const { confirm, dialog } = useConfirm();
   // A technieker can't set prices, add brands or delete buggies (the backend enforces it too)
   const isAdmin = useAuth().user?.role === "admin";
   const [input, setInput] = useState<BuggyInput>(
@@ -240,13 +242,14 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
     }
   };
 
-  const cancel = (): void => {
-    if (dirty && !window.confirm("Wijzigingen negeren?")) return;
+  const cancel = async (): Promise<void> => {
+    if (dirty && !(await confirm(DISCARD))) return;
     navigate("/admin/buggies");
   };
 
   return (
     <main>
+      {dialog}
       <Container>
         <div className={s.back}>
           <BackButton label="Terug" to="/admin/buggies" />
@@ -564,7 +567,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 </button>
               )}
               {mode === "add" && (
-                <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
+                <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => void cancel()}>
                   Annuleren
                 </button>
               )}

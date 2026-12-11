@@ -10,6 +10,7 @@ import Container from "@/components/Container";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
+import { useConfirm } from "@/hooks/useConfirm";
 import { matchesListFilters } from "@/lib/filters";
 import { errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
@@ -42,10 +43,11 @@ export default function AdminBuggies() {
     localStorage.setItem("adminBuggiesView", next);
   };
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const { confirm, dialog } = useConfirm();
   const role = useAuth().user?.role ?? "technieker";
   const isAdmin = role === "admin";
   const remove = async (buggy: Buggy): Promise<void> => {
-    if (!window.confirm(`Buggy "${buggy.name}" verwijderen?`)) return;
+    if (!(await confirm({ text: `Buggy "${buggy.name}" verwijderen?`, confirmLabel: "Verwijderen" }))) return;
     setDeleteError(null);
     try {
       await deleteBuggy(buggy.id);
@@ -58,6 +60,7 @@ export default function AdminBuggies() {
 
   return (
     <main>
+      {dialog}
       <Container>
         <PageHeading title="Overzicht Buggy’s" backTo="/admin" />
 
