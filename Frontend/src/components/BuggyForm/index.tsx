@@ -553,7 +553,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
 
             <div className={s.actions}>
               <button className={`btn ${s.action}`} type="submit" disabled={saving}>
-                {saving ? "Bezig…" : mode === "add" ? "Creër Buggy" : "Update Buggy"}
+                {saving ? "Bezig…" : mode === "add" ? "Creëer Buggy" : "Update Buggy"}
               </button>
               {mode === "edit" && buggy && (
                 <button
