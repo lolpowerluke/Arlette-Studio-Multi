@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useDismiss } from "@/hooks/useDismiss";
 import s from "./style.module.css";
 
 interface Props {
@@ -29,19 +30,13 @@ export default function ConfirmDialog({
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  useDismiss(ref, onCancel);
 
   return (
     <dialog
       ref={ref}
       className={s.dialog}
       aria-label={title}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape") return;
-        e.preventDefault();
-        // Keep a parent Modal from also closing
-        e.stopPropagation();
-        onCancel();
-      }}
     >
       {icon && (
         <svg

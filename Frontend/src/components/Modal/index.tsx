@@ -1,9 +1,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { useDismiss } from "@/hooks/useDismiss";
 import s from "./style.module.css";
 
 interface Props {
   title: string;
-  /** Called on Escape. The parent decides whether to close. */
+  /** Escape or a click outside: cancel, or the only button. The parent decides whether to close. */
   onClose: () => void;
   children: ReactNode;
   /** Shown before the title. */
@@ -19,18 +20,13 @@ export default function Modal({ title, onClose, children, icon }: Props) {
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  useDismiss(ref, onClose);
 
   return (
     <dialog
       ref={ref}
       className={s.modal}
       aria-label={title}
-      onKeyDown={(e) => {
-        // Not onCancel: browsers force-close on a second Escape there
-        if (e.key !== "Escape") return;
-        e.preventDefault();
-        onClose();
-      }}
     >
       <h2 className={s.title}>
         {icon}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createOrder, getSettings } from "@/api";
 import BackButton from "@/components/BackButton";
@@ -10,6 +10,7 @@ import FormField from "@/components/FormField";
 import ErrorText from "@/components/ErrorText";
 import { useCart, type CartItem } from "@/context/CartContext";
 import { useApi } from "@/hooks/useApi";
+import { useDismiss } from "@/hooks/useDismiss";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { addMonths, formatDateNl, formatEuros, formatPhone } from "@/lib/format";
@@ -305,23 +306,10 @@ function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, onC
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(wrapRef, () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }, open);
 
   if (!finePointer) {
     return (
