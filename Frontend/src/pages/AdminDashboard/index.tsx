@@ -81,9 +81,11 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
             </li>
           ))}
         </ul>
-        <Link className={s.textLink} to="/admin/vrijwilligers">
-          Alle accounts
-        </Link>
+        <div className={s.buttons}>
+          <Link className="btn" to="/admin/vrijwilligers">
+            Alle accounts
+          </Link>
+        </div>
       </section>
 
       <section className={s.card}>
