@@ -7,7 +7,6 @@ import s from "./style.module.css";
 
 // Public privacy statement (GDPR art. 13). Keep it in step with what the app
 // really stores: see "Open issues (GDPR / AVG)" in TASKS.md.
-// TODO(client): legal basis, retention and host are not confirmed yet.
 
 /** A detail from organisation.ts, or a visible placeholder while it is empty. */
 function Fill({value}: { value: string }) {
