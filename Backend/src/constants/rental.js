@@ -31,6 +31,9 @@ export function rentalPrice(pricePerDay, startDate, months) {
   return { days, price: Math.round(pricePerDay * days * 100) / 100 };
 }
 
+/** Planned return date of a stored rental; null for legacy rentals without months. */
+export const rentalEnd = (row) => (row.months ? addMonths(row.start_date, row.months) : null);
+
 /** Sum of item prices, in cents first so floats don't drift (0.1 + 0.2). */
 export const sumPrices = (prices) => prices.reduce((cents, p) => cents + Math.round(p * 100), 0) / 100;
 

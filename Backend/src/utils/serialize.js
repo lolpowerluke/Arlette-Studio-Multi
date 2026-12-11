@@ -1,4 +1,6 @@
 import { toEuros } from './money.js';
+import { rentalEnd } from '../constants/rental.js';
+import { daysBetween } from './dates.js';
 const toCamelKey = (key) => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 export function toCamel(row) {
@@ -37,8 +39,8 @@ export function serializeBuggy(row) {
     zone: row.zone,
     maxWeightKg: row.max_weight_kg,
     maxRentalMonths: row.max_rental_months,
-    features: JSON.parse(row.features),
-    compatibleWith: JSON.parse(row.compatible_with),
+    features: row.features,
+    compatibleWith: row.compatibleWith,
     pricePerDay: toEuros(row.price_per_day),
     description: row.description,
     images: JSON.parse(row.images),
@@ -60,7 +62,7 @@ export function serializeStaffRental(row, role) {
     orderId: row.order_id,
     status: row.status,
     startDate: row.start_date,
-    endDate: row.end_date,
+    endDate: rentalEnd(row),
     returnedAt: row.returned_at,
     contactName: row.contact_name,
     phone: row.phone,
@@ -78,7 +80,7 @@ export function serializeStaffRental(row, role) {
     ...rental,
     email: row.email,
     months: row.months,
-    days: row.days,
+    days: row.months ? daysBetween(row.start_date, rentalEnd(row)) : null,
     pricePerDay: row.price_per_day == null ? null : toEuros(row.price_per_day),
     price: row.price == null ? null : toEuros(row.price),
   };

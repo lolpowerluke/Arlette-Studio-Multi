@@ -78,10 +78,8 @@ export async function create(req, res) {
     VALUES (@volunteerId, (SELECT babytheek_id FROM users WHERE id = @volunteerId), @contactName, @email, @phone, @totalPrice)
   `;
   const INSERT_RENTAL = `
-    INSERT INTO rentals (order_id, buggy_id, volunteer_id, contact_name, email, phone, start_date, end_date, months,
-      price_per_day, days, price)
-    VALUES (@orderId, @buggyId, @volunteerId, @contactName, @email, @phone, @startDate, @endDate, @months,
-      @pricePerDay, @days, @price)
+    INSERT INTO rentals (order_id, buggy_id, start_date, months, price_per_day, price)
+    VALUES (@orderId, @buggyId, @startDate, @months, @pricePerDay, @price)
   `;
 
   // All rentals or none. Each buggy is reserved, so the catalogue hides it until it is back and checked.
@@ -91,7 +89,7 @@ export async function create(req, res) {
     const rentals = [];
     for (const item of priced) {
       const { id } = await db.run(INSERT_RENTAL, {
-        ...contact, ...item, orderId, volunteerId, pricePerDay: toCents(item.pricePerDay), price: toCents(item.price),
+        ...item, orderId, pricePerDay: toCents(item.pricePerDay), price: toCents(item.price),
       });
       await setBuggyStatus(item.buggyId, 'gereserveerd');
       rentals.push({ rentalId: id, ...item });

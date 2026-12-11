@@ -1,30 +1,30 @@
 import db from '../config/db.js';
 import { addMonths } from '../utils/dates.js';
+import { rentalEnd } from '../constants/rental.js';
 
 // Rentals are kept this long after the buggy is returned, then deleted
 export const RENTAL_RETENTION_MONTHS = 24;
 
 /**
  * Deletes finished rentals (afgerond, geannuleerd) whose buggy came back more than RENTAL_RETENTION_MONTHS ago,
- * plus orders left empty. Uses the real return date; end_date (planned return) for older or cancelled rentals.
+ * plus orders left empty. Uses the real return date; the planned one for older or cancelled rentals.
  * Rentals still running are never deleted, however late they are.
  */
 export function purgeOldRentals(today = new Date().toISOString().slice(0, 10)) {
   const cutoff = addMonths(today, -RENTAL_RETENTION_MONTHS);
   return db.transaction(async () => {
-    const { changes } = await db.run(`
-      DELETE FROM rentals WHERE status IN ('afgerond', 'geannuleerd')
-        AND COALESCE(returned_at, end_date, start_date) < ?
-    `, cutoff);
-    await db.run('DELETE FROM orders WHERE id NOT IN (SELECT order_id FROM rentals WHERE order_id IS NOT NULL)');
-    return changes;
+    const finished = await db.all("SELECT * FROM rentals WHERE status IN ('afgerond', 'geannuleerd')");
+    const old = finished.filter((r) => (r.returned_at ?? rentalEnd(r) ?? r.start_date) < cutoff).map((r) => r.id);
+    if (old.length) await db.run(`DELETE FROM rentals WHERE id IN (${old.map(() => '?').join(', ')})`, ...old);
+    await db.run('DELETE FROM orders WHERE NOT EXISTS (SELECT 1 FROM rentals WHERE rentals.order_id = orders.id)');
+    return old.length;
   });
 }
 
 const SELECT_WITH_BUGGY = `
-  SELECT rentals.*, buggies.code AS buggy_code, buggies.name AS buggy_name, buggies.intake_id AS buggy_intake_id,
+  SELECT rentals.*, orders.contact_name, orders.email, orders.phone, buggies.code AS buggy_code, buggies.name AS buggy_name, buggies.intake_id AS buggy_intake_id,
     buggies.zone AS buggy_zone, buggies.status AS buggy_status
-  FROM rentals JOIN buggies ON buggies.id = rentals.buggy_id
+  FROM rentals JOIN orders ON orders.id = rentals.order_id JOIN buggies ON buggies.id = rentals.buggy_id
 `;
 
 /** Rentals in the given statuses, soonest start first. */

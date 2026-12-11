@@ -54,7 +54,7 @@ export async function update(req, res) {
 
 export async function remove(req, res) {
   const brand = await getBrand(req);
-  if (await Brands.brandInUse(brand.name)) {
+  if (await Brands.brandInUse(brand.id)) {
     throw new ApiError('CONFLICT', 'Dit merk wordt nog door een buggy gebruikt');
   }
   await Brands.deleteBrand(brand.id);

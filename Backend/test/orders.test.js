@@ -88,10 +88,19 @@ test('an order stores the price of each rental and the total', async () => {
   assert.deepEqual(res.body.items.map((i) => [i.pricePerDay, i.days, i.price]), [[1, days[0], prices[0]], [2.75, days[1], prices[1]]]);
   assert.equal(res.body.totalPrice, sumPrices(prices));
 
-  const rows = await db.all('SELECT price_per_day, days, price FROM rentals WHERE order_id = ? ORDER BY id', res.body.id);
-  assert.deepEqual(rows.map((r) => [r.price_per_day, r.days, r.price]), [[100, days[0], toCents(prices[0])], [275, days[1], toCents(prices[1])]]);
+  // Later price changes keep the agreed price
+  const minimum = (await db.get("SELECT value FROM settings WHERE `key` = 'minimumPrice'"))?.value;
+  await setSetting('minimumPrice', 9900);
+  await db.run('UPDATE buggies SET price_per_day = 9900 WHERE id IN (?, ?)', ...buggyIds);
+
+  const rows = await db.all('SELECT price_per_day, months, price FROM rentals WHERE order_id = ? ORDER BY id', res.body.id);
+  assert.deepEqual(rows.map((r) => [r.price_per_day, r.months, r.price]), [[100, 2, toCents(prices[0])], [275, 1, toCents(prices[1])]]);
   const order = await db.get('SELECT total_price FROM orders WHERE id = ?', res.body.id);
   assert.equal(order.total_price, toCents(sumPrices(prices)));
+
+  await setSetting('minimumPrice', minimum ? JSON.parse(minimum) : 0);
+  await db.run('UPDATE buggies SET price_per_day = 100 WHERE id = ?', buggyIds[0]);
+  await db.run('UPDATE buggies SET price_per_day = 275 WHERE id = ?', buggyIds[1]);
 });
 
 test('a price sent by the client is ignored', async () => {

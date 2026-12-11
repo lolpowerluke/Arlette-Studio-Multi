@@ -63,7 +63,7 @@ export async function updateChecklist(req, res) {
 
 export async function remove(req, res) {
   const type = await getType(req);
-  if (await Types.typeInUse(type.name)) {
+  if (await Types.typeInUse(type.id)) {
     throw new ApiError('CONFLICT', 'Dit type wordt nog door een buggy gebruikt');
   }
   await Types.deleteType(type.id);
