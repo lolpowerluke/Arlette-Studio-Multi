@@ -21,7 +21,7 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
   const editable = Boolean(onUpload || onDelete);
 
   return (
-    <div className={s.album} aria-label={editable ? "Afbeeldingen beheren" : "Afbeeldingen"}>
+    <div className={s.album} role="group" aria-label={editable ? "Afbeeldingen beheren" : "Afbeeldingen"}>
       {images.map((src, index) => (
         <figure className={s.frame} key={`${index}-${src}`}>
           <img className={s.image} src={assetUrl(src)} alt={`${alt} ${index + 1}`} />

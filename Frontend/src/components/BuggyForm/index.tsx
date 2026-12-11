@@ -331,7 +331,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             )}
             <fieldset className={s.section}>
               <legend>Kenmerken Buggy</legend>
-              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
+              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij &ldquo;Overzicht Website&rdquo;.</p>}
               <div className={s.pills}>
                 {(featureList ?? []).map((feature) => (
                   <FeatureCheckbox
@@ -489,7 +489,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   <input
                     type="search"
                     className={s.checklistSearch}
-                    aria-label="Zoek een buggy voor past met"
+                    aria-label="Zoek een buggy voor &quot;Past met&quot;"
                     placeholder="Zoek op naam, merk of code…"
                     value={compatibleQuery}
                     onChange={(e) => setCompatibleQuery(e.target.value)}
@@ -519,7 +519,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               <textarea
                 id="description"
                 rows={5}
-                placeholder="Product Omschrijving..."
+                placeholder="Productomschrijving…"
                 value={input.description}
                 onChange={(e) => set({ description: e.target.value })}
               />
@@ -555,7 +555,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
 
             <div className={s.actions}>
               <SubmitButton busy={saving} className={`btn ${s.action}`}>
-                {mode === "add" ? "Creëer Buggy" : "Update Buggy"}
+                {mode === "add" ? "Creëer Buggy" : "Buggy Opslaan"}
               </SubmitButton>
               {mode === "edit" && buggy && (
                 <button
@@ -597,7 +597,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
         )}
         {confirmingDelete && (
           <ConfirmDialog
-            text="Weet u zeker dat u door wilt gaan? Deze handeling kan niet ongedaan worden gemaakt en zal dit item definitief verwijderen."
+            text="Weet je zeker dat je door wilt gaan? Deze handeling kan niet ongedaan worden gemaakt en zal dit item definitief verwijderen."
             confirmLabel="Buggy Verwijderen"
             onConfirm={() => void remove()}
             onCancel={() => setConfirmingDelete(false)}

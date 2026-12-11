@@ -49,7 +49,7 @@ export default function LoginPage() {
           <h1>Log in</h1>
         </div>
         <div className={s.textInputs}>
-          {role == "admin" ? (
+          {role === "admin" ? (
             <>
               {/* dev: plain text so the "tech" dev login passes the browser check */}
               <FormField label="E-mailadres" name="email" type={import.meta.env.DEV ? "text" : "email"} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />

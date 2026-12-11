@@ -51,7 +51,7 @@ export async function getSettings(req, res) {
 export async function updateSettings(req, res) {
   await validate(req.body, {
     bufferDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Buffer moet een geheel getal ≥ 0 zijn',
-    maxBufferDays: (v, b) => !(Number.isInteger(v) && v >= b.bufferDays) && 'Maximum buffer moet ≥ minimum buffer zijn',
+    maxBufferDays: (v, b) => !(Number.isInteger(v) && v >= b?.bufferDays) && 'Maximum buffer moet ≥ minimum buffer zijn',
     maxRentalDays: (v) => !(Number.isInteger(v) && v >= 0) && 'Termijn moet een geheel getal ≥ 0 zijn',
     minimumPrice: (v) => !(typeof v === 'number' && Number.isFinite(v) && v >= 0) && 'Prijs moet een getal ≥ 0 zijn',
     arletteEmail: (v) => v !== undefined && !(v === '' || isEmail(v?.trim?.())) && 'Ongeldig e-mailadres',

@@ -33,7 +33,7 @@ export function PeriodPanel({ form, bufferDays }: { form: RentalForm; bufferDays
       <ErrorText className={s.formError}>{errors.months}</ErrorText>
 
       <div className={s.pickup}>
-        <h3>Gewenste pickup</h3>
+        <h3>Gewenste ophaaldatum</h3>
         <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} maxDate={maxDate} rangeEnd={endDate} />
       </div>
       <ErrorText className={s.formError}>{errors.startDate}</ErrorText>
@@ -44,14 +44,14 @@ export function PeriodPanel({ form, bufferDays }: { form: RentalForm; bufferDays
       )}
 
       <p className={s.notice} role="note">
-        <strong>Opgelet:</strong> U kunt alleen een startdatum kiezen die {bufferDays} dagen
-        vanaf vandaag ligt. Deze marge zorgt ervoor dat alles soepel verloopt.
+        <strong>Opgelet:</strong> U kunt alleen een startdatum kiezen die minstens {bufferDays}{" "}
+        {bufferDays === 1 ? "dag" : "dagen"} na vandaag ligt. Deze marge zorgt ervoor dat alles soepel verloopt.
       </p>
 
       <div className={s.actions}>
         {/* Primary: straight to the cart. Secondary: keep browsing. */}
         <button className={`btn ${s.action}`} type="submit">
-          Reserveer Nu
+          Reserveer nu
         </button>
         <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => form.addToCart(false)}>
           {form.inCart ? "Bijwerken in mijn lijst" : "Toevoegen aan mijn lijst"}

@@ -18,6 +18,11 @@ const HOTSPOT_POSITIONS: Record<string, { x: number; y: number }> = {
   vervoer: { x: 163, y: 49 },
 };
 
+/** "Geschikt voor zandstrand" reads mid-sentence after "Ik wil graag…"; keeps acronyms ("ISOFIX"). */
+function lowerFirst(text: string): string {
+  return /^[A-Z][a-z]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+}
+
 export default function NeedsWizard() {
   const { data: features, error, loading } = useApi(getFeatures, []);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -90,7 +95,7 @@ export default function NeedsWizard() {
                 selectedCategories={selectedCategories}
                 onSelect={setActiveCategory}
               />
-              <div className={s.categoryTabs} aria-label="Delen van de buggy">
+              <div className={s.categoryTabs} role="group" aria-label="Delen van de buggy">
                 {categories.map((category) => (
                   <button
                     key={category}
@@ -120,7 +125,7 @@ export default function NeedsWizard() {
                             checked={selected.includes(feature.id)}
                             onChange={() => toggleFeature(feature.id)}
                           />
-                          <span>Ik wil graag… {feature.label}</span>
+                          <span>Ik wil graag… {lowerFirst(feature.label)}</span>
                         </label>
                       </li>
                     ))}
@@ -130,7 +135,7 @@ export default function NeedsWizard() {
 
               <div className={s.summary}>
                 {selected.length > 0 ? (
-                  <p>{selected.length} wens(en) gekozen</p>
+                  <p>{selected.length} {selected.length === 1 ? "wens" : "wensen"} gekozen</p>
                 ) : (
                   <p>Nog geen wensen gekozen.</p>
                 )}

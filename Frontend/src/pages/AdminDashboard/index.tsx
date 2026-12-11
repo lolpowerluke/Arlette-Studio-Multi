@@ -26,7 +26,7 @@ type Filter = "open" | BuggyStatus;
 
 const ACCOUNT_LABELS: Record<Role, string> = {
   admin: "Admins",
-  technieker: "Medewerkers",
+  technieker: "Techniekers",
   vrijwilliger: "Vrijwilligers",
 };
 
@@ -41,7 +41,7 @@ export default function AdminDashboard() {
       <Container>
         <div className={s.heading}>
           <h1>Welkom{user ? `, ${user.firstName}` : ""}</h1>
-          <p>Hieronder vind je een overzicht van alles wat je moet weten als {isAdmin ? "admin" : "medewerker"}.</p>
+          <p>Hieronder vind je een overzicht van alles wat je moet weten als {isAdmin ? "admin" : "technieker"}.</p>
           {/* A technieker has no prices, so no catalogue */}
           {isAdmin && (
             <Link className="btn" to="/catalogus">
@@ -97,10 +97,10 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
         <dl className={s.settings}>
           <dt>Minimumprijs/dag</dt>
           <dd>{settings ? formatEuros(settings.minimumPrice ?? 0) : "–"}</dd>
-          <dt>reservatietermijn</dt>
-          <dd>{settings ? `${settings.bufferDays}–${settings.maxBufferDays} d` : "–"}</dd>
-          <dt>Max. uitleentermijn</dt>
-          <dd>{settings ? `${settings.maxRentalDays} d` : "–"}</dd>
+          <dt>Buffer</dt>
+          <dd>{settings ? `${settings.bufferDays}–${settings.maxBufferDays} dagen` : "–"}</dd>
+          <dt>Max. huurtermijn</dt>
+          <dd>{settings ? `${settings.maxRentalDays} ${settings.maxRentalDays === 1 ? "dag" : "dagen"}` : "–"}</dd>
         </dl>
         <div className={s.buttons}>
           <Link className="btn" to="/admin/website">
@@ -161,7 +161,7 @@ function TechniekerCards() {
             Nieuwe buggy
           </Link>
           <Link className="btn btnOutline" to="/admin/buggies">
-            Alle
+            Alle buggy&rsquo;s
           </Link>
         </div>
       </section>
@@ -204,7 +204,7 @@ function RepairList({
 
   return (
     <section className={s.repair}>
-      <h2>Overview Buggy&rsquo;s</h2>
+      <h2>Overzicht Buggy&rsquo;s</h2>
 
       {/* Repair tiles double as filter; click again for all open */}
       <div className={s.tiles} aria-label="Buggy's per status">

@@ -24,7 +24,7 @@ export default function PrivacyPage() {
             <header className={s.top}>
                 <Container>
                     <Link to="/" aria-label="Arlette — naar start">
-                        <img src="/assets/logo_small.svg" alt="Arlette Logo"/>
+                        <img src="/assets/logo_small.svg" alt="Arlette-logo"/>
                     </Link>
                 </Container>
             </header>
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
                             het adres hierboven; we antwoorden binnen een maand.
                         </p>
                         <p>
-                            Ben je niet tevreden, dan kun je klacht indienen bij de Gegevensbeschermingsautoriteit,
+                            Ben je niet tevreden, dan kun je een klacht indienen bij de Gegevensbeschermingsautoriteit,
                             Drukpersstraat 35, 1000 Brussel, <a
                             href="https://www.gegevensbeschermingsautoriteit.be">gegevensbeschermingsautoriteit.be</a>.
                         </p>

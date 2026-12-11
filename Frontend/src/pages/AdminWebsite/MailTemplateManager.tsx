@@ -33,7 +33,7 @@ export default function MailTemplateManager() {
     <section className={page.brands} aria-labelledby="emails-title">
       <h2 id="emails-title">E-mails</h2>
       <p className={page.hint}>
-        De e-mails die automatisch vertrekken bij elke stap van een reservering. Woorden tussen
+        De e-mails die automatisch vertrekken bij elke stap van een reservatie. Woorden tussen
         accolades, zoals {"{klant}"}, worden bij het versturen ingevuld; klik op een woord onder de tekst om
         het in te voegen. Betalingen staan in geen enkele e-mail: die regelen Arlette en de babytheek samen.
       </p>
@@ -133,7 +133,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
       <button type="button" className={s.toggle} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         <span className={s.moment}>{template.moment}</span>
         <span className={s.to}>
-          {template.to.length ? `naar ${template.to.map((w) => WHO[w]).join(" + ")}` : "wordt niet verstuurd"}
+          {template.to.length ? `Naar ${template.to.map((w) => WHO[w]).join(" + ")}` : "Wordt niet verstuurd"}
         </span>
         {template.custom && <span className={s.badge}>Aangepast</span>}
       </button>

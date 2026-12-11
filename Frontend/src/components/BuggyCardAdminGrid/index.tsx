@@ -44,7 +44,7 @@ export default function BuggyCardAdminGrid({ buggy, onDelete }: Props) {
           </div>
           <div>
             <dt>Max Gewicht Kind:</dt>
-            <dd>{buggy.maxWeightKg}kg</dd>
+            <dd>{buggy.maxWeightKg} kg</dd>
           </div>
         </dl>
         {buggy.scrappedAt && (

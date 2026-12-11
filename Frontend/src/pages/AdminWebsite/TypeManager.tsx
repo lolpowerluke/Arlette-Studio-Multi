@@ -1,4 +1,5 @@
 import { createBuggyType, deleteBuggyType, getBuggyTypes, renameBuggyType } from "@/api";
+import { typeLabel } from "@/lib/labels";
 import ChecklistEditor from "./ChecklistEditor";
 import NamedListManager from "./NamedListManager";
 
@@ -19,6 +20,7 @@ export default function TypeManager() {
         create={(input) => createBuggyType(input.name)}
         update={(id, input) => renameBuggyType(id, input.name)}
         remove={deleteBuggyType}
+        format={typeLabel}
         code={{ label: "Prefix", read: (type) => type.prefix, editable: false, maxLength: 2 }}
       />
       <ChecklistEditor />

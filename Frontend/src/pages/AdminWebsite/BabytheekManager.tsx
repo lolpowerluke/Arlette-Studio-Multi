@@ -68,7 +68,7 @@ export default function BabytheekManager() {
       {dialog}
       <h2 id="babytheken-title">E-mails babytheken</h2>
       <p className={s.hint}>
-        Een babytheek krijgt de e-mails over de reserveringen van haar vrijwilligers. Welke babytheek bij
+        Een babytheek krijgt de e-mails over de reservaties van haar vrijwilligers. Welke babytheek bij
         een vrijwilliger hoort, kies je bij het account van de vrijwilliger.
       </p>
       <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
@@ -125,10 +125,10 @@ export default function BabytheekManager() {
                       {babytheek.address && ` · ${babytheek.address}`}
                     </small>
                   </span>
-                  <button type="button" onClick={() => setEditing(babytheek)}>
+                  <button type="button" aria-label={`${babytheek.name} wijzigen`} onClick={() => setEditing(babytheek)}>
                     Wijzigen
                   </button>
-                  <button type="button" onClick={() => void remove(babytheek)}>
+                  <button type="button" aria-label={`${babytheek.name} verwijderen`} onClick={() => void remove(babytheek)}>
                     Verwijderen
                   </button>
                 </>

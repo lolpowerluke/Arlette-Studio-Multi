@@ -4,6 +4,7 @@ import type { BuggyTypeEntry } from "@/api/types";
 import { useApi } from "@/hooks/useApi";
 import { useOnChange } from "@/hooks/useOnChange";
 import { useConfirm } from "@/hooks/useConfirm";
+import { typeLabel } from "@/lib/labels";
 import { sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./ChecklistEditor.module.css";
@@ -169,7 +170,7 @@ export default function ChecklistEditor() {
             >
               {types.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name}
+                  {typeLabel(t.name)}
                 </option>
               ))}
             </select>
@@ -201,7 +202,7 @@ export default function ChecklistEditor() {
           {draft.rows.length > 0 && (
             <ol className={s.parts} aria-labelledby="checklist-parts-title">
               {draft.rows.map((row, i) => {
-                const name = row.text.trim() || `onderdeel ${i + 1}`;
+                const name = row.text.trim() || `Onderdeel ${i + 1}`;
                 return (
                   <li key={row.key}>
                     <span className={s.index} aria-hidden="true">

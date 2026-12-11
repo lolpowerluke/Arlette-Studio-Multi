@@ -56,9 +56,9 @@ export const CHILDREN_OPTIONS: FilterOption[] = [
 /** "Leeftijd en gewicht", matched on the weight in each label (Buggy.maxWeightKg). */
 export const AGE_OPTIONS: FilterOption[] = [
   { id: "0-8m", label: "0-8 maanden (tot 15 kg)", test: (b) => b.maxWeightKg === 15 },
-  { id: "8-18m", label: "8-18 maanden (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
-  { id: "18m-4j", label: "18 maanden - 4 jaar (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
-  { id: "0-4j", label: "0-4 jaar (tot 22kg)", test: (b) => b.maxWeightKg === 22 },
+  { id: "8-18m", label: "8-18 maanden (tot 22 kg)", test: (b) => b.maxWeightKg === 22 },
+  { id: "18m-4j", label: "18 maanden - 4 jaar (tot 22 kg)", test: (b) => b.maxWeightKg === 22 },
+  { id: "0-4j", label: "0-4 jaar (tot 22 kg)", test: (b) => b.maxWeightKg === 22 },
 ];
 
 /** Array-valued filters FilterPanel toggles one value of. */

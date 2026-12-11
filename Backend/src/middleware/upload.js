@@ -26,7 +26,8 @@ const upload = multer({
 export function uploadImage(req, res, next) {
   upload.single('image')(req, res, (err) => {
     if (err instanceof multer.MulterError) {
-      const message = err.code === 'LIMIT_FILE_SIZE' ? 'Afbeelding mag max 5MB zijn' : err.message;
+      // multer's own messages are English: only one file, field "image"
+      const message = err.code === 'LIMIT_FILE_SIZE' ? 'Afbeelding mag maximaal 5 MB zijn' : 'Upload één afbeelding';
       return next(ApiError.validation({ image: message }));
     }
     if (err) return next(err);

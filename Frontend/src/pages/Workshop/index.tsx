@@ -21,7 +21,7 @@ import {useApi} from "@/hooks/useApi";
 import { useConfirm } from "@/hooks/useConfirm";
 import {errorMessage} from "@/lib/errors";
 import {deletedOn, SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
-import { formatPhone } from "@/lib/format";
+import { formatPhone, todayIso } from "@/lib/format";
 import {matchesRental} from "./search";
 import s from "./style.module.css";
 
@@ -52,7 +52,6 @@ const DEFAULT_TAB: TabId = "reservaties";
 
 const formatDate = (iso: string | null): string =>
     iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
-const today = (): string => new Date().toISOString().slice(0, 10);
 
 /**
  * Werkplaats (admin, technieker): every step between an order and the buggy being lendable again.
@@ -150,19 +149,19 @@ export default function Workshop() {
                             isAdmin={isAdmin} busy={busy} act={act}/>
                     )}
                     {tab.id === "intake" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["intake"])} detail="Todo" extra="Paspoort"
+                        <BuggyTable buggies={buggiesIn(["intake"])} detail="Te doen" extra="Paspoort"
                                     empty="Geen nieuwe buggy's in intake.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "inspectie" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Todo" extra="Paspoort"
+                        <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Te doen" extra="Paspoort"
                                     empty="Geen buggy's in inspectie.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "onderhoud" && buggies.data && (
-                        <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Todo" extra="Paspoort"
+                        <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Te doen" extra="Paspoort"
                                     empty="Geen buggy's in onderhoud.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} extra={<PassportButton buggy={b}/>} detail={
@@ -357,7 +356,7 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                 <tbody>
                 {rentals.map((r) => {
                     const next = NEXT_STEP[r.status];
-                    const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < today();
+                    const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < todayIso();
                     return (
                         <tr key={r.id}>
                             <td>
@@ -392,8 +391,8 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                                             className={`btnSmall ${s.off}`}
                                             disabled={busy}
                                             onClick={async () => {
-                                                const text = `Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`;
-                                                if (await confirm({text, confirmLabel: "Verhuur annuleren"})) {
+                                                const text = `Reservatie van "${r.buggy.name}" voor ${r.contactName} annuleren?`;
+                                                if (await confirm({text, confirmLabel: "Reservatie annuleren"})) {
                                                     void act(() => setRentalStatus(r.id, "geannuleerd"));
                                                 }
                                             }}
@@ -478,7 +477,7 @@ function PassportButton({buggy}: { buggy: Buggy }) {
     );
 }
 
-const Done = () => <span className={s.done} aria-label="gedaan"> ✓</span>;
+const Done = () => <span className={s.done} aria-label="Gedaan"> ✓</span>;
 
 /** Repair and cleaning start ticked (todo); untick what isn't needed. */
 function Inspection({buggy, busy, act, askScrap}: {
@@ -496,7 +495,7 @@ function Inspection({buggy, busy, act, askScrap}: {
             <PassportButton buggy={buggy}/>
         } detail={
             <fieldset className={s.checks}>
-                <legend className="visuallyHidden">Todo</legend>
+                <legend className="visuallyHidden">Te doen</legend>
                 <label>
                     <input type="checkbox" checked={needsRepair}
                            onChange={(e) => setNeedsRepair(e.target.checked)}/> Herstellen

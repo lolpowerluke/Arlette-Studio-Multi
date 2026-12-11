@@ -9,7 +9,7 @@ type ResultState =
   | { order: Order; names: Record<number, string> }
   | { error: string };
 
-/** After "Reservering plaatsen": "Hoera!!!" on success, or the error that stopped the order. */
+/** After "Bestelling plaatsen": "Hoera!!!" on success, or the error that stopped the order. */
 export default function OrderResultPage() {
   const state = useLocation().state as ResultState | null;
   if (!state) return <Navigate to="/catalogus" replace />;

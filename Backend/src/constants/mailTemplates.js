@@ -97,5 +97,3 @@ export const MAIL_TEMPLATES = [
     body: 'De reservering #{reservering} van de buggy {buggy} ({code}) voor {klant} ({startdatum} tot {einddatum}) is geannuleerd.',
   },
 ];
-
-export const MAIL_TEMPLATE_KEYS = MAIL_TEMPLATES.map((t) => t.key);

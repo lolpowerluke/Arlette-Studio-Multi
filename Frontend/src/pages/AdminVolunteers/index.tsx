@@ -133,11 +133,11 @@ export default function AdminVolunteers() {
               <Avatar className={s.avatar} src={r.photo} />
               <dl className={s.fields}>
                 <div>
-                  <dt>Naam:</dt>
+                  <dt>Voornaam:</dt>
                   <dd title={r.firstName}>{r.firstName}</dd>
                 </div>
                 <div>
-                  <dt>Achternaam</dt>
+                  <dt>Achternaam:</dt>
                   <dd title={r.lastName}>{r.lastName}</dd>
                 </div>
                 <div>

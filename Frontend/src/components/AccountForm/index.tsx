@@ -224,7 +224,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
               </fieldset>
             )}
             <FormField
-              label="Naam"
+              label="Voornaam"
               required
               value={firstName}
               error={fieldErrors.firstName}

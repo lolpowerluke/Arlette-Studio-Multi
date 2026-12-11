@@ -59,9 +59,9 @@ const isOptionalOneOf = (list) => (v) => v === undefined || v === null || list.i
 // Returns the input with brand and type in canonical spelling.
 async function validateInput(body, id) {
   await validate(body, {
-    intakeId: (v) => !isOptionalString(v) && 'Ongeldige intake ID',
+    intakeId: (v) => !isOptionalString(v) && 'Ongeldig intake-ID',
     name: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
-    type: async (v) => !(isNonEmptyString(v) && (await findTypeByName(v))) && 'Ongeldig buggy type',
+    type: async (v) => !(isNonEmptyString(v) && (await findTypeByName(v))) && 'Ongeldig buggytype',
     brand: async (v) =>
       (!isNonEmptyString(v) && 'Merk is verplicht') ||
       (!(await findBrandByName(v)) && 'Onbekend merk, voeg het eerst toe aan de merkenlijst'),
@@ -74,15 +74,15 @@ async function validateInput(body, id) {
     pricePerDay: async (v) => {
       const { minimumPrice } = await readSettings();
       return !(typeof v === 'number' && Number.isFinite(v) && v >= minimumPrice) &&
-        `Prijs moet minstens € ${minimumPrice.toFixed(2)} zijn`;
+        `Prijs moet minstens € ${minimumPrice.toFixed(2).replace('.', ',')} zijn`;
     },
     description: (v) => !isOptionalString(v) && 'Ongeldige omschrijving',
     status: (v) => !BUGGY_STATUSES.includes(v) && 'Ongeldige status',
-    zone: (v) => !isNonEmptyString(v) && 'Zone is verplicht',
-    maxWeightKg: (v) => !isPositiveNumber(v) && 'Max gewicht moet een positief getal zijn',
-    maxRentalMonths: (v) => !(Number.isInteger(v) && v > 0) && 'Max uitleentijd moet een positief geheel getal zijn',
+    zone: (v) => !isNonEmptyString(v) && 'Locatie is verplicht',
+    maxWeightKg: (v) => !isPositiveNumber(v) && 'Maximaal gewicht moet een positief getal zijn',
+    maxRentalMonths: (v) => !(Number.isInteger(v) && v > 0) && 'Maximale uitleentijd moet een positief geheel getal zijn',
     features: async (v) => !(await isFeatureIdList(v)) && 'Ongeldige kenmerken',
-    isNew: (v) => typeof v !== 'boolean' && 'Nieuw moet true of false zijn',
+    isNew: (v) => typeof v !== 'boolean' && 'Kies of de buggy nieuw is',
   });
   return { ...body, brand: (await findBrandByName(body.brand)).name, type: (await findTypeByName(body.type)).name };
 }
@@ -257,8 +257,8 @@ export async function inspect(req, res) {
 /** Marks repair and/or cleaning as done; once both are done the buggy is beschikbaar again. */
 export async function maintenance(req, res) {
   await validate(req.body, {
-    repaired: (v) => !(v === undefined || v === true) && 'repaired kan enkel true zijn',
-    cleaned: (v) => !(v === undefined || v === true) && 'cleaned kan enkel true zijn',
+    repaired: (v) => !(v === undefined || v === true) && 'Ongeldige keuze',
+    cleaned: (v) => !(v === undefined || v === true) && 'Ongeldige keuze',
   });
   const buggy = await inStatus(req, ['te_herstellen', 'in_reparatie'], 'Deze buggy is niet in onderhoud');
   const needsRepair = buggy.needsRepair && !req.body.repaired;

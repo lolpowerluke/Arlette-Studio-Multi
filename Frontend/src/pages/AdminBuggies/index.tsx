@@ -76,7 +76,7 @@ export default function AdminBuggies() {
               }}
               buggies={allBuggies}
               role={role}
-              title="Admin Panel"
+              title="Adminpaneel"
               showRepairDetail
             />
           </aside>

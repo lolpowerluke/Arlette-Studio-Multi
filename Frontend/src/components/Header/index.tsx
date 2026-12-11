@@ -93,7 +93,7 @@ export default function Header() {
             <Container>
                 <div className={styles.content}>
                     <Link to="/" aria-label="Arlette — naar start">
-                        <img src="/assets/logo_small.svg" alt="Arlette Logo" />
+                        <img src="/assets/logo_small.svg" alt="Arlette-logo" />
                     </Link>
                     {!isAdmin && (
                         <form className={styles.searchForm} onSubmit={handleSearch} role="search">
@@ -138,7 +138,7 @@ export default function Header() {
                     <div className={styles.userProfile}>
                         {user && <span>{user.firstName}</span>}
                         <button className="btnSmall" type="button" onClick={handleLogout}>
-                            Log out
+                            Uitloggen
                         </button>
                         {!isAdmin && (
                             <Link

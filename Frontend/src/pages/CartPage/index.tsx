@@ -115,7 +115,7 @@ export default function CartPage() {
 
             <section className={s.summary} aria-label="Overzicht">
               <h2>Overzicht</h2>
-              <p className={s.count}>Totaal Artikelen ({cart.items.length})</p>
+              <p className={s.count}>Totaal artikelen ({cart.items.length})</p>
               <ul className={s.periods}>
                 {cart.items.map((item, i) => (
                   <li key={item.buggyId}>
@@ -127,7 +127,7 @@ export default function CartPage() {
                 ))}
               </ul>
               <hr />
-              <p className={s.total}>Totaal te Betalen: €{formatEuros(total)}</p>
+              <p className={s.total}>Totaal te betalen: €{formatEuros(total)}</p>
 
               <div className={s.contact}>
                 <h2>Gegevens</h2>
@@ -177,7 +177,7 @@ export default function CartPage() {
                 />
                 <span>
                   Ik heb de klant op de hoogte gebracht van de{" "}
-                  <Link to="/privacy" target="_blank" rel="noreferrer">privacy verklaring</Link>
+                  <Link to="/privacy" target="_blank" rel="noreferrer">privacyverklaring</Link>
                 </span>
               </label>
               <ErrorText className={s.error}>{errors.privacy}</ErrorText>
@@ -185,7 +185,7 @@ export default function CartPage() {
               <ErrorText className={s.error}>{errors.items}</ErrorText>
               <button className={`btn ${s.submit}`} type="submit" disabled={submitting} aria-busy={submitting}>
                 {submitting && <span className={s.spinner} aria-hidden="true" />}
-                {submitting ? "Versturen…" : "Bestelling Plaatsen"}
+                {submitting ? "Versturen…" : "Bestelling plaatsen"}
               </button>
             </section>
           </form>
@@ -194,8 +194,8 @@ export default function CartPage() {
           <ConfirmDialog
             icon={false}
             text="U staat op het punt een bestelling te plaatsen. Weet u zeker dat u wilt doorgaan?"
-            confirmLabel="Bestelling Afronden"
-            cancelLabel="Nog Niet"
+            confirmLabel="Bestelling afronden"
+            cancelLabel="Nog niet"
             onConfirm={() => void placeOrder()}
             onCancel={() => setConfirming(false)}
           />
@@ -246,7 +246,7 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
 
         <dl className={s.meta}>
           <div>
-            <dt>Ophaal datum:</dt>
+            <dt>Ophaaldatum:</dt>
             <dd>
               <StartDateField
                 label={`Startdatum ${item.name}`}

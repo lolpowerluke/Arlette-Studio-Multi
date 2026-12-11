@@ -39,9 +39,9 @@ async function checkItems(items, user) {
     if (!dateError && buggy) {
       const months = allowedMonths(item.startDate, buggy.maxRentalMonths, maxRentalDays);
       if (!months.includes(item?.months)) {
-        fields[key('months')] = months.length
-          ? `Kies een periode van ${months[0]} tot ${months.at(-1)} maanden`
-          : 'Deze buggy kan niet zo lang uitgeleend worden';
+        fields[key('months')] = !months.length ? 'Deze buggy kan niet zo lang uitgeleend worden'
+          : months.length === 1 ? `Kies een periode van ${months[0]} ${months[0] === 1 ? 'maand' : 'maanden'}`
+          : `Kies een periode van ${months[0]} tot ${months.at(-1)} maanden`;
       }
     }
 

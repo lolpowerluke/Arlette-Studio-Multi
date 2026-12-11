@@ -50,7 +50,7 @@ export default function BuggyCardAdmin({ buggy, onDelete }: Props) {
           </div>
           <div>
             <dt>Max Gewicht Kind:</dt>
-            <dd>{buggy.maxWeightKg}kg</dd>
+            <dd>{buggy.maxWeightKg} kg</dd>
           </div>
         </dl>
         <Link className={s.print} to={`/admin/buggies/${buggy.id}/paspoort`}>

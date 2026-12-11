@@ -29,7 +29,7 @@ export default function MatchResult() {
 
         {data && !data.match && (
           <p className={s.empty}>
-            We vonden helaas geen buggy die past bij je noden. Pas je selectie gerust aan.
+            We vonden helaas geen buggy die past bij uw noden. Pas uw selectie gerust aan.
           </p>
         )}
 
