@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build": "cd Backend && npm ci && npm run seed",
-    "serve": "cd Backend && node src/server.js"
+    "build": "cd Backend && npm ci",
+    "serve": "cd Backend && npm run seed && node src/server.js"
   }
 }
