@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatEuros, minStartDate } from "./format";
+import { formatEuros, formatPhone, minStartDate } from "./format";
 
 describe("format helpers", () => {
   it("minStartDate returns a YYYY-MM-DD date bufferDays from today", () => {
@@ -12,5 +12,15 @@ describe("format helpers", () => {
   it("formats euros with a comma and two decimals", () => {
     expect(formatEuros(15.6)).toBe("15,60");
     expect(formatEuros(15)).toBe("15,00");
+  });
+});
+
+describe("formatPhone", () => {
+  it("groups digits as +yy xxx xx xx xx", () => {
+    expect(formatPhone("32470123456")).toBe("+32 470 12 34 56");
+    expect(formatPhone("0470 12 34 56")).toBe("+32 470 12 34 56");
+    expect(formatPhone("+31 6123")).toBe("+31 612 3");
+    expect(formatPhone("+32 470 12 34 56 99")).toBe("+32 470 12 34 56");
+    expect(formatPhone("")).toBe("");
   });
 });

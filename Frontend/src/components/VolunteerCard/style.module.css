@@ -1,8 +1,0 @@
-/* Fills AdminRow's picture square, like BuggyFrame does for buggies. */
-.avatar {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 12px;
-  object-fit: cover;
-}

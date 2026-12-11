@@ -13,7 +13,7 @@ interface Props {
   onDelete?: () => void;
 }
 
-/** One row of an admin overview: the shared look of BuggyCardAdmin and VolunteerCard. */
+/** One row of an admin overview: the shared look of BuggyCardAdmin. */
 export default function AdminRow({ media, title, children, editTo, onDelete }: Props) {
   return (
     <article className={`rowCard ${s.row}`}>

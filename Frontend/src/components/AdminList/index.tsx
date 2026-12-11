@@ -7,6 +7,8 @@ interface Props {
   /** Route of the "+" tile. Omit for a read-only list. */
   addTo?: string;
   addLabel?: string;
+  /** Extra class for the "+" tile (row lists). */
+  addClassName?: string;
   /** Optional controls between the heading and the "+" tile (search…). */
   toolbar?: ReactNode;
   loading?: boolean;
@@ -25,6 +27,7 @@ export default function AdminList({
   title,
   addTo,
   addLabel,
+  addClassName,
   toolbar,
   loading,
   error,
@@ -38,7 +41,7 @@ export default function AdminList({
       <h2>{title}</h2>
       {toolbar}
       {addTo && !grid && (
-        <Link className={`addTile ${s.add}`} to={addTo} aria-label={addLabel}>
+        <Link className={`addTile ${s.add} ${addClassName ?? ""}`} to={addTo} aria-label={addLabel}>
           +
         </Link>
       )}

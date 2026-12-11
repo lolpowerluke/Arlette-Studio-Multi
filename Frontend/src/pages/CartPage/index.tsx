@@ -11,7 +11,7 @@ import { useCart, type CartItem } from "@/context/CartContext";
 import { useApi } from "@/hooks/useApi";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorFields, errorMessage } from "@/lib/errors";
-import { addMonths, formatDateNl, formatEuros } from "@/lib/format";
+import { addMonths, formatDateNl, formatEuros, formatPhone } from "@/lib/format";
 import { clampMonths, monthlyPrice, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
 import s from "./style.module.css";
 
@@ -152,10 +152,13 @@ export default function CartPage() {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="+32 470 12 34 56"
+                  maxLength={16}
                   required
                   value={cart.contact.phone}
                   error={errors.phone}
-                  onChange={(e) => setContact({ phone: e.target.value })}
+                  onChange={(e) => setContact({ phone: formatPhone(e.target.value) })}
                 />
               </div>
 

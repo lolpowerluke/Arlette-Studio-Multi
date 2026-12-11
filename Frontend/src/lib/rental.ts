@@ -86,13 +86,13 @@ export function formatMonths(months: number): string {
 
 // Same rules as the backend (Backend/src/utils/validate.js)
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE = /^\+?[0-9 ()/.-]{8,20}$/;
+const PHONE = /^\+\d{2} \d{3} \d{2} \d{2} \d{2}$/;
 
 /** Client-side check of the shared contact details; keys match the API's field errors. */
 export function contactErrors(c: { contactName: string; email: string; phone: string }): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!c.contactName.trim()) errors.contactName = "Naam is verplicht";
   if (!EMAIL.test(c.email.trim())) errors.email = "Ongeldig e-mailadres";
-  if (!PHONE.test(c.phone.trim())) errors.phone = "Ongeldig telefoonnummer";
+  if (!PHONE.test(c.phone.trim())) errors.phone = "Gebruik +yy xxx xx xx xx";
   return errors;
 }

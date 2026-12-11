@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { Outlet, useSearchParams } from "react-router-dom";
+import { Link, Outlet, useSearchParams } from "react-router-dom";
 import { deleteStaffAccount, deleteVolunteer, getStaffAccounts, getVolunteers } from "@/api";
-import type { Role, StaffAccount, StaffRole, Volunteer } from "@/api/types";
+import type { Role, StaffAccount, Volunteer } from "@/api/types";
 import AdminList from "@/components/AdminList";
-import AdminRow from "@/components/AdminRow";
 import Avatar from "@/components/Avatar";
-import VolunteerCard from "@/components/VolunteerCard";
 import Container from "@/components/Container";
 import PageHeading from "@/components/PageHeading";
 import SegmentedControl from "@/components/SegmentedControl";
@@ -26,33 +24,39 @@ type RoleFilter = "alle" | Role;
 /** "?rol=" values; anything else shows every account. */
 const FILTERS: { value: RoleFilter; label: string }[] = [
   { value: "alle", label: "Alle" },
-  { value: "vrijwilliger", label: "Vrijwilligers" },
-  { value: "admin", label: "Admins" },
-  { value: "technieker", label: "Medewerkers" },
+  { value: "admin", label: "Admin" },
+  { value: "technieker", label: "Technieker" },
+  { value: "vrijwilliger", label: "Vrijwilliger" },
 ];
 
-const STAFF_SECTIONS: { role: StaffRole; title: string; empty: string }[] = [
-  { role: "admin", title: "Admins", empty: "Nog geen admins." },
-  { role: "technieker", title: "Medewerkers", empty: "Nog geen medewerkers." },
-];
+interface Row {
+  key: string;
+  role: Role;
+  firstName: string;
+  lastName: string;
+  photo: string | null;
+  /** Third column: gemeente for volunteers, e-mail for staff */
+  extraLabel: string;
+  extra: string;
+  editTo: string;
+  onDelete?: () => void;
+}
 
 /**
- * "Overzicht Accounts" (admin only): admins, techniekers and vrijwilligers.
- * Every account can be created, changed and deleted here; an admin can't delete their own account.
+ * "Overzicht Accounts" (admin only): admins, techniekers and vrijwilligers in one list.
+ * An admin can't delete their own account.
  */
 export default function AdminVolunteers() {
   const volunteers = useApi(() => getVolunteers(), []);
   const staff = useApi(() => getStaffAccounts(), []);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [staffError, setStaffError] = useState<string | null>(null);
   const me = useAuth().user;
-  // In the URL, so the dashboard can link to one role and the filter survives the add/edit dialogs
+  // In the URL, so the dashboard can link to one role
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.find((f) => f.value === params.get("rol"))?.value ?? "alle";
-  const shows = (role: Role): boolean => filter === "alle" || filter === role;
   const setFilter = (value: RoleFilter): void =>
     setParams(value === "alle" ? {} : { rol: value }, { replace: true });
-  // The "+" tile sits on the first list shown
+  const search = params.size ? `?${params}` : "";
   const addTo = `/admin/vrijwilligers/nieuw${filter === "alle" ? "" : `?rol=${filter}`}`;
 
   const reload = (): void => {
@@ -60,29 +64,43 @@ export default function AdminVolunteers() {
     staff.retry();
   };
 
-  const remove = async (volunteer: Volunteer): Promise<void> => {
-    if (!window.confirm(`Account van ${volunteer.firstName} ${volunteer.lastName} verwijderen?`)) return;
+  const confirmDelete = async (name: string, del: () => Promise<unknown>): Promise<void> => {
+    if (!window.confirm(`Account van ${name} verwijderen?`)) return;
     setDeleteError(null);
     try {
-      await deleteVolunteer(volunteer.id);
-      volunteers.retry();
+      await del();
+      reload();
     } catch (err) {
       setDeleteError(errorMessage(err));
     }
   };
 
-  const removeStaff = async (account: StaffAccount): Promise<void> => {
-    if (!window.confirm(`Account van ${account.firstName} ${account.lastName} verwijderen?`)) return;
-    setStaffError(null);
-    try {
-      await deleteStaffAccount(account.id);
-      staff.retry();
-    } catch (err) {
-      setStaffError(errorMessage(err));
-    }
-  };
+  const rows: Row[] = [
+    ...(staff.data ?? []).map((a) => ({
+      key: `s${a.id}`,
+      role: a.role,
+      firstName: a.firstName,
+      lastName: a.lastName,
+      photo: null,
+      extraLabel: "E-mail:",
+      extra: a.email,
+      editTo: `/admin/vrijwilligers/medewerker/${a.id}${search}`,
+      onDelete: a.id === me?.id ? undefined : () => void confirmDelete(`${a.firstName} ${a.lastName}`, () => deleteStaffAccount(a.id)),
+    })),
+    ...(volunteers.data ?? []).map((v) => ({
+      key: `v${v.id}`,
+      role: "vrijwilliger" as const,
+      firstName: v.firstName,
+      lastName: v.lastName,
+      photo: v.photo,
+      extraLabel: "Gemeente:",
+      extra: v.municipality || "–",
+      editTo: `/admin/vrijwilligers/${v.id}${search}`,
+      onDelete: () => void confirmDelete(`${v.firstName} ${v.lastName}`, () => deleteVolunteer(v.id)),
+    })),
+  ].filter((r) => filter === "alle" || r.role === filter);
 
-  const ofRole = (role: StaffRole): StaffAccount[] | undefined => staff.data?.filter((a) => a.role === role);
+  const loading = volunteers.loading || staff.loading;
 
   return (
     <main>
@@ -97,46 +115,55 @@ export default function AdminVolunteers() {
           onChange={setFilter}
         />
 
-        {shows("vrijwilliger") && (
         <AdminList
           className={s.list}
-          title="Vrijwilligers"
+          title="Bestaande Accounts"
           addTo={addTo}
           addLabel="Account aanmaken"
-          loading={volunteers.loading}
-          error={volunteers.error ?? deleteError}
-          emptyText={volunteers.data?.length === 0 ? "Nog geen vrijwilligers." : null}
+          addClassName={s.add}
+          loading={loading}
+          error={volunteers.error ?? staff.error ?? deleteError}
+          emptyText={!loading && rows.length === 0 ? "Nog geen accounts." : null}
         >
-          {volunteers.data?.map((volunteer) => (
-            <VolunteerCard key={volunteer.id} volunteer={volunteer} onDelete={() => void remove(volunteer)} />
+          {rows.map((r) => (
+            <article key={r.key} className={`rowCard ${s.row}`}>
+              <Avatar className={s.avatar} src={r.photo} />
+              <dl className={s.fields}>
+                <div>
+                  <dt>Naam:</dt>
+                  <dd>{r.firstName}</dd>
+                </div>
+                <div>
+                  <dt>Achternaam</dt>
+                  <dd>{r.lastName}</dd>
+                </div>
+                <div>
+                  <dt>{r.extraLabel}</dt>
+                  <dd>{r.extra}</dd>
+                </div>
+              </dl>
+              <div className={s.actions}>
+                <Link className={`iconBtn ${s.edit}`} to={r.editTo} aria-label={`${r.firstName} ${r.lastName} aanpassen`}>
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 17.2V21h3.8L17.8 10 14 6.2zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z" />
+                  </svg>
+                </Link>
+                {r.onDelete && (
+                  <button
+                    className="iconBtn iconBtnDelete"
+                    type="button"
+                    onClick={r.onDelete}
+                    aria-label={`${r.firstName} ${r.lastName} verwijderen`}
+                  >
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                      <path d="M5 5l14 14M19 5L5 19" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            </article>
           ))}
         </AdminList>
-        )}
-
-        {STAFF_SECTIONS.filter(({ role }) => shows(role)).map(({ role, title, empty }) => (
-          <AdminList
-            key={role}
-            className={s.list}
-            title={title}
-            addTo={filter === role ? addTo : undefined}
-            addLabel="Account aanmaken"
-            loading={staff.loading}
-            error={staff.error ?? staffError}
-            emptyText={ofRole(role)?.length === 0 ? empty : null}
-          >
-            {ofRole(role)?.map((account) => (
-              <AdminRow
-                key={account.id}
-                media={<Avatar className={s.avatar} src={null} />}
-                title={`${account.firstName} ${account.lastName}`}
-                editTo={`/admin/vrijwilligers/medewerker/${account.id}${params.size ? `?${params}` : ""}`}
-                onDelete={account.id === me?.id ? undefined : () => void removeStaff(account)}
-              >
-                <p>E-mailadres: {account.email}</p>
-              </AdminRow>
-            ))}
-          </AdminList>
-        ))}
 
         <Outlet context={{ volunteers: volunteers.data, staff: staff.data, reload } satisfies AccountsContext} />
       </Container>

@@ -1,5 +1,5 @@
 /* Shared card + chip primitives for list/grid items (BuggyCard, BuggyCardAdmin,
-   VolunteerCard, ...). Layout details stay in each component's CSS module. */
+   ...). Layout details stay in each component's CSS module. */
 
 .card {
   display: flex;

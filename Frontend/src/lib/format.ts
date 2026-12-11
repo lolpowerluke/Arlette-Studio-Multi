@@ -50,3 +50,21 @@ export function formatDateNl(iso: string): string {
 export function formatEuros(amount: number): string {
   return amount.toFixed(2).replace(".", ",");
 }
+
+const PHONE_GROUPS = [2, 3, 2, 2, 2];
+
+/** Formats as "+yy xxx xx xx xx"; a leading 0 becomes +32. */
+export function formatPhone(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (!raw.trim().startsWith("+") && digits.startsWith("0")) digits = `32${digits.slice(1)}`;
+  digits = digits.slice(0, 11);
+  if (!digits) return "";
+  const parts: string[] = [];
+  let i = 0;
+  for (const size of PHONE_GROUPS) {
+    if (i >= digits.length) break;
+    parts.push(digits.slice(i, i + size));
+    i += size;
+  }
+  return `+${parts.join(" ")}`;
+}

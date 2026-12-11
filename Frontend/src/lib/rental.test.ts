@@ -36,7 +36,7 @@ describe("rental form helpers", () => {
   });
 
   it("contactErrors mirrors the backend rules", () => {
-    expect(contactErrors({ contactName: "Sara", email: "sara@example.com", phone: "0470 12 34 56" })).toEqual({});
+    expect(contactErrors({ contactName: "Sara", email: "sara@example.com", phone: "+32 470 12 34 56" })).toEqual({});
     expect(Object.keys(contactErrors({ contactName: " ", email: "x", phone: "12" }))).toEqual([
       "contactName", "email", "phone",
     ]);
