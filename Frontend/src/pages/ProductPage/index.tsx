@@ -106,12 +106,6 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                             <BuggyFrame src={buggy.images[0]} alt={buggy.name}/>
                             {buggy.images.length > 1 && <ImageAlbum images={buggy.images.slice(1)} alt={buggy.name}/>}
                         </div>
-                        {settings && (
-                            <p className={s.notice} role="note">
-                                <strong>Opgelet:</strong> U kunt alleen een startdatum kiezen die {bufferDays} dagen
-                                vanaf vandaag ligt. Deze marge zorgt ervoor dat alles soepel verloopt.
-                            </p>
-                        )}
                         <dl className={s.specs}>
                             {/*<div>*/}
                             {/*    <dt>Type:</dt>*/}
@@ -193,7 +187,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
 
                     <section className={s.rental} aria-label="Huurperiode kiezen">
                         {settings ? (
-                            <PeriodPanel form={form}/>
+                            <PeriodPanel form={form} bufferDays={bufferDays}/>
                         ) : (
                             <p className={s.message}>Instellingen laden…</p>
                         )}

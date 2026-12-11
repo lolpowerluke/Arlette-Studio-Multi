@@ -141,8 +141,7 @@
     --calendar-bg: var(--button-bg);
     --calendar-txt: var(--button-txt);
     --calendar-muted-txt: color-mix(in srgb, var(--button-txt) 55%, transparent);
-    --calendar-buffer-bg: color-mix(in srgb, var(--bg-light) 35%, var(--button-bg));
-    --calendar-range-bg: color-mix(in srgb, var(--bg-light) 20%, var(--button-bg));
+    --calendar-range-bg: color-mix(in srgb, var(--bg-light) 35%, var(--button-bg));
     --calendar-selected-bg: var(--bg-light);
     --calendar-selected-txt: var(--button-bg);
     --cart-card-bg: var(--accent-yellow);

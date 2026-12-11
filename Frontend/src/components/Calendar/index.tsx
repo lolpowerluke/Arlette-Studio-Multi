@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toIsoDate, todayIso } from "@/lib/format";
+import { dayState } from "./days";
 import s from "./style.module.css";
 
 interface Props {
@@ -32,7 +33,8 @@ function monthGrid(year: number, month: number): Date[] {
 
 /**
  * "Huurperiode" month calendar. Days before minDate can't be picked; the days from
- * today up to minDate are shaded as the buffer ("wachttijd") set in the admin panel.
+ * today up to minDate are struck through as the buffer ("wachttijd") set in the admin panel.
+ * The chosen pickup day gets a dot, the rental period up to rangeEnd a highlighted band.
  */
 export default function Calendar({ value, onChange, minDate, maxDate, rangeEnd, label = "Huurperiode" }: Props) {
   const today = todayIso();
@@ -72,17 +74,14 @@ export default function Calendar({ value, onChange, minDate, maxDate, rangeEnd, 
         {monthGrid(view.year, view.month).map((date) => {
           const iso = toIsoDate(date);
           const outside = date.getMonth() !== view.month;
-          const beyond = !!maxDate && iso > maxDate;
-          const disabled = iso < minDate || beyond;
-          const buffer = iso >= today && iso < minDate;
-          const selected = iso === value;
-          const inRange = !!value && !!rangeEnd && iso > value && iso <= rangeEnd;
+          const day = dayState(iso, { today, minDate, maxDate, value, rangeEnd });
           const classes = [
             s.day,
-            (outside || beyond) && s.outside,
-            buffer && s.buffer,
-            inRange && s.range,
-            selected && s.selected,
+            (outside || day.disabled) && s.outside,
+            day.buffer && s.buffer,
+            day.inRange && s.range,
+            day.rangeStart && s.rangeStart,
+            day.selected && s.selected,
           ].filter(Boolean).join(" ");
 
           return (
@@ -90,13 +89,13 @@ export default function Calendar({ value, onChange, minDate, maxDate, rangeEnd, 
               key={iso}
               type="button"
               className={classes}
-              disabled={disabled}
-              aria-pressed={selected}
+              disabled={day.disabled}
+              aria-pressed={day.selected}
               aria-label={date.toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-                + (buffer ? " (buffertijd)" : "")}
+                + (day.buffer ? " (buffertijd)" : "")}
               onClick={() => onChange(iso)}
             >
-              {date.getDate()}
+              <span className={s.num}>{date.getDate()}</span>
             </button>
           );
         })}

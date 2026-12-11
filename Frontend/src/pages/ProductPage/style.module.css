@@ -142,6 +142,18 @@
   }
 }
 
+/* "Gewenste pickup": small title above the calendar */
+.pickup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
 .periodSummary {
   font-size: 0.9rem;
 }

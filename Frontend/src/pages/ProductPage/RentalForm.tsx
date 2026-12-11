@@ -6,8 +6,8 @@ import { formatMonths } from "@/lib/rental";
 import type { RentalForm } from "./useRentalForm";
 import s from "./style.module.css";
 
-/** "Huurperiode": calendar, duration and the two add buttons. */
-export function PeriodPanel({ form }: { form: RentalForm }) {
+/** "Huurperiode": duration, pickup calendar, buffer notice and the two add buttons. */
+export function PeriodPanel({ form, bufferDays }: { form: RentalForm; bufferDays: number }) {
   const monthsId = useId();
   const { startDate, months, monthOptions, minDate, maxDate, errors, added } = form;
   const endDate = startDate ? addMonths(startDate, months) : "";
@@ -20,8 +20,6 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
   return (
     <form className={s.period} onSubmit={handleSubmit} noValidate>
       <h2>Huurperiode</h2>
-      <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} maxDate={maxDate} rangeEnd={endDate} />
-      {errors.startDate && <p className={s.formError} role="alert">{errors.startDate}</p>}
 
       <div className={s.months}>
         <label htmlFor={monthsId}>Aantal maanden</label>
@@ -32,11 +30,22 @@ export function PeriodPanel({ form }: { form: RentalForm }) {
         </select>
       </div>
       {errors.months && <p className={s.formError} role="alert">{errors.months}</p>}
+
+      <div className={s.pickup}>
+        <h3>Gewenste pickup</h3>
+        <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} maxDate={maxDate} rangeEnd={endDate} />
+      </div>
+      {errors.startDate && <p className={s.formError} role="alert">{errors.startDate}</p>}
       {startDate && (
         <p className={s.periodSummary}>
           Van {formatDateNl(startDate)} tot {formatDateNl(endDate)}
         </p>
       )}
+
+      <p className={s.notice} role="note">
+        <strong>Opgelet:</strong> U kunt alleen een startdatum kiezen die {bufferDays} dagen
+        vanaf vandaag ligt. Deze marge zorgt ervoor dat alles soepel verloopt.
+      </p>
 
       <div className={s.actions}>
         {/* Primary: straight to the cart. Secondary: keep browsing. */}
