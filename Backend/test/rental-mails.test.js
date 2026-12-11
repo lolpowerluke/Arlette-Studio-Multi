@@ -81,7 +81,78 @@ test('each rental step mails the right people', async () => {
   };
   await step('klaar', ['bt@bt.be', 'klant@example.com']);
   await step('opgehaald', ['arlette@example.com', 'bt@bt.be', 'klant@example.com']);
-  await step('terug', ['arlette@example.com', 'bt@bt.be']);
+  await step('terug', ['arlette@example.com', 'bt@bt.be', 'klant@example.com']);
+});
+
+test('the order mail to the klant holds an overview of the reservation', async () => {
+  await rentOne();
+  const mail = outbox.find((m) => m.to === 'klant@example.com');
+  assert.match(mail.subject, /^Bevestiging reservering #\d+$/);
+  for (const part of ['Babytheek: Babytheek A, Straat 2', 'Vrijwilliger: Jan Allen', 'Mail (', '1 maand', '€ 1,00 per dag', 'Totaal: €', 'geen factuur']) {
+    assert.ok(mail.text.includes(part), part);
+  }
+  assert.doesNotMatch(mail.text, /\{\w+\}/, 'no placeholder left');
+});
+
+test('cancelling mails klant, babytheek and Arlette', async () => {
+  const { rentalId } = await rentOne();
+  outbox.length = 0;
+  assert.equal((await admin.patch(`/api/rentals/${rentalId}/status`).send({ status: 'geannuleerd' })).status, 200);
+  assert.deepEqual(recipients(), ['arlette@example.com', 'bt@bt.be', 'klant@example.com']);
+  assert.ok(outbox.every((m) => /geannuleerd/.test(m.subject)));
+});
+
+test('mail templates: admin only, edited text is used, reset restores the default', async () => {
+  assert.equal((await tech.get('/api/mail-templates')).status, 403);
+  const list = (await admin.get('/api/mail-templates')).body;
+  assert.ok(list.some((t) => t.key === 'geannuleerd_klant'));
+  assert.ok(list.find((t) => t.key === 'order_klant').placeholders.bon);
+
+  const bad = await admin.put('/api/mail-templates/klaar_klant').send({ to: ['buurman'], subject: 'Hoi {bon}', body: '' });
+  assert.equal(bad.status, 400);
+  assert.match(bad.body.error.fields.subject, /\{bon\}/);
+  assert.ok(bad.body.error.fields.body);
+  assert.ok(bad.body.error.fields.to);
+  assert.equal((await admin.put('/api/mail-templates/nope').send({ to: [], subject: 'a', body: 'b' })).status, 404);
+
+  const saved = await admin.put('/api/mail-templates/klaar_klant').send({ to: ['klant'], subject: 'Klaar: {code}', body: 'Dag {klant}, {buggy} is klaar.' });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.custom, true);
+
+  const { rentalId } = await rentOne();
+  outbox.length = 0;
+  await advance(rentalId, 'klaar');
+  const mail = outbox.find((m) => m.to === 'klant@example.com');
+  assert.match(mail.subject, /^Klaar: \S+$/);
+  assert.equal(mail.text, 'Dag Klant, Mail is klaar.');
+
+  const reset = await admin.delete('/api/mail-templates/klaar_klant');
+  assert.equal(reset.body.custom, false);
+  assert.equal(reset.body.subject, reset.body.defaultSubject);
+});
+
+test('mail templates: admins choose the recipients, none = not sent', async () => {
+  const t = (await admin.get('/api/mail-templates')).body.find((x) => x.key === 'terug_staff');
+  assert.deepEqual(t.to, ['babytheek', 'arlette']);
+  assert.deepEqual(t.defaultTo, t.to);
+
+  // Doubles and order do not matter
+  const saved = await admin.put('/api/mail-templates/terug_staff').send({ to: ['arlette', 'arlette'], subject: t.subject, body: t.body });
+  assert.deepEqual(saved.body.to, ['arlette']);
+  assert.equal(saved.body.custom, true);
+  const off = (await admin.get('/api/mail-templates')).body.find((x) => x.key === 'terug_klant');
+  await admin.put('/api/mail-templates/terug_klant').send({ to: [], subject: off.subject, body: off.body });
+
+  const { rentalId } = await rentOne();
+  for (const status of ['klaar', 'opgehaald']) await advance(rentalId, status);
+  outbox.length = 0;
+  await advance(rentalId, 'terug');
+  assert.deepEqual(recipients(), ['arlette@example.com']);
+
+  // Back to the default recipients: nothing stored
+  const back = await admin.put('/api/mail-templates/terug_staff').send({ to: ['babytheek', 'arlette'], subject: t.subject, body: t.body });
+  assert.equal(back.body.custom, false);
+  await admin.delete('/api/mail-templates/terug_klant');
 });
 
 test('inspection OK mails the babytheek once the buggy is beschikbaar', async () => {

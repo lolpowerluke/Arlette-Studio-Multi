@@ -88,6 +88,22 @@ export interface Babytheek {
 }
 export type BabytheekInput = Omit<Babytheek, "id">;
 
+/** GET /api/mail-templates (admin): one rental-flow mail. {naam} = placeholder, filled in when sent. */
+export interface MailTemplate {
+  key: string;
+  moment: string;
+  to: MailRecipient[]; // [] = not sent
+  subject: string;
+  body: string;
+  custom: boolean; // false = default recipients and text
+  defaultTo: MailRecipient[];
+  defaultSubject: string;
+  defaultBody: string;
+  placeholders: Record<string, string>; // name → what it holds; only these are allowed
+}
+export type MailRecipient = "klant" | "babytheek" | "arlette";
+export type MailTemplateInput = { to: MailRecipient[]; subject: string; body: string };
+
 /** GET /api/admins: an email + password account (admin or technieker). */
 export interface StaffAccount extends User {
   email: string;

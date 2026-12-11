@@ -122,6 +122,19 @@ interface Settings {
   minimumPrice?: number;      // "Minimum prijs 15,60"; raising it raises every buggy below it. Left out for a technieker
 }
 
+/** GET /api/mail-templates (admin): one rental-flow mail. {naam} = placeholder, filled in when sent. */
+interface MailTemplate {
+  key: string;                          // e.g. "order_klant", "geannuleerd_staff"
+  moment: string;                       // "Reservering gemaakt", "Klaar om opgehaald te worden", …
+  to: ("klant" | "babytheek" | "arlette")[]; // current recipients; [] = not sent
+  subject: string; body: string;        // current text
+  custom: boolean;                      // false = default recipients and text
+  defaultTo: ("klant" | "babytheek" | "arlette")[];
+  defaultSubject: string; defaultBody: string;
+  placeholders: Record<string, string>; // name → what it holds; only these are allowed
+}
+type MailTemplateInput = { to: ("klant" | "babytheek" | "arlette")[]; subject: string; body: string };
+
 /** GET /api/settings/below-minimum-price?price= */
 interface BelowMinimumBuggy { id: number; code: string; name: string; pricePerDay: number }
 
@@ -200,6 +213,9 @@ interface Order {
 | GET | `/api/settings` | any | – | `Settings` |
 | GET | `/api/settings/below-minimum-price` | admin | – query `price` | `BelowMinimumBuggy[]` (buggies a new minimum would raise) |
 | PUT | `/api/settings` | admin | `Settings` | `Settings` |
+| GET | `/api/mail-templates` | admin | – | `MailTemplate[]` |
+| PUT | `/api/mail-templates/:key` | admin | `MailTemplateInput` | `MailTemplate`. 400 with `fields.to` for an unknown recipient, `fields.subject`/`fields.body` when empty, too long or using an unknown placeholder |
+| DELETE | `/api/mail-templates/:key` | admin | – | `MailTemplate` back on its default recipients and text |
 | GET | `/api/dashboard` | admin, technieker | – | `DashboardStats` |
 | GET | `/api/buggies` | any | – query below | `Buggy[]` |
 | GET | `/api/buggies/:id` | any | – | `Buggy` |
