@@ -418,7 +418,7 @@ function BuggyTable({buggies, detail, extra, empty, children}: {
                     <th scope="col">{detail}</th>
                     {/* with an extra column, Actie is only as wide as its buttons: the header line stops there */}
                     <th scope="col" className={extra ? s.fit : undefined}>Actie</th>
-                    {extra && <th scope="col" className={s.outside}><span className={s.visuallyHidden}>{extra}</span></th>}
+                    {extra && <th scope="col" className={s.outside}><span className="visuallyHidden">{extra}</span></th>}
                 </tr>
                 </thead>
                 <tbody>{buggies.map(children)}</tbody>
@@ -482,7 +482,7 @@ function Inspection({buggy, busy, act, askScrap}: {
             <PassportButton buggy={buggy}/>
         } detail={
             <fieldset className={s.checks}>
-                <legend className={s.visuallyHidden}>Todo</legend>
+                <legend className="visuallyHidden">Todo</legend>
                 <label>
                     <input type="checkbox" checked={needsRepair}
                            onChange={(e) => setNeedsRepair(e.target.checked)}/> Herstellen

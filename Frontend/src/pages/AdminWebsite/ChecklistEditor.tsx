@@ -253,7 +253,7 @@ export default function ChecklistEditor() {
           )}
 
           <form className={s.add} onSubmit={addPart}>
-            <label htmlFor="checklist-new-part" className={s.visuallyHidden}>
+            <label htmlFor="checklist-new-part" className="visuallyHidden">
               Nieuw onderdeel
             </label>
             <input

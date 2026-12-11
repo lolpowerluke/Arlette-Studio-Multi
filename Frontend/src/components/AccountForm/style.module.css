@@ -44,10 +44,8 @@
   gap: 1.5rem;
 
   input {
-    box-sizing: border-box;
     width: 100%;
     height: 38px;
-    font: inherit;
   }
 }
 
@@ -168,8 +166,6 @@ p+.actions {
   gap: 0.35rem;
 
   select {
-    box-sizing: border-box;
     height: 38px;
-    font: inherit;
   }
 }

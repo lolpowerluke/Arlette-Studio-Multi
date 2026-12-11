@@ -124,13 +124,11 @@
 
   input,
   select {
-    box-sizing: border-box;
     width: 155px;
     height: 28px;
     border: 2px solid var(--accent-pink);
     border-radius: 3px;
     background-color: var(--bg-light);
-    font: inherit;
   }
 }
 
@@ -253,11 +251,9 @@
   }
 
   input {
-    box-sizing: border-box;
     width: 100%;
     max-width: 240px;
     height: 34px;
-    font: inherit;
   }
 }
 
