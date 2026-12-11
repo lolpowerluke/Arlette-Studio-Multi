@@ -8,6 +8,7 @@
 .item {
   border: 1px solid var(--divider);
   border-radius: 8px;
+  background-color: var(--accent-yellow);
 
   summary {
     display: flex;
@@ -53,25 +54,17 @@
     font-weight: 600;
   }
 
+  /* Colours, border and padding: the shared input style (css/input.css) */
   input,
   textarea {
     box-sizing: border-box;
     width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--input-border);
-    border-radius: 4px;
     font: inherit;
-    background: transparent;
-    color: inherit;
   }
 
   textarea {
     resize: vertical;
     line-height: 1.45;
-  }
-
-  [aria-invalid="true"] {
-    border-color: var(--txt-error);
   }
 }
 
@@ -88,7 +81,7 @@
 
   button {
     padding: 0.15rem 0.6rem;
-    border: 1px solid var(--divider);
+    border: 1px solid var(--cream);
     border-radius: 999px;
     font: inherit;
     font-size: 0.85rem;
@@ -98,7 +91,7 @@
     cursor: pointer;
 
     &:hover {
-      border-color: currentColor;
+      background-color: var(--cream);
     }
   }
 }

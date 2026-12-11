@@ -57,6 +57,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   // Where a clicked placeholder goes: the field last focused (default: the body)
   const subjectRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -65,7 +66,8 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   const dirty = subject !== template.subject || body !== template.body;
   const id = `mail-${template.key}`;
 
-  const run = async (action: () => Promise<MailTemplate>): Promise<void> => {
+  /** Runs a save or reset; on success `close` folds the card, on an error it stays open. */
+  const run = async (action: () => Promise<MailTemplate>, close = false): Promise<void> => {
     setBusy(true);
     setError(null);
     setFields({});
@@ -75,7 +77,8 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
       onSaved(updated);
       setSubject(updated.subject);
       setBody(updated.body);
-      setSaved(true);
+      if (close) setOpen(false);
+      else setSaved(true);
     } catch (err) {
       const f = errorFields(err);
       if (f) setFields(f);
@@ -87,7 +90,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
 
   const save = (e: SyntheticEvent): void => {
     e.preventDefault();
-    void run(() => updateMailTemplate(template.key, { subject, body }));
+    void run(() => updateMailTemplate(template.key, { subject, body }), true);
   };
 
   const reset = (): void => {
@@ -112,7 +115,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   };
 
   return (
-    <details className={s.item}>
+    <details className={s.item} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <span className={s.moment}>{template.moment}</span>
         <span className={s.to}>naar {template.to.map((w) => WHO[w]).join(" + ")}</span>
