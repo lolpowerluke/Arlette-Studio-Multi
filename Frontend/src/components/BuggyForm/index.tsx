@@ -256,331 +256,324 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
         {mode === "add" ? <h1>Nieuwe buggy toevoegen</h1> : <h1>Buggy ID: {buggy?.code}</h1>}
 
         <form className={s.form} onSubmit={(e) => void submit(e)}>
-        <div className={s.column}>
-          <div className={s.mainFrame}>
-            <BuggyFrame src={images[0]} alt={input.name || "Buggy"} />
+          <div className={s.column}>
+            <div className={s.mainFrame}>
+              <BuggyFrame src={images[0]} alt={input.name || "Buggy"} />
+            </div>
+            {mode === "edit" && buggy ? (
+              <ImageAlbum
+                images={images}
+                alt={input.name || "Buggy"}
+                onUpload={(file) => void uploadImage(file)}
+                onDelete={(index) => void removeImage(index)}
+              />
+            ) : (
+              <p className={s.albumNote}>
+                Afbeeldingen kun je toevoegen zodra de buggy is opgeslagen.
+              </p>
+            )}
+            {/*<fieldset className={s.section}>*/}
+            {/*  <legend>Max. Huurtijd</legend>*/}
+            {/*  <div className={s.pills}>*/}
+            {/*    {RENTAL_MONTHS.map((months) => (*/}
+            {/*      <label key={months} className={s.pill}>*/}
+            {/*        <input*/}
+            {/*          type="radio"*/}
+            {/*          name="rentalMonths"*/}
+            {/*          checked={input.maxRentalMonths === months}*/}
+            {/*          onChange={() => set({ maxRentalMonths: months })}*/}
+            {/*        />*/}
+            {/*        <span>{months === 12 ? "1 jr." : `${months} ma.`}</span>*/}
+            {/*      </label>*/}
+            {/*    ))}*/}
+            {/*  </div>*/}
+            {/*  {fieldErrors.maxRentalMonths && (*/}
+            {/*    <p className={s.fieldError} role="alert">*/}
+            {/*      {fieldErrors.maxRentalMonths}*/}
+            {/*    </p>*/}
+            {/*  )}*/}
+            {/*</fieldset>*/}
+            {/* Prices are for admins: a technieker never gets them from the backend */}
+            {isAdmin && (
+              <FormField
+                label="Prijs per dag (€)"
+                type="number"
+                min={minimumPrice}
+                step="0.01"
+                required
+                value={input.pricePerDay}
+                error={fieldErrors.pricePerDay}
+                onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
+              />
+            )}
           </div>
-          {mode === "edit" && buggy ? (
-            <ImageAlbum
-              images={images}
-              alt={input.name || "Buggy"}
-              onUpload={(file) => void uploadImage(file)}
-              onDelete={(index) => void removeImage(index)}
-            />
-          ) : (
-            <p className={s.albumNote}>
-              Afbeeldingen kun je toevoegen zodra de buggy is opgeslagen.
-            </p>
-          )}
-          {/*<fieldset className={s.section}>*/}
-          {/*  <legend>Max. Huurtijd</legend>*/}
-          {/*  <div className={s.pills}>*/}
-          {/*    {RENTAL_MONTHS.map((months) => (*/}
-          {/*      <label key={months} className={s.pill}>*/}
-          {/*        <input*/}
-          {/*          type="radio"*/}
-          {/*          name="rentalMonths"*/}
-          {/*          checked={input.maxRentalMonths === months}*/}
-          {/*          onChange={() => set({ maxRentalMonths: months })}*/}
-          {/*        />*/}
-          {/*        <span>{months === 12 ? "1 jr." : `${months} ma.`}</span>*/}
-          {/*      </label>*/}
-          {/*    ))}*/}
-          {/*  </div>*/}
-          {/*  {fieldErrors.maxRentalMonths && (*/}
-          {/*    <p className={s.fieldError} role="alert">*/}
-          {/*      {fieldErrors.maxRentalMonths}*/}
-          {/*    </p>*/}
-          {/*  )}*/}
-          {/*</fieldset>*/}
-          {/* Prices are for admins: a technieker never gets them from the backend */}
-          {isAdmin && (
-            <FormField
-              label="Prijs per dag (€)"
-              type="number"
-              min={minimumPrice}
-              step="0.01"
-              required
-              value={input.pricePerDay}
-              error={fieldErrors.pricePerDay}
-              onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
-            />
-          )}
-        </div>
 
-        <div className={s.column}>
-          <FormField
-              label="Intake ID"
-              placeholder="Code bij de eerste intake (schenking)"
-              value={input.intakeId}
-              error={fieldErrors.intakeId}
-              onChange={(e) => set({ intakeId: e.target.value })}
-          />
-          <div className={s.field}>
-            <label htmlFor="brand">Merk</label>
-            {customBrand ? (
+          <div className={s.column}>
+            <div className={s.field}>
+              <label htmlFor="brand">Merk</label>
+              {customBrand ? (
                 <div className={s.inline}>
                   <input
-                      id="brand"
-                      placeholder="Nieuw merk"
-                      value={newBrand}
-                      onChange={(e) => setNewBrand(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          void addBrand();
-                        }
-                      }}
+                    id="brand"
+                    placeholder="Nieuw merk"
+                    value={newBrand}
+                    onChange={(e) => setNewBrand(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void addBrand();
+                      }
+                    }}
                   />
                   <button
-                      className={s.linkButton}
-                      type="button"
-                      disabled={!newBrand.trim()}
-                      onClick={() => void addBrand()}
+                    className={s.linkButton}
+                    type="button"
+                    disabled={!newBrand.trim()}
+                    onClick={() => void addBrand()}
                   >
                     Toevoegen
                   </button>
                   <button
-                      className={s.linkButton}
-                      type="button"
-                      onClick={() => {
-                        setCustomBrand(false);
-                        setBrandError(null);
-                      }}
+                    className={s.linkButton}
+                    type="button"
+                    onClick={() => {
+                      setCustomBrand(false);
+                      setBrandError(null);
+                    }}
                   >
                     Annuleren
                   </button>
                 </div>
-            ) : (
+              ) : (
                 <select
-                    id="brand"
-                    required
-                    value={input.brand}
-                    onChange={(e) => {
-                      if (e.target.value === "__custom__") setCustomBrand(true);
-                      else set({ brand: e.target.value });
-                    }}
+                  id="brand"
+                  required
+                  value={input.brand}
+                  onChange={(e) => {
+                    if (e.target.value === "__custom__") setCustomBrand(true);
+                    else set({ brand: e.target.value });
+                  }}
                 >
                   <option value="" disabled>
                     Kies een merk…
                   </option>
                   {brands.map((brand) => (
-                      <option key={brand} value={brand}>
-                        {brand}
-                      </option>
+                    <option key={brand} value={brand}>
+                      {brand}
+                    </option>
                   ))}
                   {isAdmin && <option value="__custom__">+ Nieuw merk toevoegen…</option>}
                 </select>
-            )}
-            {(brandError ?? fieldErrors.brand) && (
+              )}
+              {(brandError ?? fieldErrors.brand) && (
                 <p className={s.fieldError} role="alert">
                   {brandError ?? fieldErrors.brand}
                 </p>
-            )}
-          </div>
-          <FormField
+              )}
+            </div>
+            <FormField
               label="Model"
               required
               value={input.name}
               error={fieldErrors.name}
               onChange={(e) => set({ name: e.target.value })}
-          />
-          <SelectField
+            />
+            <SelectField
               id="type"
               label="Buggy type"
               value={input.type}
               error={fieldErrors.type}
               options={types.map((type) => [type, typeLabel(type)])}
               onChange={(type) => set({ type })}
-          />
-          {/* Reserved, lent, inspected or scrapped buggies change status in the werkplaats */}
-          {MANUAL_STATUSES.includes(buggy?.status ?? "beschikbaar") ? (
-            <SelectField
+            />
+            {/* Reserved, lent, inspected or scrapped buggies change status in the werkplaats */}
+            {MANUAL_STATUSES.includes(buggy?.status ?? "beschikbaar") ? (
+              <SelectField
                 id="status"
                 label="Status"
                 value={input.status}
                 error={fieldErrors.status}
                 options={MANUAL_STATUSES.map((status) => [status, statusLabels[status]])}
                 onChange={(status) => set({ status: status as BuggyStatus })}
-            />
-          ) : (
-            <div className={s.field}>
-              <span>Status</span>
-              <p>
-                {statusLabels[input.status]} (<Link to="/admin/werkplaats">aanpassen in de werkplaats</Link>)
-              </p>
-            </div>
-          )}
-          <SelectField
-            id="color"
-            label="Kleur"
-            value={input.color ?? ""}
-            error={fieldErrors.color}
-            empty="Kies een kleur…"
-            options={COLORS.map((color) => [color, colorLabels[color]])}
-            onChange={(color) => set({ color: (color || null) as BuggyColor | null })}
-          />
-          <SelectField
-            id="seatType"
-            label="Type zitje"
-            value={input.seatType ?? ""}
-            error={fieldErrors.seatType}
-            empty="Niet van toepassing"
-            options={SEAT_TYPES.map((seat) => [seat, seatTypeLabels[seat]])}
-            onChange={(seat) => set({ seatType: (seat || null) as SeatType | null })}
-          />
-          <SelectField
-            id="weight"
-            label="Gewicht (draagt tot)"
-            value={String(input.maxWeightKg)}
-            error={fieldErrors.maxWeightKg}
-            options={weights.map((kg) => [String(kg), formatWeight(kg)])}
-            onChange={(kg) => set({ maxWeightKg: Number(kg) })}
-          />
-          <FormField
-            label="Zone"
-            required
-            placeholder="1A"
-            value={input.zone}
-            error={fieldErrors.zone}
-            onChange={(e) => set({ zone: e.target.value })}
-          />
-        </div>
-
-        <div className={s.column}>
-          <fieldset className={s.section}>
-            <legend>Kenmerken Buggy</legend>
-            {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
-            {[...featureGroups].map(([category, features]) => (
-              <div key={category} className={s.featureGroup}>
-                <h3>{category}</h3>
-                <div className={s.pills}>
-                  {features.map((feature) => (
-                    <FeatureCheckbox
-                      key={feature.id}
-                      chip
-                      label={feature.label}
-                      checked={input.features.includes(feature.id)}
-                      onChange={(checked) => toggleFeature(feature.id, checked)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-            {fieldErrors.features && (
-              <p className={s.fieldError} role="alert">
-                {fieldErrors.features}
-              </p>
-            )}
-          </fieldset>
-
-          <fieldset className={s.section}>
-            <legend>Past met</legend>
-            {others.length === 0 ? (
-              <p className={s.albumNote}>Nog geen andere buggy's.</p>
-            ) : (
-              <>
-              <input
-                type="search"
-                className={s.checklistSearch}
-                aria-label="Zoek een buggy voor past met"
-                placeholder="Zoek op naam, merk of code…"
-                value={compatibleQuery}
-                onChange={(e) => setCompatibleQuery(e.target.value)}
               />
-              <div className={s.checklist}>
-                {shownOthers.length === 0 && <p className={s.albumNote}>Geen buggy gevonden.</p>}
-                {shownOthers.map((other) => (
-                  <label key={other.id}>
-                    <input
-                      type="checkbox"
-                      checked={input.compatibleWith.includes(other.id)}
-                      onChange={(e) => toggleCompatible(other.id, e.target.checked)}
-                    />
-                    <span>
-                      {describeBuggy(other)} <small>({other.code})</small>
-                    </span>
-                  </label>
-                ))}
+            ) : (
+              <div className={s.field}>
+                <span>Status</span>
+                <p>
+                  {statusLabels[input.status]} (<Link to="/admin/werkplaats">aanpassen in de werkplaats</Link>)
+                </p>
               </div>
-              </>
             )}
-            {fieldErrors.compatibleWith && (
-              <p className={s.fieldError} role="alert">
-                {fieldErrors.compatibleWith}
-              </p>
-            )}
-          </fieldset>
-
-          <div className={s.field}>
-            <label htmlFor="description">Omschrijving</label>
-            <textarea
-              id="description"
-              rows={5}
-              value={input.description}
-              onChange={(e) => set({ description: e.target.value })}
+            <SelectField
+              id="color"
+              label="Kleur"
+              value={input.color ?? ""}
+              error={fieldErrors.color}
+              empty="Kies een kleur…"
+              options={COLORS.map((color) => [color, colorLabels[color]])}
+              onChange={(color) => set({ color: (color || null) as BuggyColor | null })}
             />
-            {fieldErrors.description && (
-              <p className={s.fieldError} role="alert">
-                {fieldErrors.description}
+            <SelectField
+              id="seatType"
+              label="Type zitje"
+              value={input.seatType ?? ""}
+              error={fieldErrors.seatType}
+              empty="Niet van toepassing"
+              options={SEAT_TYPES.map((seat) => [seat, seatTypeLabels[seat]])}
+              onChange={(seat) => set({ seatType: (seat || null) as SeatType | null })}
+            />
+            <SelectField
+              id="weight"
+              label="Gewicht (draagt tot)"
+              value={String(input.maxWeightKg)}
+              error={fieldErrors.maxWeightKg}
+              options={weights.map((kg) => [String(kg), formatWeight(kg)])}
+              onChange={(kg) => set({ maxWeightKg: Number(kg) })}
+            />
+            <FormField
+              label="Zone"
+              required
+              placeholder="1A"
+              value={input.zone}
+              error={fieldErrors.zone}
+              onChange={(e) => set({ zone: e.target.value })}
+            />
+          </div>
+
+          <div className={s.column}>
+            <fieldset className={s.section}>
+              <legend>Kenmerken Buggy</legend>
+              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
+              {[...featureGroups].map(([category, features]) => (
+                <div key={category} className={s.featureGroup}>
+                  <h3>{category}</h3>
+                  <div className={s.pills}>
+                    {features.map((feature) => (
+                      <FeatureCheckbox
+                        key={feature.id}
+                        chip
+                        label={feature.label}
+                        checked={input.features.includes(feature.id)}
+                        onChange={(checked) => toggleFeature(feature.id, checked)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {fieldErrors.features && (
+                <p className={s.fieldError} role="alert">
+                  {fieldErrors.features}
+                </p>
+              )}
+            </fieldset>
+
+            <fieldset className={s.section}>
+              <legend>Past met</legend>
+              {others.length === 0 ? (
+                <p className={s.albumNote}>Nog geen andere buggy's.</p>
+              ) : (
+                <>
+                  <input
+                    type="search"
+                    className={s.checklistSearch}
+                    aria-label="Zoek een buggy voor past met"
+                    placeholder="Zoek op naam, merk of code…"
+                    value={compatibleQuery}
+                    onChange={(e) => setCompatibleQuery(e.target.value)}
+                  />
+                  <div className={s.checklist}>
+                    {shownOthers.length === 0 && <p className={s.albumNote}>Geen buggy gevonden.</p>}
+                    {shownOthers.map((other) => (
+                      <label key={other.id}>
+                        <input
+                          type="checkbox"
+                          checked={input.compatibleWith.includes(other.id)}
+                          onChange={(e) => toggleCompatible(other.id, e.target.checked)}
+                        />
+                        <span>
+                          {describeBuggy(other)} <small>({other.code})</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+              {fieldErrors.compatibleWith && (
+                <p className={s.fieldError} role="alert">
+                  {fieldErrors.compatibleWith}
+                </p>
+              )}
+            </fieldset>
+
+            <div className={s.field}>
+              <label htmlFor="description">Omschrijving</label>
+              <textarea
+                id="description"
+                rows={5}
+                value={input.description}
+                onChange={(e) => set({ description: e.target.value })}
+              />
+              {fieldErrors.description && (
+                <p className={s.fieldError} role="alert">
+                  {fieldErrors.description}
+                </p>
+              )}
+            </div>
+
+            {/*<fieldset className={s.section}>*/}
+            {/*  <legend>Badge</legend>*/}
+            {/*<div className={s.badgeRow} role="radiogroup" aria-label="Badge">*/}
+            {/*  <label>*/}
+            {/*    <input*/}
+            {/*      type="radio"*/}
+            {/*      name="isNew"*/}
+            {/*      checked={!input.isNew}*/}
+            {/*      onChange={() => set({ isNew: false })}*/}
+            {/*    />*/}
+            {/*    Pre-Loved*/}
+            {/*  </label>*/}
+            {/*  <label>*/}
+            {/*    <input*/}
+            {/*      type="radio"*/}
+            {/*      name="isNew"*/}
+            {/*      checked={input.isNew}*/}
+            {/*      onChange={() => set({ isNew: true })}*/}
+            {/*    />*/}
+            {/*    Nieuw!*/}
+            {/*  </label>*/}
+            {/*</div>*/}
+            {/*</fieldset>*/}
+
+            {generalError && (
+              <p className={s.message} role="alert">
+                {generalError}
               </p>
             )}
-          </div>
+            {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
 
-          {/*<fieldset className={s.section}>*/}
-          {/*  <legend>Badge</legend>*/}
-          {/*<div className={s.badgeRow} role="radiogroup" aria-label="Badge">*/}
-          {/*  <label>*/}
-          {/*    <input*/}
-          {/*      type="radio"*/}
-          {/*      name="isNew"*/}
-          {/*      checked={!input.isNew}*/}
-          {/*      onChange={() => set({ isNew: false })}*/}
-          {/*    />*/}
-          {/*    Pre-Loved*/}
-          {/*  </label>*/}
-          {/*  <label>*/}
-          {/*    <input*/}
-          {/*      type="radio"*/}
-          {/*      name="isNew"*/}
-          {/*      checked={input.isNew}*/}
-          {/*      onChange={() => set({ isNew: true })}*/}
-          {/*    />*/}
-          {/*    Nieuw!*/}
-          {/*  </label>*/}
-          {/*</div>*/}
-          {/*</fieldset>*/}
-
-          {generalError && (
-            <p className={s.message} role="alert">
-              {generalError}
-            </p>
-          )}
-          {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
-
-          <div className={s.actions}>
-            <button className={`btn ${s.action}`} type="submit" disabled={saving}>
-              {saving ? "Bezig…" : mode === "add" ? "Creër Buggy" : "Update Buggy"}
-            </button>
-            {mode === "edit" && buggy && (
-              <button
-                className={`btn btnOutline ${s.action}`}
-                type="button"
-                onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}
-              >
-                Paspoort Openen
+            <div className={s.actions}>
+              <button className={`btn ${s.action}`} type="submit" disabled={saving}>
+                {saving ? "Bezig…" : mode === "add" ? "Creër Buggy" : "Update Buggy"}
               </button>
-            )}
-            <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
-              Annuleren
-            </button>
-            {isAdmin && mode === "edit" && buggy && (
-              <button className={s.delete} type="button" onClick={() => void remove()}>
-                Verwijderen
+              {mode === "edit" && buggy && (
+                <button
+                  className={`btn btnOutline ${s.action}`}
+                  type="button"
+                  onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}
+                >
+                  Paspoort Openen
+                </button>
+              )}
+              <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
+                Annuleren
               </button>
-            )}
+              {isAdmin && mode === "edit" && buggy && (
+                <button className={s.delete} type="button" onClick={() => void remove()}>
+                  Verwijderen
+                </button>
+              )}
+            </div>
           </div>
-        </div>
         </form>
       </Container>
     </main>
