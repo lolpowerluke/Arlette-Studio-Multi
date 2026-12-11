@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as admin from '../controllers/admin.js';
 import * as admins from '../controllers/admins.js';
+import * as mailTemplates from '../controllers/mailTemplates.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
@@ -12,6 +13,9 @@ router.put('/theme', isAdmin, admin.updateTheme);
 router.get('/settings', requireAuth, admin.getSettings);
 router.get('/settings/below-minimum-price', isAdmin, admin.belowMinimumPrice);
 router.put('/settings', isAdmin, admin.updateSettings);
+router.get('/mail-templates', isAdmin, mailTemplates.list);
+router.put('/mail-templates/:key', isAdmin, mailTemplates.update);
+router.delete('/mail-templates/:key', isAdmin, mailTemplates.reset);
 router.get('/dashboard', isStaff, admin.dashboard);
 router.get('/admins', isAdmin, admins.list);
 router.post('/admins', isAdmin, admins.create);

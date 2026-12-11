@@ -100,10 +100,15 @@ Run `pnpm test`. `test/setup.js` creates a fresh temporary database and upload f
 
 | Moment | Trigger | Klant | Arlette | Babytheek |
 |---|---|---|---|---|
-| Order placed | `POST /api/orders` | ✓ | ✓ | ✓ |
+| Order placed | `POST /api/orders` | ✓ (overview of the reservation, not an invoice) | ✓ | ✓ |
 | Ready at Arlette | rental → `klaar` | ✓ | | ✓ |
-| Picked up | rental → `opgehaald` | ✓ | ✓ | ✓ |
-| Back at Arlette | rental → `terug` | | ✓ | ✓ |
+| Picked up (by the babytheek) | rental → `opgehaald` | ✓ | ✓ | ✓ |
+| Back at Arlette | rental → `terug` | ✓ | ✓ | ✓ |
 | Inspection OK | the returned buggy becomes `beschikbaar` (inspection, maintenance or status change); not when scrapped | | | ✓ |
+| Cancelled | rental → `geannuleerd` (admin, before pickup) | ✓ | ✓ | ✓ |
+
+Arlette supplies the buggy to the babytheek; the klant gets it there. Payment is between Arlette and the babytheek, so no mail mentions it.
+
+Texts are plain text templates with `{placeholders}`. Defaults: `src/constants/mailTemplates.js`. Admins edit them in "Overzicht Website" → E-mails (`/api/mail-templates`); edits are stored in the `mailTemplates` setting, a template never edited follows its default.
 
 The babytheek is the one of the volunteer who placed the order (copied onto the order). Arlette's address is the `arletteEmail` setting ("Overzicht Website"). Babytheken are managed at `/api/babytheken` (admin). Mails go out after the commit; a failed mail is logged and never fails the request.

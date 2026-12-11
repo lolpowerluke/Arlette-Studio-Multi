@@ -20,6 +20,7 @@ import BrandManager from "./BrandManager";
 import TypeManager from "./TypeManager";
 import FeatureManager from "./FeatureManager";
 import BabytheekManager from "./BabytheekManager";
+import MailTemplateManager from "./MailTemplateManager";
 import s from "./style.module.css";
 
 // The seven "Website-Kleuren" (order = Figma order): name after what the colour is used for,
@@ -46,6 +47,7 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "types", label: "Types" },
   { id: "kenmerken", label: "Kenmerken" },
   { id: "babytheken", label: "Babytheken" },
+  { id: "emails", label: "E-mails" },
 ];
 
 const SECTION_IDS = SECTIONS.map((section) => section.id);
@@ -76,7 +78,7 @@ function useActiveSection(ids: string[]): string {
   return active;
 }
 
-/** "Overzicht Website": instellingen, 7 kleuren, merken, types, kenmerken, babytheken. Side menu jumps to each. */
+/** "Overzicht Website": instellingen, 7 kleuren, merken, types, kenmerken, babytheken, e-mails. Side menu jumps to each. */
 export default function AdminWebsite() {
   const active = useActiveSection(SECTION_IDS);
   const navigate = useNavigate();
@@ -242,7 +244,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="E-mailadres Arlette"
-                hint="Krijgt een melding van elke nieuwe reservering, samen met de babytheek van de vrijwilliger. Leeg laten = Arlette krijgt geen melding."
+                hint="Krijgt samen met de babytheek de e-mails over elke reservering: nieuw, opgehaald, terug en geannuleerd. Leeg laten = Arlette krijgt geen e-mails."
                 type="email"
                 value={settings.arletteEmail ?? ""}
                 onChange={(e) => setSettings({ ...settings, arletteEmail: e.target.value })}
@@ -321,6 +323,7 @@ export default function AdminWebsite() {
         <div className={s.block} id="types"><TypeManager /></div>
         <div className={s.block} id="kenmerken"><FeatureManager /></div>
         <div className={s.block} id="babytheken"><BabytheekManager /></div>
+        <div className={s.block} id="emails"><MailTemplateManager /></div>
         </div>
         </div>
       </Container>

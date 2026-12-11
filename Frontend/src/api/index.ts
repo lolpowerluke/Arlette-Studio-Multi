@@ -11,3 +11,4 @@ export * from "./orders";
 export * from "./volunteers";
 export * from "./admins";
 export * from "./babytheken";
+export * from "./mailTemplates";

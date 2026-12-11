@@ -1,0 +1,190 @@
+import { useRef, useState, type SyntheticEvent } from "react";
+import { getMailTemplates, resetMailTemplate, updateMailTemplate } from "@/api";
+import type { MailTemplate } from "@/api/types";
+import { useApi } from "@/hooks/useApi";
+import { errorFields, errorMessage } from "@/lib/errors";
+import s from "./MailTemplateManager.module.css";
+import page from "./style.module.css";
+
+const WHO: Record<MailTemplate["to"][number], string> = {
+  klant: "Klant",
+  babytheek: "Babytheek",
+  arlette: "Arlette",
+};
+
+/** "E-mails": the texts of the rental-flow mails, one fold-out per mail. */
+export default function MailTemplateManager() {
+  const { data: loaded, error: loadError } = useApi(getMailTemplates, []);
+  const [list, setList] = useState<MailTemplate[] | null>(null);
+
+  const [prevLoaded, setPrevLoaded] = useState<MailTemplate[] | null>(null);
+  if (loaded !== prevLoaded) {
+    setPrevLoaded(loaded);
+    setList(loaded);
+  }
+
+  const replace = (updated: MailTemplate): void =>
+    setList((prev) => (prev ?? []).map((t) => (t.key === updated.key ? updated : t)));
+
+  return (
+    <section className={page.brands} aria-labelledby="emails-title">
+      <h2 id="emails-title">E-mails</h2>
+      <p className={page.hint}>
+        De e-mails die automatisch vertrekken bij elke stap van een reservering. Woorden tussen
+        accolades, zoals {"{klant}"}, worden bij het versturen ingevuld; klik op een woord onder de tekst om
+        het in te voegen. Betalingen staan in geen enkele e-mail: die regelen Arlette en de babytheek samen.
+      </p>
+      {loadError && (
+        <p className={page.message} role="alert">
+          {loadError}
+        </p>
+      )}
+      {list && (
+        <div className={s.list}>
+          {list.map((template) => (
+            <TemplateEditor key={template.key} template={template} onSaved={replace} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved: (t: MailTemplate) => void }) {
+  const [subject, setSubject] = useState(template.subject);
+  const [body, setBody] = useState(template.body);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // Where a clicked placeholder goes: the field last focused (default: the body)
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const lastField = useRef<"subject" | "body">("body");
+
+  const dirty = subject !== template.subject || body !== template.body;
+  const id = `mail-${template.key}`;
+
+  const run = async (action: () => Promise<MailTemplate>): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    setFields({});
+    setSaved(false);
+    try {
+      const updated = await action();
+      onSaved(updated);
+      setSubject(updated.subject);
+      setBody(updated.body);
+      setSaved(true);
+    } catch (err) {
+      const f = errorFields(err);
+      if (f) setFields(f);
+      else setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = (e: SyntheticEvent): void => {
+    e.preventDefault();
+    void run(() => updateMailTemplate(template.key, { subject, body }));
+  };
+
+  const reset = (): void => {
+    if (!window.confirm("De standaardtekst van deze e-mail terugzetten? Je aanpassingen gaan verloren.")) return;
+    void run(() => resetMailTemplate(template.key));
+  };
+
+  const insert = (name: string): void => {
+    const token = `{${name}}`;
+    const isSubject = lastField.current === "subject";
+    const el = isSubject ? subjectRef.current : bodyRef.current;
+    const value = isSubject ? subject : body;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const next = value.slice(0, start) + token + value.slice(end);
+    if (isSubject) setSubject(next);
+    else setBody(next);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(start + token.length, start + token.length);
+    });
+  };
+
+  return (
+    <details className={s.item}>
+      <summary>
+        <span className={s.moment}>{template.moment}</span>
+        <span className={s.to}>naar {template.to.map((w) => WHO[w]).join(" + ")}</span>
+        {template.custom && <span className={s.badge}>Aangepast</span>}
+      </summary>
+
+      <form className={s.form} onSubmit={save}>
+        <label htmlFor={`${id}-subject`}>Onderwerp</label>
+        <input
+          id={`${id}-subject`}
+          ref={subjectRef}
+          value={subject}
+          maxLength={200}
+          required
+          aria-invalid={Boolean(fields.subject)}
+          onFocus={() => (lastField.current = "subject")}
+          onChange={(e) => setSubject(e.target.value)}
+        />
+        {fields.subject && <p className={s.fieldError}>{fields.subject}</p>}
+
+        <label htmlFor={`${id}-body`}>Tekst</label>
+        <textarea
+          id={`${id}-body`}
+          ref={bodyRef}
+          value={body}
+          rows={Math.min(16, Math.max(6, body.split("\n").length + 1))}
+          required
+          aria-invalid={Boolean(fields.body)}
+          onFocus={() => (lastField.current = "body")}
+          onChange={(e) => setBody(e.target.value)}
+        />
+        {fields.body && <p className={s.fieldError}>{fields.body}</p>}
+
+        <div className={s.placeholders} aria-label="In te voegen gegevens">
+          {Object.entries(template.placeholders).map(([name, info]) => (
+            <button type="button" key={name} title={info} onClick={() => insert(name)}>
+              {`{${name}}`}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <p className={page.message} role="alert">
+            {error}
+          </p>
+        )}
+        {saved && !dirty && <p className={page.saved}>Opgeslagen.</p>}
+
+        <div className={s.actions}>
+          <button className="btn" type="submit" disabled={busy || !dirty}>
+            {busy ? "Bezig…" : "Opslaan"}
+          </button>
+          {dirty && (
+            <button
+              className="btn btnOutline"
+              type="button"
+              onClick={() => {
+                setSubject(template.subject);
+                setBody(template.body);
+                setFields({});
+              }}
+            >
+              Wijzigingen negeren
+            </button>
+          )}
+          {template.custom && (
+            <button className="btn btnOutline" type="button" disabled={busy} onClick={reset}>
+              Standaardtekst terugzetten
+            </button>
+          )}
+        </div>
+      </form>
+    </details>
+  );
+}

@@ -1,0 +1,115 @@
+/* "E-mails" on Overzicht Website: one fold-out per rental-flow mail. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid var(--divider);
+  }
+}
+
+.moment {
+  font-weight: 600;
+}
+
+.to {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.badge {
+  margin-left: auto;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--button-txt);
+  background-color: var(--button-bg);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+
+  label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    font: inherit;
+    background: transparent;
+    color: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: 1.45;
+  }
+
+  [aria-invalid="true"] {
+    border-color: var(--txt-error);
+  }
+}
+
+.fieldError {
+  color: var(--txt-error);
+  font-size: 0.9rem;
+}
+
+.placeholders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+
+  button {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--divider);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-family: ui-monospace, monospace;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: currentColor;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  button {
+    white-space: nowrap;
+  }
+}

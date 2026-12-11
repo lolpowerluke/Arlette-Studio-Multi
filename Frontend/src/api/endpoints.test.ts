@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteStaffAccount, updateStaffAccount } from "./admins";
+import { getMailTemplates, resetMailTemplate, updateMailTemplate } from "./mailTemplates";
 import {
   createBrand,
   createBuggyType,
@@ -60,6 +61,9 @@ describe.each([
   ["renameFeatureCategory", () => renameFeatureCategory(5, "banden"), "PUT", "/api/feature-categories/5", { name: "banden" }],
   ["createFeature", () => createFeature({ categoryId: 5, label: "Zand", info: "" }), "POST", "/api/features", { categoryId: 5, label: "Zand", info: "" }],
   ["updateFeature", () => updateFeature(7, { categoryId: 5, label: "Zand" }), "PUT", "/api/features/7", { categoryId: 5, label: "Zand" }],
+  ["getMailTemplates", () => getMailTemplates(), "GET", "/api/mail-templates", undefined],
+  ["updateMailTemplate", () => updateMailTemplate("klaar_klant", { subject: "S", body: "B" }), "PUT", "/api/mail-templates/klaar_klant", { subject: "S", body: "B" }],
+  ["resetMailTemplate", () => resetMailTemplate("klaar_klant"), "DELETE", "/api/mail-templates/klaar_klant", undefined],
 ] as const)("%s", (_name, call, method, path, body) => {
   it(`sends ${method} ${path}`, async () => {
     const mock = stubFetch();
