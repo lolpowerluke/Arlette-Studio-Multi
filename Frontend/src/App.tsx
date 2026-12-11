@@ -15,7 +15,7 @@ import { ROLE_HOME } from '@/lib/routes';
 function AdminBg() {
   useEffect(() => {
     const prev = document.body.style.background;
-    document.body.style.background = "#eee";
+    document.body.style.background = "var(--admin-bg)";
     return () => { document.body.style.background = prev; };
   }, []);
   return <Outlet />;

@@ -14,6 +14,7 @@
     --accent-pink: #E6496F;
     --accent-greenblue: var(--teal);
     --accent-yellow: #EDB74B;
+    --admin-bg: #FFDD9A;
     --cream: #F4EFD7;
     --white: #FFFFFF;
     --black: #000000;
@@ -115,7 +116,7 @@
     --add-tile-hover-bg: var(--bg-raised);
     --row-card-bg: var(--accent-yellow);
     --dashboard-tile-bg: var(--accent-yellow);
-    --dashboard-card-bg: var(--bg-raised);
+    --dashboard-card-bg: var(--cream);
     /* buggy status tiles and the repair-list status select */
     --status-te_herstellen-bg: var(--accent-greenblue);
     --status-te_herstellen-txt: var(--txt-dark);
