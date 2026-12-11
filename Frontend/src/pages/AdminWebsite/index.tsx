@@ -34,6 +34,10 @@ const THEME_FIELDS: [keyof Theme, string, string][] = [
   ["accent2", "Randen en keuzes", "Randen van invulvelden, gekozen keuzeknoppen, statuslabels en de banner \"Klaar voor het volgende avontuur?\"."],
 ];
 
+// Empty input is kept as NaN; required blocks saving
+const parseNumber = (value: string): number => (value === "" ? NaN : Number(value));
+const numberValue = (n: number | undefined): number | "" => (n === undefined || Number.isNaN(n) ? "" : n);
+
 /** Side menu: one entry per block on the page (the id of its wrapper). */
 const SECTIONS: { id: string; label: string }[] = [
   { id: "instellingen", label: "Instellingen" },
@@ -205,8 +209,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.bufferDays}
-                onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
+                value={numberValue(settings.bufferDays)}
+                onChange={(e) => setSettings({ ...settings, bufferDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Maximum buffer (dagen)"
@@ -214,8 +218,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.maxBufferDays}
-                onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
+                value={numberValue(settings.maxBufferDays)}
+                onChange={(e) => setSettings({ ...settings, maxBufferDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Minimum prijs per dag (€)"
@@ -224,8 +228,8 @@ export default function AdminWebsite() {
                 min={0}
                 step="0.01"
                 required
-                value={settings.minimumPrice}
-                onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+                value={numberValue(settings.minimumPrice)}
+                onChange={(e) => setSettings({ ...settings, minimumPrice: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Max huurtermijn (dagen)"
@@ -233,8 +237,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.maxRentalDays}
-                onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
+                value={numberValue(settings.maxRentalDays)}
+                onChange={(e) => setSettings({ ...settings, maxRentalDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="E-mailadres Arlette"
