@@ -75,7 +75,7 @@ export function setBuggyStatus(id: number, status: BuggyStatus): Promise<Buggy> 
   return api<Buggy>(`/api/buggies/${id}/status`, { method: "PATCH", json: { status } });
 }
 
-/** Werkplaats: what a returned buggy still needs (te_inspecteren → beschikbaar, te_herstellen or af_te_schrijven). */
+/** Werkplaats: what a new or returned buggy still needs (intake/te_inspecteren → beschikbaar, te_herstellen or af_te_schrijven). */
 export function inspectBuggy(id: number, input: InspectionInput): Promise<Buggy> {
   return api<Buggy>(`/api/buggies/${id}/inspection`, { method: "POST", json: input });
 }

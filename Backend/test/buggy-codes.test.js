@@ -1,7 +1,7 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app } from './setup.js';
+import { app, createLendable } from './setup.js';
 
 const admin = request.agent(app);
 
@@ -20,7 +20,7 @@ test('code is type prefix + brand short + per-brand counter', async () => {
 
   const codes = [];
   for (const type of ['plooibuggy', 'Zitje', 'plooibuggy']) {
-    const res = await admin.post('/api/buggies').send(buggy(type, 'codemerk'));
+    const res = await createLendable(admin, buggy(type, 'codemerk'));
     assert.equal(res.status, 201);
     codes.push(res.body.code);
   }
@@ -52,11 +52,11 @@ test('types are managed like brands', async () => {
   assert.equal(type.prefix, 'WA');
   assert.equal((await admin.post('/api/buggy-types').send({ name: 'wagen' })).status, 400);
 
-  const created = (await admin.post('/api/buggies').send(buggy('wandelwagen', 'Thule'))).body;
+  const created = (await createLendable(admin, buggy('wandelwagen', 'Thule'))).body;
   assert.equal(created.type, 'Wandelwagen');
   assert.equal((await admin.delete(`/api/buggy-types/${type.id}`)).status, 409);
 
   await admin.put(`/api/buggy-types/${type.id}`).send({ name: 'Kinderwagen' });
   assert.equal((await admin.get(`/api/buggies/${created.id}`)).body.type, 'Kinderwagen');
-  assert.equal((await admin.post('/api/buggies').send(buggy('fiets', 'Thule'))).status, 400);
+  assert.equal((await createLendable(admin, buggy('fiets', 'Thule'))).status, 400);
 });

@@ -1,7 +1,7 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app, db } from './setup.js';
+import { app, db, createLendable } from './setup.js';
 import { earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
 import { outbox } from '../src/utils/mail.js';
@@ -15,7 +15,7 @@ const recipients = () => outbox.flatMap((m) => m.to.split(', ')).sort();
 const advance = (id, status) => tech.patch(`/api/rentals/${id}/status`).send({ status });
 
 async function rentOne() {
-  const buggy = (await admin.post('/api/buggies').send({
+  const buggy = (await createLendable(admin, {
     name: 'Mail', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
     maxWeightKg: 22, maxRentalMonths: 12, features: [], compatibleWith: [], pricePerDay: 1, isNew: false,
   })).body;

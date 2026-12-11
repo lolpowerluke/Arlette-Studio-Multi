@@ -19,6 +19,7 @@ const data = {
     buggy({ id: 1, status: "te_inspecteren", needsRepair: true, needsCleaning: true }),
     buggy({ id: 2, status: "te_herstellen", needsRepair: false, needsCleaning: true, repairDone: true }),
     buggy({ id: 3, status: "af_te_schrijven", scrapReason: "Frame gebroken" }),
+    buggy({ id: 5, name: "Nieuwe Kite", status: "intake", needsRepair: true, needsCleaning: true }),
   ],
   rentals: [{
     id: 9, status: "gereserveerd", contactName: "Gezin Peeters", phone: "0470 12 34 56", email: "a@b.be",
@@ -47,7 +48,7 @@ const render = (tab: string) =>
   renderToStaticMarkup(<MemoryRouter initialEntries={[`/admin/werkplaats?tab=${tab}`]}><Workshop /></MemoryRouter>);
 
 describe("Workshop", () => {
-  it.each(["reservaties", "inspectie", "onderhoud", "buitengebruik"])("%s renders a table without intake ids", (tab) => {
+  it.each(["intake", "reservaties", "inspectie", "onderhoud", "buitengebruik"])("%s renders a table without intake ids", (tab) => {
     const html = render(tab);
     expect(html).toContain("<table");
     expect(html).not.toContain("IN-77");
@@ -89,10 +90,24 @@ describe("Workshop", () => {
     }
   });
 
-  it.each(["inspectie", "onderhoud"])("%s has the passport in its own last column", (tab) => {
+  it.each(["intake", "inspectie", "onderhoud"])("%s has the passport in its own last column", (tab) => {
     expect(render(tab)).toMatch(/<td class="[^"]*"><div[^>]*><button[^>]*>Paspoort<\/button><\/div><\/td><\/tr>/);
   });
 
+
+  it("intake is the first tab, but reservaties opens by default", () => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={["/admin/werkplaats"]}><Workshop /></MemoryRouter>);
+    const tabs = [...html.matchAll(/role="tab" aria-selected="(true|false)"[^>]*>([^<]+)/g)].map((m) => [m[2].trim(), m[1]]);
+    expect(tabs[0]).toEqual(["Intake", "false"]);
+    expect(tabs.find(([, selected]) => selected === "true")?.[0]).toBe("Reservaties");
+  });
+
+  it("intake inspects new buggies like returned ones", () => {
+    const html = render("intake");
+    expect(html).toContain("Nieuwe Kite");
+    expect(html).toContain("Nagekeken: naar onderhoud");
+    expect(html).not.toContain("Belino Prima");
+  });
 
   it("buiten gebruik shows the reason", () => {
     expect(render("buitengebruik")).toContain("Frame gebroken");

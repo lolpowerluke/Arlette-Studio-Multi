@@ -7,7 +7,14 @@ export const BUGGY_STATUSES = [
   'in_reparatie',
   'af_te_schrijven', // a technieker proposes scrapping, an admin decides
   'afgeschreven',    // scrapped by an admin, deleted after SCRAPPED_RETENTION_DAYS
+  'intake',          // new, not checked yet: same inspection as te_inspecteren
 ];
+
+// Every new buggy starts here and goes through the werkplaats intake before it can be lent out
+export const NEW_BUGGY_STATUS = 'intake';
+
+// Waiting for an inspection: a new buggy (intake) or one back from a family
+export const INSPECTION_STATUSES = ['intake', 'te_inspecteren'];
 
 // Statuses the buggy form may set by hand; the others come from the rental and inspection flow
 export const MANUAL_STATUSES = ['beschikbaar', 'te_herstellen', 'in_reparatie'];

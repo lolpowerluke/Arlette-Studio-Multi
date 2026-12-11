@@ -11,6 +11,7 @@ const ALL_STATUSES: BuggyStatus[] = [
   "in_reparatie",
   "af_te_schrijven",
   "afgeschreven",
+  "intake",
 ];
 const ALL_RENTAL_STATUSES: RentalStatus[] = ["gereserveerd", "klaar", "opgehaald", "terug", "afgerond", "geannuleerd"];
 

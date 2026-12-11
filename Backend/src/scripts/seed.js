@@ -42,6 +42,8 @@ const buggies = [
   ['Balios S Lux', 'zitje', 'Cybex', 'Balios S Lux', 'grijs', 'omkeerbaar', 'te_inspecteren', '3A', 22, 12, 0.8, ['Trap- en stoeprandvriendelijk', 'Afneembare, wasbare bekleding', 'Extra opbergruimte'], 1, [3]],
   ['Eezy S Twist+ 2', 'zitje', 'Cybex', 'Eezy S Twist+ 2', 'blauw', 'omkeerbaar', 'in_reparatie', '3B', 22, 6, 0.8, ['Opvouwbaar', 'Uitneembare veiligheidsbeugel'], 0, [4]],
   ['Sleek Bassinet', 'draagmand', 'Thule', 'Sleek Bassinet', 'beige', 'tegen_rijrichting', 'beschikbaar', '3B', 9, 6, 0.7, ['Opvouwbaar', 'Past in de auto', 'Afneembare, wasbare bekleding'], 0, [3, 5]],
+  // New, waiting for its intake in the werkplaats
+  ['Kite', 'plooibuggy', 'Joolz', 'Aer+ Kite', 'grijs', 'met_rijrichting', 'intake', '4A', 22, 12, 1.2, ['Opvouwbaar', 'Past in de auto'], 1, []],
 ];
 
 // One rental per werkplaats step; the buggy statuses above match
@@ -173,7 +175,7 @@ await db.transaction(async () => {
     `, orderId, buggyIds[buggy], start, months, toCents(pricePerDay), toCents(price), status, returnedAt);
   }
   // Repair and cleaning are not done until the inspection says so
-  await db.run("UPDATE buggies SET needs_repair = 1, needs_cleaning = 1 WHERE status = 'te_inspecteren'");
+  await db.run("UPDATE buggies SET needs_repair = 1, needs_cleaning = 1 WHERE status IN ('te_inspecteren', 'intake')");
   await db.run("UPDATE buggies SET needs_repair = 1 WHERE status IN ('te_herstellen', 'in_reparatie')");
 
   await setSetting('bufferDays', 28);

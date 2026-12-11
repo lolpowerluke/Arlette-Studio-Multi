@@ -1,7 +1,7 @@
 import { before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app, db } from './setup.js';
+import { app, db, createLendable } from './setup.js';
 import { addMonths, daysBetween, earliestStartDate } from '../src/utils/dates.js';
 import { setSetting } from '../src/models/settings.js';
 import { allowedMonths, rentalLength, rentalPrice, sumPrices } from '../src/constants/rental.js';
@@ -20,7 +20,7 @@ before(async () => {
   await setSetting('bufferDays', 15);
   await setSetting('maxRentalDays', 365);
   for (const [maxRentalMonths, pricePerDay] of [[24, 1], [3, 2.75]]) {
-    const res = await admin.post('/api/buggies').send({
+    const res = await createLendable(admin, {
       name: 'Order test', type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '1A',
       maxWeightKg: 22, maxRentalMonths, features: [], compatibleWith: [], pricePerDay, isNew: false,
     });

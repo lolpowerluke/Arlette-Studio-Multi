@@ -1,7 +1,7 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app } from './setup.js';
+import { app, createLendable } from './setup.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -37,9 +37,9 @@ test('buggies link features; deleting a feature unlinks it', async () => {
   const a = (await admin.post('/api/features').send({ categoryId, label: 'Zonnekap' })).body;
   const b = (await admin.post('/api/features').send({ categoryId, label: 'Regenhoes' })).body;
 
-  const created = await admin.post('/api/buggies').send(buggy([b.id, a.id]));
+  const created = await createLendable(admin, buggy([b.id, a.id]));
   assert.deepEqual(created.body.features, [a.id, b.id].sort((x, y) => x - y));
-  assert.equal((await admin.post('/api/buggies').send(buggy([999999]))).status, 400);
+  assert.equal((await createLendable(admin, buggy([999999]))).status, 400);
 
   const filtered = (await admin.get(`/api/buggies?features=${a.id},${b.id}`)).body;
   assert.deepEqual(filtered.map((x) => x.id), [created.body.id]);

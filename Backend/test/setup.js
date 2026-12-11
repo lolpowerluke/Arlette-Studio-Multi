@@ -34,3 +34,15 @@ await db.run(`
 after(() => db.close());
 
 export { app, db };
+
+/**
+ * Creates a buggy and passes its intake inspection with nothing to do, so it is beschikbaar.
+ * Same shape as the POST response ({ status, body }), body read again after the intake.
+ */
+export async function createLendable(agent, input) {
+  const res = await agent.post('/api/buggies').send(input);
+  if (res.status !== 201) return res;
+  const intake = await agent.post(`/api/buggies/${res.body.id}/inspection`).send({ needsRepair: false, needsCleaning: false });
+  if (intake.status !== 200) throw new Error(`intake failed: ${intake.status} ${JSON.stringify(intake.body)}`);
+  return { status: res.status, body: intake.body };
+}

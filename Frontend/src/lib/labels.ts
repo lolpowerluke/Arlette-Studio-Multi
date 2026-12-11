@@ -10,6 +10,7 @@ export const statusLabels: Record<BuggyStatus, string> = {
   in_reparatie: "In reparatie",
   af_te_schrijven: "Buiten gebruik",
   afgeschreven: "Afgeschreven",
+  intake: "Intake",
 };
 
 export const rentalStatusLabels: Record<RentalStatus, string> = {
@@ -93,6 +94,7 @@ export const statusChipClass: Record<BuggyStatus, string> = {
   in_reparatie: "chipPink",
   af_te_schrijven: "chipPink",
   afgeschreven: "chipPink",
+  intake: "chipPink",
 };
 
 // Wizard categories (Feature.category). Unknown names fall back to a capitalised raw id.

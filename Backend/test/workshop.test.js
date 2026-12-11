@@ -1,7 +1,7 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app, db } from './setup.js';
+import { app, db, createLendable } from './setup.js';
 import { earliestStartDate } from '../src/utils/dates.js';
 import { purgeScrappedBuggies } from '../src/models/buggies.js';
 
@@ -11,7 +11,7 @@ const volunteer = request.agent(app);
 
 const contact = { contactName: 'Sara Peeters', email: 'sara@example.com', phone: '+32470123456' };
 
-const newBuggy = async (name = 'Werkplaats') => (await admin.post('/api/buggies').send({
+const newBuggy = async (name = 'Werkplaats') => (await createLendable(admin, {
   name, type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '4A', maxWeightKg: 22,
   maxRentalMonths: 12, features: [], compatibleWith: [], pricePerDay: 2, isNew: false,
 })).body;
@@ -130,7 +130,46 @@ describe('inspection and maintenance', () => {
   test('flow statuses cannot be set by hand', async () => {
     const { buggy } = await rentOne();
     assert.equal((await tech.patch(`/api/buggies/${buggy.id}/status`).send({ status: 'te_herstellen' })).status, 409);
-    assert.equal((await admin.post('/api/buggies').send({ ...buggy, status: 'afgeschreven' })).status, 400);
+  });
+});
+
+describe('intake', () => {
+  const input = (status) => ({
+    name: 'Nieuw', type: 'plooibuggy', brand: 'Thule', status, zone: '4A', maxWeightKg: 22,
+    maxRentalMonths: 12, features: [], compatibleWith: [], pricePerDay: 2, isNew: true,
+  });
+
+  test('a new buggy starts in intake, whatever status is sent, and is not lendable yet', async () => {
+    for (const status of ['beschikbaar', 'afgeschreven']) {
+      const res = await tech.post('/api/buggies').send(input(status));
+      assert.equal(res.status, 201);
+      assert.equal(res.body.status, 'intake');
+      assert.deepEqual([res.body.needsRepair, res.body.needsCleaning], [true, true]);
+      assert.equal((await volunteer.get(`/api/buggies/${res.body.id}`)).status, 404);
+    }
+  });
+
+  test('intake follows the inspection: nothing to do → beschikbaar, else onderhoud or scrap proposal', async () => {
+    const free = (await admin.post('/api/buggies').send(input('beschikbaar'))).body;
+    const ok = await tech.post(`/api/buggies/${free.id}/inspection`).send({ needsRepair: false, needsCleaning: false });
+    assert.equal(ok.body.status, 'beschikbaar');
+    assert.equal((await volunteer.get(`/api/buggies/${free.id}`)).status, 200);
+
+    const dirty = (await admin.post('/api/buggies').send(input('beschikbaar'))).body;
+    const todo = await tech.post(`/api/buggies/${dirty.id}/inspection`).send({ needsRepair: false, needsCleaning: true });
+    assert.equal(todo.body.status, 'te_herstellen');
+    const cleaned = await tech.patch(`/api/buggies/${dirty.id}/maintenance`).send({ cleaned: true });
+    assert.equal(cleaned.body.status, 'beschikbaar');
+
+    const broken = (await admin.post('/api/buggies').send(input('beschikbaar'))).body;
+    const scrap = await tech.post(`/api/buggies/${broken.id}/scrap-proposal`).send({ scrapReason: 'Kapot geleverd' });
+    assert.equal(scrap.body.status, 'af_te_schrijven');
+  });
+
+  test('intake cannot be skipped by hand', async () => {
+    const buggy = (await admin.post('/api/buggies').send(input('beschikbaar'))).body;
+    assert.equal((await tech.patch(`/api/buggies/${buggy.id}/status`).send({ status: 'beschikbaar' })).status, 409);
+    assert.equal((await admin.put(`/api/buggies/${buggy.id}`).send(input('beschikbaar'))).status, 409);
   });
 });
 

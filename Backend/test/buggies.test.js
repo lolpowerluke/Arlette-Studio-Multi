@@ -1,7 +1,7 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app, db } from './setup.js';
+import { app, db, createLendable } from './setup.js';
 
 const admin = request.agent(app);
 const volunteer = request.agent(app);
@@ -33,7 +33,7 @@ before(async () => {
 
 describe('product fiche', () => {
   test('stores every fiche field, brand in its canonical spelling', async () => {
-    const res = await admin.post('/api/buggies').send(input());
+    const res = await createLendable(admin, input());
     assert.equal(res.status, 201);
     assert.equal(res.body.brand, 'Bugaboo');
     assert.equal(res.body.intakeId, 'INT-001');
@@ -44,14 +44,14 @@ describe('product fiche', () => {
   });
 
   test('rejects unknown brand, type and colour', async () => {
-    const res = await admin.post('/api/buggies').send(input({ brand: 'Nope', type: 'fiets', color: 'paars' }));
+    const res = await createLendable(admin, input({ brand: 'Nope', type: 'fiets', color: 'paars' }));
     assert.equal(res.status, 400);
     assert.deepEqual(Object.keys(res.body.error.fields).sort(), ['brand', 'color', 'type']);
   });
 
   test('"past met" is mutual and cleaned up on delete', async () => {
-    const a = (await admin.post('/api/buggies').send(input({ type: 'onderstel' }))).body;
-    const b = (await admin.post('/api/buggies').send(input({ type: 'draagmand', compatibleWith: [a.id] }))).body;
+    const a = (await createLendable(admin, input({ type: 'onderstel' }))).body;
+    const b = (await createLendable(admin, input({ type: 'draagmand', compatibleWith: [a.id] }))).body;
     assert.deepEqual(b.compatibleWith, [a.id]);
     assert.deepEqual((await admin.get(`/api/buggies/${a.id}`)).body.compatibleWith, [b.id]);
 
@@ -78,7 +78,7 @@ describe('brands', () => {
     assert.equal(brand.name, 'Joie');
     assert.equal((await admin.post('/api/brands').send({ name: 'joie' })).status, 400);
 
-    const buggy = (await admin.post('/api/buggies').send(input({ brand: 'Joie' }))).body;
+    const buggy = (await createLendable(admin, input({ brand: 'Joie' }))).body;
     assert.equal((await admin.delete(`/api/brands/${brand.id}`)).status, 409);
 
     const renamed = await admin.put(`/api/brands/${brand.id}`).send({ name: 'Joie Baby' });
@@ -94,7 +94,7 @@ describe('minimum price', () => {
   const settings = { bufferDays: 0, maxBufferDays: 112, maxRentalDays: 365 };
 
   test('lists, then raises buggies below a new minimum; rejects lower prices', async () => {
-    const { body: cheap } = await admin.post('/api/buggies').send(input({ pricePerDay: 0.25 }));
+    const { body: cheap } = await createLendable(admin, input({ pricePerDay: 0.25 }));
 
     const check = await admin.get('/api/settings/below-minimum-price?price=1');
     assert.equal(check.status, 200);
@@ -103,7 +103,7 @@ describe('minimum price', () => {
     assert.equal((await admin.put('/api/settings').send({ ...settings, minimumPrice: 1 })).status, 200);
     assert.equal((await admin.get(`/api/buggies/${cheap.id}`)).body.pricePerDay, 1);
 
-    const low = await admin.post('/api/buggies').send(input({ pricePerDay: 0.5 }));
+    const low = await createLendable(admin, input({ pricePerDay: 0.5 }));
     assert.equal(low.status, 400);
     assert.ok(low.body.error.fields.pricePerDay);
 
@@ -117,9 +117,9 @@ describe('minimum price', () => {
 
 describe('availability', () => {
   test('only available buggies are listed, shown to volunteers and lendable', async () => {
-    const lent = (await admin.post('/api/buggies').send(input({ name: 'Lent' }))).body;
+    const lent = (await createLendable(admin, input({ name: 'Lent' }))).body;
     await db.run("UPDATE buggies SET status = 'uitgeleend' WHERE id = ?", lent.id);
-    const free = (await admin.post('/api/buggies').send(input({ name: 'Free' }))).body;
+    const free = (await createLendable(admin, input({ name: 'Free' }))).body;
     const ids = (res) => res.body.map((b) => b.id);
 
     for (const agent of [admin, volunteer]) {

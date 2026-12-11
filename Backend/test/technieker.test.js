@@ -1,7 +1,7 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { app, db } from './setup.js';
+import { app, db, createLendable } from './setup.js';
 
 const admin = request.agent(app);
 const tech = request.agent(app);
@@ -43,7 +43,7 @@ describe('technieker', () => {
     const { minimumPrice } = (await admin.get('/api/settings')).body;
     assert.equal('minimumPrice' in (await tech.get('/api/settings')).body, false);
 
-    const created = await tech.post('/api/buggies').send(input({ pricePerDay: 99 }));
+    const created = await createLendable(tech, input({ pricePerDay: 99 }));
     assert.equal(created.status, 201);
     assert.equal('pricePerDay' in created.body, false);
     assert.equal((await admin.get(`/api/buggies/${created.body.id}`)).body.pricePerDay, minimumPrice);
@@ -67,7 +67,7 @@ describe('technieker', () => {
   });
 
   test('switches repair statuses, but not to or from uitgeleend', async () => {
-    const { body: buggy } = await admin.post('/api/buggies').send(input({ pricePerDay: 100 }));
+    const { body: buggy } = await createLendable(admin, input({ pricePerDay: 100 }));
     const set = (status) => tech.patch(`/api/buggies/${buggy.id}/status`).send({ status });
 
     assert.equal((await set('in_reparatie')).body.status, 'in_reparatie');
@@ -79,7 +79,7 @@ describe('technieker', () => {
   });
 
   test('cannot delete buggies', async () => {
-    const { body: buggy } = await admin.post('/api/buggies').send(input({ pricePerDay: 100 }));
+    const { body: buggy } = await createLendable(admin, input({ pricePerDay: 100 }));
     assert.equal((await tech.delete(`/api/buggies/${buggy.id}`)).status, 403);
   });
 

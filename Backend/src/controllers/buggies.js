@@ -2,6 +2,7 @@ import ApiError from '../utils/ApiError.js';
 import { validate, isNonEmptyString, isPositiveNumber } from '../utils/validate.js';
 import {
   BUGGY_STATUSES, BUGGY_COLORS, SEAT_TYPES, LENDABLE_STATUS, MANUAL_STATUSES, RENTED_STATUSES,
+  NEW_BUGGY_STATUS, INSPECTION_STATUSES,
 } from '../constants/buggy.js';
 import db from '../config/db.js';
 import { finishReturnedRental } from '../models/rentals.js';
@@ -178,11 +179,13 @@ async function mailReleased(rentalIds = []) {
   for (const id of rentalIds) await rentalStep(id, 'released');
 }
 
+// A new buggy always starts in intake, whatever status the request sends: it is inspected
+// (repair/cleaning todo ticked) in the werkplaats before it joins the lendable buggies.
 export async function create(req, res) {
-  const input = await validateInput(await withAllowedPrice(req));
-  checkManualStatus(input.status);
+  const body = { ...(await withAllowedPrice(req)), status: NEW_BUGGY_STATUS };
+  const input = await validateInput(body);
   const buggy = await Buggies.createBuggy(input);
-  if (buggy.status !== LENDABLE_STATUS) await applyManualStatus(buggy, buggy.status);
+  await Buggies.setBuggyState(buggy.id, { needsRepair: true, needsCleaning: true, ...NOTHING_DONE });
   res.status(201).json(await Buggies.findBuggy(buggy.id));
 }
 
@@ -221,7 +224,7 @@ async function inStatus(req, statuses, message) {
 }
 
 /**
- * Inspection of a returned buggy: what still has to happen before it can go out again.
+ * Inspection of a returned or new (intake) buggy: what still has to happen before it can go out again.
  * Nothing → beschikbaar; repair and/or cleaning → te_herstellen; proposeScrap → af_te_schrijven (an admin decides).
  */
 export async function inspect(req, res) {
@@ -231,7 +234,7 @@ export async function inspect(req, res) {
     proposeScrap: (v) => !(v === undefined || isBool(v)) && 'Ongeldige keuze',
     scrapReason: (v, body) => body?.proposeScrap === true && scrapReasonError(v),
   });
-  const buggy = await inStatus(req, ['te_inspecteren'], 'Deze buggy wacht niet op een inspectie');
+  const buggy = await inStatus(req, INSPECTION_STATUSES, 'Deze buggy wacht niet op een inspectie');
   const { needsRepair, needsCleaning, proposeScrap } = req.body;
 
   const released = await db.transaction(async () => {
@@ -277,7 +280,7 @@ export async function maintenance(req, res) {
 /** Technieker or admin: this buggy isn't worth repairing. Only an admin scraps it. */
 export async function proposeScrap(req, res) {
   await validate(req.body, { scrapReason: scrapReasonError });
-  const buggy = await inStatus(req, ['te_inspecteren', 'te_herstellen', 'in_reparatie'],
+  const buggy = await inStatus(req, [...INSPECTION_STATUSES, 'te_herstellen', 'in_reparatie'],
     'Alleen een buggy in inspectie of onderhoud kan buiten gebruik gesteld worden');
   await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven', scrapReason: req.body.scrapReason.trim() });
   res.json(await Buggies.findBuggy(buggy.id));

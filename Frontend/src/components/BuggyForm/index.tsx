@@ -56,7 +56,7 @@ const EMPTY_INPUT: BuggyInput = {
   model: "",
   color: null,
   seatType: null,
-  status: "beschikbaar",
+  status: "intake",
   zone: "",
   maxWeightKg: 15,
   maxRentalMonths: 12,
@@ -446,8 +446,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               options={types.map((type) => [type, typeLabel(type)])}
               onChange={(type) => set({ type })}
             />
-            {/* Reserved, lent, inspected or scrapped buggies change status in the werkplaats */}
-            {MANUAL_STATUSES.includes(buggy?.status ?? "beschikbaar") ? (
+            {/* New buggies start in intake; reserved, lent, inspected or scrapped ones change status in the werkplaats */}
+            {!buggy ? (
+              <div className={s.field}>
+                <span>Status</span>
+                <p>{statusLabels.intake}: eerst nakijken in de werkplaats</p>
+              </div>
+            ) : MANUAL_STATUSES.includes(buggy.status) ? (
               <SelectField
                 id="status"
                 label="Status"

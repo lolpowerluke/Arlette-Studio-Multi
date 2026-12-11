@@ -22,7 +22,7 @@ import {SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
 import { formatPhone } from "@/lib/format";
 import s from "./style.module.css";
 
-type TabId = "reservaties" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "buitengebruik" | "afgeschreven";
+type TabId = "intake" | "reservaties" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "buitengebruik" | "afgeschreven";
 
 interface Tab {
     id: TabId;
@@ -32,8 +32,9 @@ interface Tab {
     adminOnly?: boolean;
 }
 
-// The order a buggy goes through: prep, pickup, with the family, inspection, maintenance, (scrap)
+// The order a buggy goes through: (intake when new), prep, pickup, with the family, inspection, maintenance, (scrap)
 const TABS: Tab[] = [
+    {id: "intake", label: "Intake", buggies: ["intake"]},
     {id: "reservaties", label: "Reservaties", rental: "gereserveerd"},
     {id: "ophalen", label: "Klaar om op te halen", rental: "klaar"},
     {id: "uitgeleend", label: "Uitgeleend", rental: "opgehaald"},
@@ -42,6 +43,9 @@ const TABS: Tab[] = [
     {id: "buitengebruik", label: "Buiten gebruik", buggies: ["af_te_schrijven"]},
     {id: "afgeschreven", label: "Afgeschreven", buggies: ["afgeschreven"], adminOnly: true},
 ];
+
+// Opened when the url names no tab: the daily work, not the intake in front of it
+const DEFAULT_TAB: TabId = "reservaties";
 
 const formatDate = (iso: string | null): string =>
     iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
@@ -55,14 +59,14 @@ function deletedOn(scrappedAt: string): string {
 
 /**
  * Werkplaats (admin, technieker): every step between an order and the buggy being lendable again.
- * Rentals: prep → pickup → back. Buggies: inspection → repair/cleaning → beschikbaar, or a scrap proposal
+ * Rentals: prep → pickup → back. Buggies: intake (new) or inspection → repair/cleaning → beschikbaar, or a scrap proposal
  * that only an admin can confirm.
  */
 export default function Workshop() {
     const isAdmin = useAuth().user?.role === "admin";
     const tabs = TABS.filter((t) => isAdmin || !t.adminOnly);
     const [params, setParams] = useSearchParams();
-    const tab = tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
+    const tab = tabs.find((t) => t.id === (params.get("tab") ?? DEFAULT_TAB)) ?? tabs.find((t) => t.id === DEFAULT_TAB)!;
 
     const rentals = useApi(() => getStaffRentals(), []);
     const buggies = useApi(
@@ -105,7 +109,7 @@ export default function Workshop() {
         <main>
             <Container>
                 <PageHeading title="Werkplaats" backTo="/admin">
-                    <p>Reservaties klaarzetten, buggy&rsquo;s meegeven, terugnemen en inspecteren.</p>
+                    <p>Nieuwe buggy&rsquo;s binnennemen, reservaties klaarzetten, buggy&rsquo;s meegeven, terugnemen en inspecteren.</p>
                 </PageHeading>
 
                 <div className={s.tabs} role="tablist" aria-label="Stap">
@@ -133,6 +137,12 @@ export default function Workshop() {
 
                     {tab.rental && rentals.data && (
                         <RentalTable rentals={rentalsIn(tab.rental)} isAdmin={isAdmin} busy={busy} act={act}/>
+                    )}
+                    {tab.id === "intake" && buggies.data && (
+                        <BuggyTable buggies={buggiesIn(["intake"])} detail="Todo" extra="Paspoort"
+                                    empty="Geen nieuwe buggy's in intake.">
+                            {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
+                        </BuggyTable>
                     )}
                     {tab.id === "inspectie" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Todo" extra="Paspoort"

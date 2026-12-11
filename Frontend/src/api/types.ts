@@ -20,7 +20,8 @@ export type BuggyStatus =
   | "te_herstellen"     // repair and/or cleaning still to do (needsRepair / needsCleaning)
   | "in_reparatie"
   | "af_te_schrijven"   // a technieker proposes scrapping, an admin decides
-  | "afgeschreven";     // scrapped, deleted SCRAPPED_RETENTION_DAYS after scrappedAt
+  | "afgeschreven"      // scrapped, deleted SCRAPPED_RETENTION_DAYS after scrappedAt
+  | "intake";           // new, not checked yet: every new buggy starts here (same inspection as te_inspecteren)
 
 export type FeatureId = number;      // id from GET /api/features
 
