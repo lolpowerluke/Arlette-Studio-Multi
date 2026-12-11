@@ -62,7 +62,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const [firstName, setFirstName] = useState(person?.firstName ?? "");
   const [lastName, setLastName] = useState(person?.lastName ?? "");
   const [code, setCode] = useState(volunteer?.code ?? "");
-  const [municipality, setMunicipality] = useState(volunteer?.municipality ?? "");
+  const municipality = volunteer?.municipality ?? "";
   const [babytheekId, setBabytheekId] = useState<number | null>(volunteer?.babytheekId ?? null);
   const { data: babytheken } = useApi(getBabytheken, []);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
@@ -87,7 +87,6 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
     firstName !== (person?.firstName ?? "") ||
     lastName !== (person?.lastName ?? "") ||
     code !== (volunteer?.code ?? "") ||
-    municipality !== (volunteer?.municipality ?? "") ||
     babytheekId !== (volunteer?.babytheekId ?? null) ||
     photo !== null ||
     email !== (staff?.email ?? "") ||
@@ -286,14 +285,8 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   error={fieldErrors.code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 />
-                <FormField
-                  label="Gemeente"
-                  value={municipality}
-                  error={fieldErrors.municipality}
-                  onChange={(e) => setMunicipality(e.target.value)}
-                />
                 <div className={s.select}>
-                  <label htmlFor="account-babytheek">Babytheek (krijgt de e-mails van de reserveringen)</label>
+                  <label htmlFor="account-babytheek">Babytheek</label>
                   <select
                     id="account-babytheek"
                     value={babytheekId ?? ""}
