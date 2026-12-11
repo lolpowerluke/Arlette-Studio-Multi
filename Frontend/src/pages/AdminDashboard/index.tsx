@@ -12,7 +12,7 @@ import { statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
 /** Status tiles; gereserveerd = reserved by an order. Uitgeleend is for admins only. */
-const TILES: BuggyStatus[] = ["gereserveerd", "te_herstellen", "in_reparatie", "beschikbaar", "uitgeleend"];
+const TILES: BuggyStatus[] = ["gereserveerd", "uitgeleend", "te_herstellen", "in_reparatie", "beschikbaar"];
 const ADMIN_TILES: BuggyStatus[] = ["uitgeleend"];
 /** Tile names that differ from the status label: gereserveerd buggies are the werkplaats' Reservaties. */
 const TILE_LABELS: Partial<Record<BuggyStatus, string>> = { gereserveerd: "Reservaties" };
