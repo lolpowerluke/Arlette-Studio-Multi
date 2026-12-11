@@ -6,6 +6,11 @@ import { addMonths, daysBetween, minStartDate } from "./format";
  * Price of one rental period: pricePerDay × days.
  * Same as Backend/src/constants/rental.js → rentalPrice; keep both in sync.
  */
+/** Average price per month, shown to volunteers. */
+export function monthlyPrice(pricePerDay: number): number {
+  return Math.round(((pricePerDay * 365) / 12) * 100) / 100;
+}
+
 export function rentalPrice(pricePerDay: number, startDate: string, months: number) {
   const days = daysBetween(startDate, addMonths(startDate, months));
   return { days, total: Math.round(pricePerDay * days * 100) / 100 };

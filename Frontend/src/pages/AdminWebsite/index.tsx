@@ -34,6 +34,10 @@ const THEME_FIELDS: [keyof Theme, string, string][] = [
   ["accent2", "Randen en keuzes", "Randen van invulvelden, gekozen keuzeknoppen, statuslabels en de banner \"Klaar voor het volgende avontuur?\"."],
 ];
 
+// Empty input is kept as NaN; required blocks saving
+const parseNumber = (value: string): number => (value === "" ? NaN : Number(value));
+const numberValue = (n: number | undefined): number | "" => (n === undefined || Number.isNaN(n) ? "" : n);
+
 /** Side menu: one entry per block on the page (the id of its wrapper). */
 const SECTIONS: { id: string; label: string }[] = [
   { id: "instellingen", label: "Instellingen" },
@@ -205,8 +209,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.bufferDays}
-                onChange={(e) => setSettings({ ...settings, bufferDays: Number(e.target.value) })}
+                value={numberValue(settings.bufferDays)}
+                onChange={(e) => setSettings({ ...settings, bufferDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Maximum buffer (dagen)"
@@ -214,8 +218,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.maxBufferDays}
-                onChange={(e) => setSettings({ ...settings, maxBufferDays: Number(e.target.value) })}
+                value={numberValue(settings.maxBufferDays)}
+                onChange={(e) => setSettings({ ...settings, maxBufferDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Minimum prijs per dag (€)"
@@ -224,8 +228,8 @@ export default function AdminWebsite() {
                 min={0}
                 step="0.01"
                 required
-                value={settings.minimumPrice}
-                onChange={(e) => setSettings({ ...settings, minimumPrice: Number(e.target.value) })}
+                value={numberValue(settings.minimumPrice)}
+                onChange={(e) => setSettings({ ...settings, minimumPrice: parseNumber(e.target.value) })}
               />
               <FormField
                 label="Max huurtermijn (dagen)"
@@ -233,8 +237,8 @@ export default function AdminWebsite() {
                 type="number"
                 min={0}
                 required
-                value={settings.maxRentalDays}
-                onChange={(e) => setSettings({ ...settings, maxRentalDays: Number(e.target.value) })}
+                value={numberValue(settings.maxRentalDays)}
+                onChange={(e) => setSettings({ ...settings, maxRentalDays: parseNumber(e.target.value) })}
               />
               <FormField
                 label="E-mailadres Arlette"
@@ -284,27 +288,28 @@ export default function AdminWebsite() {
         )}
 
         {confirming && settings && (
-          <Modal title="Buggyprijzen verhogen" onClose={() => setConfirming(false)}>
+          <Modal title="Buggyprijzen Verhogen" icon={<WarningIcon />} onClose={() => setConfirming(false)}>
             <div className={s.danger} role="alert">
               <p>
-                <strong>Let op:</strong> {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
-                Bij opslaan wordt hun prijs per dag verhoogd naar € {pendingMinimum.toFixed(2)}.
+                Let op: {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
+                Bij het opslaan wordt hun prijs per dag verhoogd naar € {pendingMinimum.toFixed(2).replace(".", ",")}.
                 Dit kan niet ongedaan gemaakt worden.
               </p>
             </div>
             <ul className={s.affected}>
               {affected.map((b) => (
                 <li key={b.id}>
-                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {pendingMinimum.toFixed(2)}
+                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2).replace(".", ",")} → €{" "}
+                  {pendingMinimum.toFixed(2).replace(".", ",")}
                 </li>
               ))}
             </ul>
-            <div className={s.actions}>
-              <button className={`btn ${s.dangerButton}`} type="button" onClick={() => void save()}>
-                Prijzen verhogen en opslaan
-              </button>
+            <div className={s.confirmActions}>
               <button className="btn btnOutline" type="button" onClick={() => setConfirming(false)}>
                 Annuleren
+              </button>
+              <button className="btn" type="button" onClick={() => void save()}>
+                Prijzen Verhogen en Opslaan
               </button>
             </div>
           </Modal>
@@ -320,5 +325,15 @@ export default function AdminWebsite() {
         </div>
       </Container>
     </main>
+  );
+}
+
+/** Pink circled exclamation mark. */
+function WarningIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 7v6M12 17h.01" />
+    </svg>
   );
 }

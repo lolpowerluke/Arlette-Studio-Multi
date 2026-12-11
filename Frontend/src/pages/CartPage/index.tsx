@@ -4,6 +4,7 @@ import { createOrder, getSettings } from "@/api";
 import BackButton from "@/components/BackButton";
 import BuggyFrame from "@/components/BuggyFrame";
 import Calendar from "@/components/Calendar";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import { useCart, type CartItem } from "@/context/CartContext";
@@ -11,8 +12,7 @@ import { useApi } from "@/hooks/useApi";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { addMonths, formatDateNl, formatEuros } from "@/lib/format";
-import { formatRentalMonths } from "@/lib/labels";
-import { clampMonths, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
+import { clampMonths, monthlyPrice, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
 import s from "./style.module.css";
 
 /** "Winkelwagen": the volunteer's list; places one reservation for every buggy in it. */
@@ -22,6 +22,8 @@ export default function CartPage() {
   const { data: settings } = useApi(getSettings, []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [privacyInformed, setPrivacyInformed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const { min: minDate, max: maxDate } = startDateRange(settings);
   const maxRentalDays = settings?.maxRentalDays ?? Infinity; // no limit only while loading
@@ -38,7 +40,7 @@ export default function CartPage() {
     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => !(key in patch))));
   }
 
-  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const next: Record<string, string> = { ...contactErrors(cart.contact) };
     cart.items.forEach((item, i) => {
@@ -46,9 +48,14 @@ export default function CartPage() {
       else if (maxDate && item.startDate > maxDate) next[`items.${i}.startDate`] = `Kies een startdatum tot ${formatDateNl(maxDate)}`;
       if (!periods[i].months) next[`items.${i}.months`] = "Deze buggy kan niet zo lang uitgeleend worden";
     });
+    if (!privacyInformed) next.privacy = "Breng de klant eerst op de hoogte van de privacyverklaring";
     setErrors(next);
     if (Object.keys(next).length) return;
+    setConfirming(true);
+  }
 
+  async function placeOrder() {
+    setConfirming(false);
     setSubmitting(true);
     try {
       const order = await createOrder({
@@ -74,7 +81,7 @@ export default function CartPage() {
     <Container>
       <div className={s.page}>
         <BackButton label="Terug" />
-        <h1>Winkelwagen</h1>
+        <h1>Afronding reservering</h1>
 
         {cart.items.length === 0 ? (
           <div className={s.empty}>
@@ -88,7 +95,7 @@ export default function CartPage() {
                 <CartRow
                   key={item.buggyId}
                   item={item}
-                  total={prices[i].total}
+                  pricePerDay={item.pricePerDay}
                   minDate={minDate}
                   maxDate={maxDate}
                   months={periods[i].months}
@@ -105,24 +112,22 @@ export default function CartPage() {
 
             <section className={s.summary} aria-label="Overzicht">
               <h2>Overzicht</h2>
+              <p className={s.count}>Totaal Artikelen ({cart.items.length})</p>
               <ul className={s.periods}>
                 {cart.items.map((item, i) => (
                   <li key={item.buggyId}>
-                    {item.name}: €{formatEuros(prices[i].total)}
+                    <span>{item.name}</span>
+                    <span>
+                      €{formatEuros(prices[i].total / (periods[i].months || 1))} x {periods[i].months} = €{formatEuros(prices[i].total)}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <p><strong>Totaal artikelen ({cart.items.length}): €{formatEuros(total)}</strong></p>
               <hr />
-              <p><strong>Totaalprijs: €{formatEuros(total)}</strong></p>
+              <p className={s.total}>Totaal te Betalen: €{formatEuros(total)}</p>
 
               <div className={s.contact}>
-                <h3>Gegevens klant</h3>
-                <p className={s.hint}>
-                  Verplicht om te reserveren. We gebruiken deze gegevens alleen om de uitleen op te volgen.
-                  Laat de klant weten wat er met de gegevens gebeurt:{" "}
-                  <Link to="/privacy" target="_blank" rel="noreferrer">privacyverklaring</Link>.
-                </p>
+                <h2>Gegevens</h2>
                 <FormField
                   label="Contactnaam"
                   name="contactName"
@@ -154,13 +159,40 @@ export default function CartPage() {
                 />
               </div>
 
+              <label className={s.privacy}>
+                <input
+                  type="checkbox"
+                  checked={privacyInformed}
+                  aria-invalid={errors.privacy ? true : undefined}
+                  onChange={(e) => {
+                    setPrivacyInformed(e.target.checked);
+                    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== "privacy")));
+                  }}
+                />
+                <span>
+                  Ik heb de klant op de hoogte gebracht van de{" "}
+                  <Link to="/privacy" target="_blank" rel="noreferrer">privacy verklaring</Link>
+                </span>
+              </label>
+              {errors.privacy && <p className={s.error} role="alert">{errors.privacy}</p>}
+
               {errors.items && <p className={s.error} role="alert">{errors.items}</p>}
               <button className={`btn ${s.submit}`} type="submit" disabled={submitting} aria-busy={submitting}>
                 {submitting && <span className={s.spinner} aria-hidden="true" />}
-                {submitting ? "Versturen…" : "Reservering plaatsen"}
+                {submitting ? "Versturen…" : "Bestelling Plaatsen"}
               </button>
             </section>
           </form>
+        )}
+        {confirming && (
+          <ConfirmDialog
+            icon={false}
+            text="U staat op het punt een bestelling te plaatsen. Weet u zeker dat u wilt doorgaan?"
+            confirmLabel="Bestelling Afronden"
+            cancelLabel="Nog Niet"
+            onConfirm={() => void placeOrder()}
+            onCancel={() => setConfirming(false)}
+          />
         )}
       </div>
     </Container>
@@ -169,7 +201,7 @@ export default function CartPage() {
 
 interface RowProps {
   item: CartItem;
-  total: number;
+  pricePerDay: number;
   minDate: string;
   maxDate?: string;
   /** item.months clamped to monthOptions */
@@ -179,7 +211,7 @@ interface RowProps {
   errors: { buggy?: string; startDate?: string; months?: string };
 }
 
-function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRentalDays, errors }: RowProps) {
+function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, maxRentalDays, errors }: RowProps) {
   const { updateItem, remove } = useCart();
 
   return (
@@ -189,29 +221,26 @@ function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRenta
       </div>
       <div className={s.body}>
         <div className={s.cardHead}>
-          <div>
-            <h2><Link to={`/buggy/${item.buggyId}`}>{item.name}</Link></h2>
-            <p>{item.brand}</p>
-          </div>
+          <h2>
+            <Link to={`/buggy/${item.buggyId}`}>{item.name}</Link> <span className={s.brand}>{item.brand}</span>
+          </h2>
           <button
             type="button"
             className={s.remove}
             onClick={() => remove(item.buggyId)}
             aria-label={`${item.name} verwijderen uit je lijst`}
           >
-            ✕
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l16 16M20 4L4 20" />
+            </svg>
           </button>
         </div>
-        <p className={s.price}>Totaal €{formatEuros(total)}</p>
+        <p className={s.price}>Prijs: <span>€{formatEuros(monthlyPrice(pricePerDay))}/maand</span></p>
         {errors.buggy && <p className={s.error} role="alert">{errors.buggy}</p>}
 
         <dl className={s.meta}>
           <div>
-            <dt>Max uitleentijd:</dt>
-            <dd>{formatRentalMonths(item.maxRentalMonths).replace(/^Tot /, "")}</dd>
-          </div>
-          <div>
-            <dt>Ophaalbaar:</dt>
+            <dt>Ophaal datum:</dt>
             <dd>
               <StartDateField
                 label={`Startdatum ${item.name}`}
@@ -229,7 +258,7 @@ function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRenta
             </dd>
           </div>
           <div>
-            <dt>Periode:</dt>
+            <dt>Huurperiode:</dt>
             <dd>
               <select
                 aria-label={`Huurperiode ${item.name}`}
@@ -241,7 +270,6 @@ function CartRow({ item, total, minDate, maxDate, months, monthOptions, maxRenta
                   <option key={n} value={n}>{formatMonths(n)}</option>
                 ))}
               </select>
-              <span className={s.until}>tot {formatDateNl(addMonths(item.startDate, months))}</span>
             </dd>
           </div>
         </dl>
