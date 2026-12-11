@@ -1,5 +1,6 @@
-import { useState, type SyntheticEvent } from "react";
+import { useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { assetUrl } from "@/api/client";
 import {
   createBrand,
   createBuggy,
@@ -17,16 +18,13 @@ import type {
   BuggyColor,
   BuggyInput,
   BuggyStatus,
-  Feature,
   FeatureId,
   SeatType,
 } from "@/api/types";
 import BackButton from "@/components/BackButton";
-import BuggyFrame from "@/components/BuggyFrame";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
-import ImageAlbum from "@/components/ImageAlbum";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
@@ -45,6 +43,8 @@ import s from "./style.module.css";
 // const RENTAL_MONTHS = [1, 3, 6, 12];
 const COLORS = Object.keys(colorLabels) as BuggyColor[];
 const SEAT_TYPES = Object.keys(seatTypeLabels) as SeatType[];
+// Extra photo slots next to the main photo
+const SLOTS = 5;
 
 const EMPTY_INPUT: BuggyInput = {
   intakeId: "",
@@ -111,6 +111,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const [compatibleQuery, setCompatibleQuery] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
 
   // A new buggy starts at the global minimum price, once the settings are in.
   const minimumPrice = settings?.minimumPrice ?? 0;
@@ -138,10 +139,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
         : input.features.filter((other) => other !== id),
     });
   };
-
-  // "Kenmerken Buggy": GET /api/features (already by category, then id), grouped by category.
-  const featureGroups = new Map<string, Feature[]>();
-  for (const f of featureList ?? []) featureGroups.set(f.category, [...(featureGroups.get(f.category) ?? []), f]);
 
   const toggleCompatible = (id: number, checked: boolean): void => {
     set({
@@ -253,25 +250,61 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
         <div className={s.back}>
           <BackButton label="Terug" to="/admin/buggies" />
         </div>
-        {mode === "add" ? <h1>Nieuwe buggy toevoegen</h1> : <h1>Buggy ID: {buggy?.code}</h1>}
+        {mode === "edit" && <h1 className={s.title}>Buggy ID: {buggy?.code}</h1>}
 
         <form className={s.form} onSubmit={(e) => void submit(e)}>
           <div className={s.column}>
-            <div className={s.mainFrame}>
-              <BuggyFrame src={images[0]} alt={input.name || "Buggy"} />
-            </div>
-            {mode === "edit" && buggy ? (
-              <ImageAlbum
-                images={images}
-                alt={input.name || "Buggy"}
-                onUpload={(file) => void uploadImage(file)}
-                onDelete={(index) => void removeImage(index)}
+            <div className={s.photos}>
+              <div className={s.mainPhoto}>
+                {images[0] ? (
+                  <PhotoTile src={images[0]} alt={`${input.name || "Buggy"} 1`} onDelete={() => void removeImage(0)} />
+                ) : (
+                  <svg className={s.placeholder} viewBox="0 0 48 48" role="img" aria-label="Geen foto">
+                    <rect width="48" height="48" rx="6" fill="var(--accent-greenblue)" />
+                    <circle cx="15" cy="16" r="5" fill="var(--bg-raised)" />
+                    <path d="M5 39 17 27 24 33 35 21 44 30" fill="none" stroke="var(--bg-raised)" strokeWidth="5" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </div>
+              {Array.from({ length: SLOTS }, (_, i) => {
+                const src = images[i + 1];
+                if (src) {
+                  return (
+                    <div key={i} className={s.slot}>
+                      <PhotoTile src={src} alt={`${input.name || "Buggy"} ${i + 2}`} onDelete={() => void removeImage(i + 1)} />
+                    </div>
+                  );
+                }
+                // First free slot is the upload button
+                if (i === Math.max(images.length - 1, 0)) {
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`${s.slot} ${s.empty} ${s.add}`}
+                      disabled={!buggy}
+                      title={buggy ? "Afbeelding toevoegen" : "Sla de buggy eerst op"}
+                      aria-label="Afbeelding toevoegen"
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      +
+                    </button>
+                  );
+                }
+                return <div key={i} className={`${s.slot} ${s.empty}`} aria-hidden="true" />;
+              })}
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadImage(file);
+                  e.target.value = "";
+                }}
               />
-            ) : (
-              <p className={s.albumNote}>
-                Afbeeldingen kun je toevoegen zodra de buggy is opgeslagen.
-              </p>
-            )}
+            </div>
             {/*<fieldset className={s.section}>*/}
             {/*  <legend>Max. Huurtijd</legend>*/}
             {/*  <div className={s.pills}>*/}
@@ -306,6 +339,26 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 onChange={(e) => set({ pricePerDay: Number(e.target.value) })}
               />
             )}
+            <fieldset className={s.section}>
+              <legend>Kenmerken Buggy</legend>
+              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
+              <div className={s.pills}>
+                {(featureList ?? []).map((feature) => (
+                  <FeatureCheckbox
+                    key={feature.id}
+                    chip
+                    label={feature.label}
+                    checked={input.features.includes(feature.id)}
+                    onChange={(checked) => toggleFeature(feature.id, checked)}
+                  />
+                ))}
+              </div>
+              {fieldErrors.features && (
+                <p className={s.fieldError} role="alert">
+                  {fieldErrors.features}
+                </p>
+              )}
+            </fieldset>
           </div>
 
           <div className={s.column}>
@@ -380,7 +433,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             />
             <SelectField
               id="type"
-              label="Buggy type"
+              label="Buggy Type"
               value={input.type}
               error={fieldErrors.type}
               options={types.map((type) => [type, typeLabel(type)])}
@@ -415,7 +468,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             />
             <SelectField
               id="seatType"
-              label="Type zitje"
+              label="Type Zitje"
               value={input.seatType ?? ""}
               error={fieldErrors.seatType}
               empty="Niet van toepassing"
@@ -431,9 +484,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               onChange={(kg) => set({ maxWeightKg: Number(kg) })}
             />
             <FormField
-              label="Zone"
+              label="Locatie"
               required
-              placeholder="1A"
               value={input.zone}
               error={fieldErrors.zone}
               onChange={(e) => set({ zone: e.target.value })}
@@ -441,32 +493,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
           </div>
 
           <div className={s.column}>
-            <fieldset className={s.section}>
-              <legend>Kenmerken Buggy</legend>
-              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij Overzicht Website.</p>}
-              {[...featureGroups].map(([category, features]) => (
-                <div key={category} className={s.featureGroup}>
-                  <h3>{category}</h3>
-                  <div className={s.pills}>
-                    {features.map((feature) => (
-                      <FeatureCheckbox
-                        key={feature.id}
-                        chip
-                        label={feature.label}
-                        checked={input.features.includes(feature.id)}
-                        onChange={(checked) => toggleFeature(feature.id, checked)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-              {fieldErrors.features && (
-                <p className={s.fieldError} role="alert">
-                  {fieldErrors.features}
-                </p>
-              )}
-            </fieldset>
-
             <fieldset className={s.section}>
               <legend>Past met</legend>
               {others.length === 0 ? (
@@ -510,6 +536,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               <textarea
                 id="description"
                 rows={5}
+                placeholder="Product Omschrijving..."
                 value={input.description}
                 onChange={(e) => set({ description: e.target.value })}
               />
@@ -564,11 +591,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   Paspoort Openen
                 </button>
               )}
-              <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
-                Annuleren
-              </button>
+              {mode === "add" && (
+                <button className={`btn btnOutline ${s.action}`} type="button" onClick={cancel}>
+                  Annuleren
+                </button>
+              )}
               {isAdmin && mode === "edit" && buggy && (
-                <button className={s.delete} type="button" onClick={() => void remove()}>
+                <button className={`btn btnOutline ${s.action}`} type="button" onClick={() => void remove()}>
                   Verwijderen
                 </button>
               )}
@@ -609,5 +638,22 @@ function SelectField({ id, label, value, options, onChange, error, empty }: Sele
         </p>
       )}
     </div>
+  );
+}
+
+interface PhotoTileProps {
+  src: string;
+  alt: string;
+  onDelete: () => void;
+}
+
+function PhotoTile({ src, alt, onDelete }: PhotoTileProps) {
+  return (
+    <>
+      <img className={s.photo} src={assetUrl(src)} alt={alt} />
+      <button type="button" className={s.photoDelete} aria-label={`Verwijder ${alt}`} onClick={onDelete}>
+        ✕
+      </button>
+    </>
   );
 }

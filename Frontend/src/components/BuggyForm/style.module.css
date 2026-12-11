@@ -1,51 +1,149 @@
 .back {
-  padding: 2rem 0 1rem;
+  padding: 4rem 0 2rem;
+}
+
+.title {
+  padding-bottom: 1.5rem;
+  font-size: 1.75rem;
 }
 
 .form {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr);
-  gap: 3rem;
+  gap: 2.5rem 3.5rem;
   align-items: start;
-  padding: 1rem 0 3rem;
+  padding: 0 0 4rem;
 
-  input:not([type="radio"], [type="checkbox"]) {
+  input:not([type="radio"], [type="checkbox"], [type="file"]),
+  select {
     box-sizing: border-box;
-    height: 38px;
+    width: 100%;
+    height: 44px;
+    padding: 0 0.75rem;
+    background-color: var(--bg-light);
+    border: 3px solid var(--input-border);
+    border-radius: 2px;
     font: inherit;
+    font-size: 1.3rem;
+  }
+
+  select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%232F3130' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 18px;
+    cursor: pointer;
+  }
+
+  label,
+  legend {
+    font-size: 1.4rem;
+    font-weight: 500;
   }
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
-/* Main photo at 2/3 of the column width. */
-.mainFrame {
-  width: calc(100% * 2 / 3);
+/* Teal photo box: main photo 2x2 + 5 slots */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 2.5rem;
+  background-color: var(--accent-greenblue);
+  border-radius: 14px;
+}
+
+.mainPhoto {
+  position: relative;
+  grid-column: span 2;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background-color: var(--grey-light);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.placeholder {
+  width: 45%;
+}
+
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.empty {
+  border: 3px dashed var(--bg-light);
+  background: none;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--bg-light);
+  font: inherit;
+  font-size: 3.5rem;
+  font-weight: 200;
+  line-height: 1;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoDelete {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--bg-dark);
+  color: var(--txt-light);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.2rem;
 
   label {
-    font-weight: 600;
-  }
-
-  select {
-    height: 38px;
-    padding: 0 5px;
-    font: inherit;
+    font-weight: 500;
   }
 }
 
 .field textarea {
-  padding: 5px;
+  box-sizing: border-box;
+  min-height: 120px;
+  padding: 1rem 1.4rem;
+  background-color: var(--bg-light);
+  border: 3px solid var(--input-border-accent);
+  border-radius: 12px;
   font: inherit;
+  font-size: 0.95rem;
   resize: vertical;
 }
 
@@ -77,31 +175,42 @@
 }
 
 .checklistSearch {
-  box-sizing: border-box;
-  width: 100%;
   margin-bottom: 0.5rem;
-  font: inherit;
 }
 
 .checklist {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  max-height: 14rem;
+  gap: 1.1rem;
+  max-height: 11rem;
   overflow-y: auto;
-  padding: 0.5rem;
-  border: 2px solid var(--input-border);
-  border-radius: 5px;
+  padding: 1rem 1.2rem 1rem 1.4rem;
+  background-color: var(--bg-light);
+  border: 3px solid var(--accent-yellow);
+  border-radius: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-pink) transparent;
 
-  label {
+  .form & label {
     display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    font-size: 0.9rem;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"] {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0;
+    accent-color: var(--accent-pink);
+    cursor: pointer;
   }
 
   small {
-    opacity: 0.6;
+    font-size: inherit;
   }
 }
 
@@ -116,55 +225,30 @@
   padding: 0;
 
   legend {
-    padding: 0 0 0.75rem;
-    font-size: 1.15rem;
-    font-weight: 600;
+    padding: 0 0 0.3rem;
   }
 }
 
+/* Feature chips: pink outline, filled when ticked */
 .pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
+  gap: 0.6rem 0.5rem;
 
-.pill {
-  position: relative;
-  cursor: pointer;
-
-  input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  span {
+  .form & label {
     display: block;
-    padding: 0.35rem 1rem;
-    border: 2px solid var(--pill-border);
+    padding: 0.3rem 0.9rem;
+    background-color: var(--bg-light);
+    border: 3px solid var(--accent-pink);
     border-radius: 999px;
-    font-size: 0.9rem;
+    color: var(--accent-pink);
+    font-size: 1rem;
+    font-weight: 400;
   }
 
-  input:checked+span {
-    background-color: var(--pill-checked-bg);
-  }
-
-  input:focus-visible+span {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-}
-
-.badgeRow {
-  display: flex;
-  gap: 1.5rem;
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+  .form & input:checked + label {
+    background-color: var(--accent-pink);
+    color: var(--button-txt);
   }
 }
 
@@ -175,26 +259,18 @@
 .actions {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.25rem;
+  padding: 1rem 1.5rem 0;
 }
 
 .action {
   box-sizing: border-box;
   width: 100%;
-  height: 64px;
-  font-size: 1.1rem;
+  height: 90px;
+  border-width: 3px;
+  border-radius: 999px;
+  font-size: 1.5rem;
   scale: 1;
-}
-
-.delete {
-  align-self: center;
-  background: none;
-  border: none;
-  color: var(--txt-danger);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
 }
 
 .message {
@@ -214,16 +290,5 @@
 @media (max-width: 700px) {
   .form {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.featureGroup {
-  padding-bottom: 0.75rem;
-
-  h3 {
-    padding-bottom: 0.4rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-transform: capitalize;
   }
 }
