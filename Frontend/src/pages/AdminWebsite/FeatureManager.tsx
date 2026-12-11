@@ -107,7 +107,7 @@ export default function FeatureManager() {
   };
 
   const removeFeature = async (feature: Feature): Promise<void> => {
-    const used = feature.buggyCount > 0 ? ` Het wordt ook weggehaald bij ${feature.buggyCount} ${feature.buggyCount === 1 ? "buggy" : "buggy's"}.` : "";
+    const used = feature.buggyCount > 0 ? ` Het wordt ook weggehaald bij ${feature.buggyCount} ${feature.buggyCount === 1 ? "buggy" : "buggy’s"}.` : "";
     if (!(await confirm({ text: `Kenmerk "${feature.label}" verwijderen?${used}`, confirmLabel: "Verwijderen" }))) return;
     void run(async () => {
       await deleteFeature(feature.id);
@@ -130,7 +130,7 @@ export default function FeatureManager() {
       <p className={s.hint}>
         De kenmerken die u bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
         wizard "Wat zijn uw noden?"; de uitleg verschijnt daar in het paneel. Een kenmerk verwijderen
-        haalt het ook bij alle buggy's weg; een categorie kan pas weg als ze leeg is.
+        haalt het ook bij alle buggy’s weg; een categorie kan pas weg als ze leeg is.
       </p>
       <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
 
@@ -244,7 +244,7 @@ export default function FeatureManager() {
                         <span className={s.brandName}>
                           {feature.label}
                           <small>
-                            {feature.buggyCount} {feature.buggyCount === 1 ? "buggy" : "buggy's"}
+                            {feature.buggyCount} {feature.buggyCount === 1 ? "buggy" : "buggy’s"}
                             {feature.info ? ` · ${feature.info}` : " · Geen uitleg"}
                           </small>
                         </span>

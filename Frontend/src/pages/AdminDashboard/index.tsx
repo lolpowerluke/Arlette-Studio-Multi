@@ -207,7 +207,7 @@ function RepairList({
       <h2>Overzicht buggy&rsquo;s</h2>
 
       {/* Repair tiles double as filter; click again for all open */}
-      <div className={s.tiles} role="group" aria-label="Buggy's per status">
+      <div className={s.tiles} role="group" aria-label="Buggy’s per status">
         {TILES.filter((status) => isAdmin || !ADMIN_TILES.includes(status)).map((status) => {
           const label = (
             <>

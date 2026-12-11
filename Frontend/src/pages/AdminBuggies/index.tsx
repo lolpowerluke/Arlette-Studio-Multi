@@ -92,8 +92,8 @@ export default function AdminBuggies() {
                 <input
                   className={s.search}
                   type="search"
-                  aria-label="Buggy's opzoeken"
-                  placeholder="Buggy's opzoeken"
+                  aria-label="Buggy’s opzoeken"
+                  placeholder="Buggy’s opzoeken"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -148,8 +148,8 @@ export default function AdminBuggies() {
             emptyText={
               buggies?.length === 0
                 ? allBuggies?.length
-                  ? "Geen buggy's gevonden."
-                  : "Nog geen buggy's."
+                  ? "Geen buggy’s gevonden."
+                  : "Nog geen buggy’s."
                 : null
             }
           >

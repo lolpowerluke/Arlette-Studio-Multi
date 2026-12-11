@@ -487,7 +487,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             <fieldset className={s.section}>
               <legend>Past met</legend>
               {others.length === 0 ? (
-                <p className={s.albumNote}>Nog geen andere buggy's.</p>
+                <p className={s.albumNote}>Nog geen andere buggy’s.</p>
               ) : (
                 <>
                   <input

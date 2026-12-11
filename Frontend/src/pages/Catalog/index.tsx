@@ -38,14 +38,14 @@ export default function Catalog() {
                             role="vrijwilliger"
                         />
 
-                        <section className={s.results} aria-label="Buggy's">
+                        <section className={s.results} aria-label="Buggy’s">
                             <ErrorText className={s.message}>{error}</ErrorText>
-                            {loading && <p className={s.message} role="status">Buggy's laden…</p>}
+                            {loading && <p className={s.message} role="status">Buggy’s laden…</p>}
                             {buggies !== null && buggies.length === 0 && (
                                 <p className={s.message}>
                                     {allBuggies?.length
-                                        ? "Geen buggy's gevonden. Pas de filters of zoekterm aan."
-                                        : "Nog geen buggy's."}
+                                        ? "Geen buggy’s gevonden. Pas de filters of zoekterm aan."
+                                        : "Nog geen buggy’s."}
                                 </p>
                             )}
                             {buggies !== null && buggies.length > 0 && (

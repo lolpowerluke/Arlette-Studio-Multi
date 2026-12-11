@@ -13,7 +13,7 @@ export default function TypeManager() {
       <NamedListManager
         id="types"
         title="Types"
-        hint="De lijst in het type-keuzemenu van een buggy. Een nieuwe naam wordt ook op alle buggy's van dat type aangepast; een type dat nog gebruikt wordt kan niet verwijderd worden. De eerste 2 letters komen in de code van nieuwe buggy's en moeten uniek zijn. Een nieuw type krijgt het plooibuggy-paspoort; pas het aan onder 'Checklist paspoort'."
+        hint="De lijst in het type-keuzemenu van een buggy. Een nieuwe naam wordt ook op alle buggy’s van dat type aangepast; een type dat nog gebruikt wordt kan niet verwijderd worden. De eerste 2 letters komen in de code van nieuwe buggy’s en moeten uniek zijn. Een nieuw type krijgt het plooibuggy-paspoort; pas het aan onder 'Checklist paspoort'."
         noun="type"
         emptyText="Nog geen types."
         load={getBuggyTypes}

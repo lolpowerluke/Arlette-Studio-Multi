@@ -111,7 +111,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         )}
                     </header>
 
-                    <section className={s.details} aria-label={`${buggy.name} foto's`}>
+                    <section className={s.details} aria-label={`${buggy.name} foto’s`}>
                         <BuggyFrame src={buggy.images[0]} alt={buggy.name}/>
                         {buggy.images.length > 1 && <ImageAlbum images={buggy.images.slice(1)} alt={buggy.name}/>}
                     </section>

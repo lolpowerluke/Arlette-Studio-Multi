@@ -167,19 +167,19 @@ export default function Workshop() {
                     )}
                     {tab.id === "intake" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["intake"])} detail="Te doen" extra="Paspoort"
-                                    empty="Geen nieuwe buggy's in intake.">
+                                    empty="Geen nieuwe buggy’s in intake.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "inspectie" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Te doen" extra="Paspoort"
-                                    empty="Geen buggy's in inspectie.">
+                                    empty="Geen buggy’s in inspectie.">
                             {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
                         </BuggyTable>
                     )}
                     {tab.id === "onderhoud" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Te doen" extra="Paspoort"
-                                    empty="Geen buggy's in onderhoud.">
+                                    empty="Geen buggy’s in onderhoud.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} extra={<PassportButton buggy={b}/>} detail={
                                     <>
@@ -225,7 +225,7 @@ export default function Workshop() {
                     )}
                     {tab.id === "buitengebruik" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["af_te_schrijven"])} detail="Reden"
-                                    empty="Geen buggy's buiten gebruik.">
+                                    empty="Geen buggy’s buiten gebruik.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} detail={
                                     <span className={s.reason}>{b.scrapReason ?? "–"}</span>
@@ -256,7 +256,7 @@ export default function Workshop() {
                     )}
                     {tab.id === "afgeschreven" && buggies.data && (
                         <BuggyTable buggies={buggiesIn(["afgeschreven"])} detail="Verwijderd op"
-                                    empty="Geen afgeschreven buggy's.">
+                                    empty="Geen afgeschreven buggy’s.">
                             {(b) => (
                                 <BuggyTableRow key={b.id} buggy={b} detail={b.scrappedAt ? deletedOn(b.scrappedAt) : "–"}>
                                     <button className={`btnSmall ${s.off}`} disabled={busy}

@@ -38,7 +38,7 @@ export default function PrivacyPage() {
                         <h1>Privacyverklaring</h1>
                         <p className={s.lead}>
                             Deze website wordt gebruikt door vrijwilligers en beheerders van {organisationLabel()} om
-                            buggy's uit te lenen aan gezinnen. Hier leest u welke persoonsgegevens we daarvoor
+                            buggy’s uit te lenen aan gezinnen. Hier leest u welke persoonsgegevens we daarvoor
                             bijhouden, waarom, hoe lang, en welke rechten u hebt.
                         </p>
                         <h2>Wie is verantwoordelijk?</h2>

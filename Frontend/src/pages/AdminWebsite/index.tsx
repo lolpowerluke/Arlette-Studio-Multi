@@ -224,7 +224,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Minimumprijs per dag (€)"
-                hint="De laagste dagprijs die een buggy mag hebben. Verhoogt u hem, dan worden buggy's die goedkoper zijn mee verhoogd (u krijgt eerst een lijst te zien)."
+                hint="De laagste dagprijs die een buggy mag hebben. Verhoogt u hem, dan worden buggy’s die goedkoper zijn mee verhoogd (u krijgt eerst een lijst te zien)."
                 type="number"
                 min={0}
                 step="0.01"
@@ -295,7 +295,7 @@ export default function AdminWebsite() {
             {affected.length > 0 && (<>
             <div className={s.danger} role="alert">
               <p>
-                Let op: {affected.length === 1 ? "1 buggy zit" : `${affected.length} buggy's zitten`} onder de nieuwe minimumprijs.
+                Let op: {affected.length === 1 ? "1 buggy zit" : `${affected.length} buggy’s zitten`} onder de nieuwe minimumprijs.
                 Bij het opslaan wordt {affected.length === 1 ? "zijn" : "hun"} prijs per dag verhoogd naar {formatEuros(pendingMinimum)}.
                 Dit kan niet ongedaan gemaakt worden.
               </p>

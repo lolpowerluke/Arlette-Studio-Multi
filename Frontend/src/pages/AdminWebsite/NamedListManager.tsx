@@ -211,7 +211,7 @@ export default function NamedListManager<T extends Item>({
                     {format(item.name)}
                     {code && <span className={s.code}>{code.read(item)}</span>}
                     <small>
-                      {item.buggyCount} {item.buggyCount === 1 ? "buggy" : "buggy's"}
+                      {item.buggyCount} {item.buggyCount === 1 ? "buggy" : "buggy’s"}
                     </small>
                   </span>
                   <button
