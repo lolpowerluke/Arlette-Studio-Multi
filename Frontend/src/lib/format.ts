@@ -46,9 +46,10 @@ export function formatDateNl(iso: string): string {
   return new Date(y, m - 1, d).toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" });
 }
 
-/** Euros with 2 decimals, comma separator: 15.6 -> "15,60" (no sign). */
+/** Euros with sign and comma: 15 -> "€15", 15.6 -> "€15,60" (whole euros drop the decimals, else always 2). */
 export function formatEuros(amount: number): string {
-  return amount.toFixed(2).replace(".", ",");
+  const cents = Math.round(amount * 100);
+  return cents % 100 === 0 ? `€${cents / 100}` : `€${(cents / 100).toFixed(2).replace(".", ",")}`;
 }
 
 const PHONE_GROUPS = [2, 3, 2, 2, 2];

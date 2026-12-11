@@ -1,4 +1,4 @@
-import {useState, type FormEvent, type ReactNode} from "react";
+import {useState, type FormEvent, type KeyboardEvent, type ReactNode} from "react";
 import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import {
     finishMaintenance,
@@ -102,10 +102,23 @@ export default function Workshop() {
     const count = (t: Tab) => (t.rental ? rentalsIn(t.rental).length : buggiesIn(t.buggies ?? []).length);
 
     const loading = rentals.loading || buggies.loading;
+
+    // Tab pattern: one tab stop, arrows/Home/End move between the tabs and open them
+    const openTab = (id: TabId) => setParams({tab: id}, {replace: true});
+    const tabKeys = (e: KeyboardEvent<HTMLButtonElement>) => {
+        const i = tabs.findIndex((t) => t.id === tab.id);
+        const moves: Record<string, number> = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1};
+        const to = moves[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length];
+        openTab(next.id);
+        document.getElementById(`werkplaats-tab-${next.id}`)?.focus();
+    };
     const error = rentals.error ?? buggies.error ?? actionError;
 
     return (
-        <main>
+        <div>
             {dialog}
             <Container>
                 <PageHeading title="Werkplaats" backTo="/admin">
@@ -119,8 +132,12 @@ export default function Workshop() {
                             type="button"
                             role="tab"
                             aria-selected={t.id === tab.id}
+                            id={`werkplaats-tab-${t.id}`}
+                            aria-controls="werkplaats-panel"
+                            tabIndex={t.id === tab.id ? 0 : -1}
                             className={t.id === tab.id ? "btnSmall" : `btnSmall ${s.off}`}
-                            onClick={() => setParams({tab: t.id}, {replace: true})}
+                            onClick={() => openTab(t.id)}
+                            onKeyDown={tabKeys}
                         >
                             {t.label} <span className={s.count}>{count(t)}</span>
                         </button>
@@ -138,8 +155,8 @@ export default function Workshop() {
                     />
                 )}
 
-                <section className={s.panel} role="tabpanel" aria-label={tab.label}>
-                    {loading && <p className={s.message}>Laden…</p>}
+                <section className={s.panel} id="werkplaats-panel" role="tabpanel" aria-labelledby={`werkplaats-tab-${tab.id}`}>
+                    {loading && <p className={s.message} role="status">Laden…</p>}
                     <ErrorText className={s.message}>{error}</ErrorText>
 
                     {tab.rental && rentals.data && (
@@ -265,7 +282,7 @@ export default function Workshop() {
                     />
                 )}
             </Container>
-        </main>
+        </div>
     );
 }
 
@@ -382,6 +399,7 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                                 <div className={s.actions}>
                                     {next && (
                                         <button className="btnSmall" disabled={busy}
+                                                aria-label={`${next.label}: ${r.buggy.name}`}
                                                 onClick={() => void act(() => setRentalStatus(r.id, next.status))}>
                                             {next.label}
                                         </button>
@@ -390,6 +408,7 @@ function RentalTable({rentals, empty = "Niets te doen in deze stap.", isAdmin, b
                                         <button
                                             className={`btnSmall ${s.off}`}
                                             disabled={busy}
+                                            aria-label={`Annuleren: reservatie van ${r.buggy.name}`}
                                             onClick={async () => {
                                                 const text = `Reservatie van "${r.buggy.name}" voor ${r.contactName} annuleren?`;
                                                 if (await confirm({text, confirmLabel: "Reservatie annuleren"})) {
@@ -471,13 +490,19 @@ function PassportButton({buggy}: { buggy: Buggy }) {
     const navigate = useNavigate();
     return (
         <button className={`btnSmall ${s.off} ${s.passport}`} type="button"
+                aria-label={`Paspoort: ${buggy.name}`}
                 onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}>
             Paspoort
         </button>
     );
 }
 
-const Done = () => <span className={s.done} aria-label="Gedaan"> ✓</span>;
+const Done = () => (
+    <span className={s.done}>
+        <span aria-hidden="true"> ✓</span>
+        <span className="visuallyHidden"> (gedaan)</span>
+    </span>
+);
 
 /** Repair and cleaning start ticked (todo); untick what isn't needed. */
 function Inspection({buggy, busy, act, askScrap}: {

@@ -168,7 +168,7 @@ export default function NamedListManager<T extends Item>({
       </form>
       <ErrorText className={s.codeError} id={`${id}-new-short-error`}>{addProblem}</ErrorText>
 
-      {loading && !items && <p className={s.hint}>Laden…</p>}
+      {loading && !items && <p className={s.hint} role="status">Laden…</p>}
       {items?.length === 0 && <p className={s.hint}>{emptyText}</p>}
 
       {items && items.length > 0 && (
@@ -191,6 +191,7 @@ export default function NamedListManager<T extends Item>({
                       minLength={code.maxLength}
                       maxLength={code.maxLength}
                       aria-invalid={editProblem ? true : undefined}
+                      aria-describedby={editProblem ? `${id}-edit-short-error` : undefined}
                       value={editing.short}
                       onChange={(e) => setEditing({ ...editing, short: e.target.value.toUpperCase() })}
                       onKeyDown={keys}
@@ -202,7 +203,7 @@ export default function NamedListManager<T extends Item>({
                   <button type="button" onClick={() => setEditing(null)}>
                     Annuleren
                   </button>
-                  <ErrorText className={s.codeError}>{editProblem}</ErrorText>
+                  <ErrorText className={s.codeError} id={`${id}-edit-short-error`}>{editProblem}</ErrorText>
                 </>
               ) : (
                 <>

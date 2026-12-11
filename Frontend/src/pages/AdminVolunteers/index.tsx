@@ -44,7 +44,7 @@ interface Row {
 }
 
 /**
- * "Overzicht Accounts" (admin only): admins, techniekers and vrijwilligers in one list.
+ * "Overzicht accounts" (admin only): admins, techniekers and vrijwilligers in one list.
  * An admin can't delete their own account.
  */
 export default function AdminVolunteers() {
@@ -105,10 +105,10 @@ export default function AdminVolunteers() {
   const loading = volunteers.loading || staff.loading;
 
   return (
-    <main>
+    <div>
       {dialog}
       <Container>
-        <PageHeading title="Overzicht Accounts" backTo="/admin" />
+        <PageHeading title="Overzicht accounts" backTo="/admin" />
 
         <SegmentedControl
           className={s.filter}
@@ -120,7 +120,7 @@ export default function AdminVolunteers() {
 
         <AdminList
           className={s.list}
-          title="Bestaande Accounts"
+          title="Bestaande accounts"
           addTo={addTo}
           addLabel="Account aanmaken"
           addClassName={s.add}
@@ -159,6 +159,6 @@ export default function AdminVolunteers() {
 
         <Outlet context={{ volunteers: volunteers.data, staff: staff.data, reload } satisfies AccountsContext} />
       </Container>
-    </main>
+    </div>
   );
 }

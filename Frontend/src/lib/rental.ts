@@ -1,6 +1,6 @@
 // Rental period and cart helpers.
 import type { Settings } from "@/api/types";
-import { addMonths, daysBetween, minStartDate } from "./format";
+import { addMonths, daysBetween, formatEuros, minStartDate } from "./format";
 
 /** Average price per month, shown to volunteers. */
 export function monthlyPrice(pricePerDay: number): number {
@@ -19,11 +19,9 @@ export function rentalPrice(pricePerDay: number, startDate: string, months: numb
 /** Days in the shortest month: the "Vanaf" monthly price on the product page. */
 const SHORTEST_MONTH_DAYS = 28;
 
-/** "Vanaf €7/maand": the lowest price of one month, whole euros without decimals. */
+/** "Vanaf €7/maand": the lowest price of one month. */
 export function monthlyFromLabel(pricePerDay: number): string {
-  const amount = Math.round(pricePerDay * SHORTEST_MONTH_DAYS * 100) / 100;
-  const euros = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(".", ",");
-  return `Vanaf €${euros}/maand`;
+  return `Vanaf ${formatEuros(pricePerDay * SHORTEST_MONTH_DAYS)}/maand`;
 }
 
 // Rental period limits. Keep Backend/src/constants/rental.js in sync.

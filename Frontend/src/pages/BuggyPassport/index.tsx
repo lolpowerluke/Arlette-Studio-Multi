@@ -76,7 +76,7 @@ export default function BuggyPassport() {
               <td>{buggy.model}</td>
             </tr>
             <tr>
-              <th scope="row">Vrijwilliger:</th>
+              <th scope="row">Vrijwilliger</th>
               <td />
               <th scope="row">Datum</th>
               <td />
@@ -94,14 +94,14 @@ export default function BuggyPassport() {
           </colgroup>
           <thead>
             <tr>
-              <th rowSpan={2} className={s.left}>Onderdeel</th>
-              <th colSpan={PASSPORT_GRADES.length}>Kwaliteit</th>
-              <th rowSpan={2}>Ontbreekt</th>
-              <th rowSpan={2}>n.v.t.</th>
-              <th rowSpan={2} className={s.left}>Opmerking/Todo</th>
+              <th scope="col" rowSpan={2} className={s.left}>Onderdeel</th>
+              <th scope="colgroup" colSpan={PASSPORT_GRADES.length}>Kwaliteit</th>
+              <th scope="col" rowSpan={2}>Ontbreekt</th>
+              <th scope="col" rowSpan={2}>n.v.t.</th>
+              <th scope="col" rowSpan={2} className={s.left}>Opmerking/todo</th>
             </tr>
             <tr>
-              {PASSPORT_GRADES.map((g) => <th key={g}>{g}</th>)}
+              {PASSPORT_GRADES.map((g) => <th key={g} scope="col">{g}</th>)}
             </tr>
           </thead>
           <tbody>

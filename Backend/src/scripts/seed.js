@@ -33,8 +33,8 @@ const volunteers = [
 // [name, type, brand, model, color, seatType, status, zone, kg, months, price, labels, isNew, compatible (indexes)]
 const buggies = [
   ['Mood', 'plooibuggy', 'Mutsy', 'Mood 2023', 'grijs', 'met_rijrichting', 'gereserveerd', '1A', 15, 12, 1.2, ['Opvouwbaar', 'Past in de auto', 'Extra opbergruimte'], 1, []],
-  ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi Cosi', 'Oxford Cabin', 'beige', 'met_rijrichting', 'beschikbaar', '1B', 22, 12, 1.0, ['Opvouwbaar', 'Past in de auto', 'Trap- en stoeprandvriendelijk'], 0, []],
-  ['Lara 2', 'plooibuggy', 'Maxi Cosi', 'Lara2', 'blauw', 'met_rijrichting', 'uitgeleend', '1A', 22, 6, 0.9, ['Opvouwbaar', 'Past in de auto'], 0, []],
+  ['Oxford Cabin Lightweight Travel Stroller', 'plooibuggy', 'Maxi-Cosi', 'Oxford Cabin', 'beige', 'met_rijrichting', 'beschikbaar', '1B', 22, 12, 1.0, ['Opvouwbaar', 'Past in de auto', 'Trap- en stoeprandvriendelijk'], 0, []],
+  ['Lara 2', 'plooibuggy', 'Maxi-Cosi', 'Lara2', 'blauw', 'met_rijrichting', 'uitgeleend', '1A', 22, 6, 0.9, ['Opvouwbaar', 'Past in de auto'], 0, []],
   ['Geo3', 'onderstel', 'Joolz', 'Geo3 Mono', 'groen', 'omkeerbaar', 'beschikbaar', '2A', 15, 12, 1.5, ['Uitneembare veiligheidsbeugel', 'Afneembare, wasbare bekleding'], 1, []],
   ['Aer2', 'onderstel', 'Joolz', 'Aer+', 'bruin', 'omkeerbaar', 'uitgeleend', '2A', 22, 12, 1.4, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte'], 0, []],
   ['Fox 5', 'onderstel', 'Bugaboo', 'Fox 5', 'multi', 'omkeerbaar', 'gereserveerd', '2B', 22, 24, 2.0, ['Geschikt voor zandstrand', 'Trap- en stoeprandvriendelijk', 'Extra opbergruimte', 'Afneembare, wasbare bekleding'], 0, []],
@@ -74,11 +74,11 @@ function seedImage(name) {
 // Category → [label, info]. TODO: info texts from Figma
 const features = {
   draagmand: [
-    ['Extra opbergruimte', 'Een ruime zitting en extra opbergruimte voor alles wat je onderweg nodig hebt.'],
+    ['Extra opbergruimte', 'Een ruime zitting en extra opbergruimte voor alles wat u onderweg nodig hebt.'],
   ],
   zitje: [
-    ['Uitneembare veiligheidsbeugel', 'Een stevige zitting met veiligheidsbeugel die je kind goed ondersteunt.'],
-    ['Afneembare, wasbare bekleding', 'Bekleding die je eraf haalt en wast.'],
+    ['Uitneembare veiligheidsbeugel', 'Een stevige zitting met veiligheidsbeugel die uw kind goed ondersteunt.'],
+    ['Afneembare, wasbare bekleding', 'Bekleding die u eraf haalt en wast.'],
   ],
   wielen: [
     ['Geschikt voor zandstrand', 'Grote, stevige wielen die ook over zand rijden.'],
@@ -181,7 +181,7 @@ await db.transaction(async () => {
   await setSetting('bufferDays', 28);
   await setSetting('maxBufferDays', 112);
   await setSetting('maxRentalDays', 365);
-  await setSetting('minimumPrice', 70); // € 0,70/dag: the cheapest seeded buggy
+  await setSetting('minimumPrice', 70); // €0,70/dag: the cheapest seeded buggy
   await setSetting('theme', theme);
   await setSetting('arletteEmail', 'info@arlette.example');
 });

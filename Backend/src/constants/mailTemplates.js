@@ -8,18 +8,18 @@
 /** Placeholder → what it holds, per group. */
 export const PLACEHOLDERS = {
   order: {
-    reservering: 'Nummer van de reservering',
+    reservering: 'Nummer van de reservatie',
     klant: 'Naam van de klant',
     email: 'E-mailadres van de klant',
     telefoon: 'Telefoonnummer van de klant',
     babytheek: 'Naam van de babytheek',
     babytheekAdres: 'Adres van de babytheek',
-    vrijwilliger: 'Vrijwilliger die de reservering maakte',
+    vrijwilliger: 'Vrijwilliger die de reservatie maakte',
     totaal: 'Totaalprijs',
-    bon: 'Overzicht van de reservering: elke buggy met periode en prijs, plus het totaal',
+    bon: 'Overzicht van de reservatie: elke buggy met periode en prijs, plus het totaal',
   },
   rental: {
-    reservering: 'Nummer van de reservering',
+    reservering: 'Nummer van de reservatie',
     klant: 'Naam van de klant',
     email: 'E-mailadres van de klant',
     telefoon: 'Telefoonnummer van de klant',
@@ -38,47 +38,47 @@ export const RECIPIENTS = ['klant', 'babytheek', 'arlette'];
 /** In page order. `to`: who receives it by default (admins can change it; none = not sent). */
 export const MAIL_TEMPLATES = [
   {
-    key: 'order_klant', group: 'order', moment: 'Reservering gemaakt', to: ['klant'],
-    subject: 'Bevestiging reservering #{reservering}',
-    body: 'Beste {klant},\n\nWe hebben je reservering goed ontvangen. Hieronder vind je een overzicht.\n\n{bon}\n\n'
-      + 'Dit overzicht is geen factuur. Je hoort van {babytheek} wanneer je de buggy kan ophalen.\n\nArlette',
+    key: 'order_klant', group: 'order', moment: 'Reservatie gemaakt', to: ['klant'],
+    subject: 'Bevestiging reservatie #{reservering}',
+    body: 'Beste {klant},\n\nWe hebben uw reservatie goed ontvangen. Hieronder vindt u een overzicht.\n\n{bon}\n\n'
+      + 'Dit overzicht is geen factuur. U hoort van {babytheek} wanneer u de buggy kunt ophalen.\n\nArlette',
   },
   {
-    key: 'order_staff', group: 'order', moment: 'Reservering gemaakt', to: ['babytheek', 'arlette'],
-    subject: 'Nieuwe reservering #{reservering} ({babytheek})',
-    body: 'Nieuwe reservering #{reservering} via {vrijwilliger} voor {klant} ({email}, {telefoon}).\n\n{bon}',
+    key: 'order_staff', group: 'order', moment: 'Reservatie gemaakt', to: ['babytheek', 'arlette'],
+    subject: 'Nieuwe reservatie #{reservering} ({babytheek})',
+    body: 'Nieuwe reservatie #{reservering} via {vrijwilliger} voor {klant} ({email}, {telefoon}).\n\n{bon}',
   },
   {
     key: 'klaar_klant', group: 'rental', moment: 'Klaar om opgehaald te worden', to: ['klant'],
-    subject: 'Je buggy wordt klaargezet',
+    subject: 'Uw buggy wordt klaargezet',
     body: 'Beste {klant},\n\nDe buggy {buggy} ({code}) is klaargemaakt en gaat binnenkort naar {babytheek}. '
-      + 'Je hoort van de babytheek wanneer je hem kan ophalen.\n\nArlette',
+      + 'U hoort van de babytheek wanneer u hem kunt ophalen.\n\nArlette',
   },
   {
     key: 'klaar_babytheek', group: 'rental', moment: 'Klaar om opgehaald te worden', to: ['babytheek'],
     subject: 'Buggy {code} staat klaar bij Arlette',
-    body: 'De buggy {buggy} ({code}) voor {klant} (reservering #{reservering}) staat klaar om opgehaald te worden bij Arlette.',
+    body: 'De buggy {buggy} ({code}) voor {klant} (reservatie #{reservering}) staat klaar om opgehaald te worden bij Arlette.',
   },
   {
     key: 'opgehaald_klant', group: 'rental', moment: 'Opgehaald', to: ['klant'],
-    subject: 'Je buggy is onderweg naar {babytheek}',
+    subject: 'Uw buggy is onderweg naar {babytheek}',
     body: 'Beste {klant},\n\nDe buggy {buggy} ({code}) is opgehaald bij Arlette en gaat naar {babytheek} ({babytheekAdres}). '
-      + 'Je huurperiode loopt van {startdatum} tot {einddatum}.\n\nVeel plezier!\nArlette',
+      + 'Uw huurperiode loopt van {startdatum} tot {einddatum}.\n\nVeel plezier!\nArlette',
   },
   {
     key: 'opgehaald_staff', group: 'rental', moment: 'Opgehaald', to: ['babytheek', 'arlette'],
     subject: 'Buggy {code} is vertrokken bij Arlette',
-    body: 'De buggy {buggy} ({code}) is opgehaald voor {klant} (reservering #{reservering}). Verwachte terugkeer: {einddatum}.',
+    body: 'De buggy {buggy} ({code}) is opgehaald voor {klant} (reservatie #{reservering}). Verwachte terugkeer: {einddatum}.',
   },
   {
     key: 'terug_klant', group: 'rental', moment: 'Terug bij Arlette', to: ['klant'],
-    subject: 'Je buggy is terug bij Arlette',
+    subject: 'Uw buggy is terug bij Arlette',
     body: 'Beste {klant},\n\nDe buggy {buggy} ({code}) is goed terug bij Arlette. Bedankt om hem te gebruiken!\n\nArlette',
   },
   {
     key: 'terug_staff', group: 'rental', moment: 'Terug bij Arlette', to: ['babytheek', 'arlette'],
     subject: 'Buggy {code} is terug bij Arlette',
-    body: 'De buggy {buggy} ({code}) van {klant} (reservering #{reservering}) is terug bij Arlette en wordt geïnspecteerd.',
+    body: 'De buggy {buggy} ({code}) van {klant} (reservatie #{reservering}) is terug bij Arlette en wordt geïnspecteerd.',
   },
   {
     key: 'released_babytheek', group: 'rental', moment: 'Inspectie OK', to: ['babytheek'],
@@ -87,13 +87,13 @@ export const MAIL_TEMPLATES = [
   },
   {
     key: 'geannuleerd_klant', group: 'rental', moment: 'Geannuleerd', to: ['klant'],
-    subject: 'Je reservering van buggy {code} is geannuleerd',
-    body: 'Beste {klant},\n\nDe reservering van de buggy {buggy} ({code}) van {startdatum} tot {einddatum} is geannuleerd. '
+    subject: 'Uw reservatie van buggy {code} is geannuleerd',
+    body: 'Beste {klant},\n\nDe reservatie van de buggy {buggy} ({code}) van {startdatum} tot {einddatum} is geannuleerd. '
       + 'Vragen? Neem contact op met {babytheek}.\n\nArlette',
   },
   {
     key: 'geannuleerd_staff', group: 'rental', moment: 'Geannuleerd', to: ['babytheek', 'arlette'],
-    subject: 'Reservering buggy {code} geannuleerd',
-    body: 'De reservering #{reservering} van de buggy {buggy} ({code}) voor {klant} ({startdatum} tot {einddatum}) is geannuleerd.',
+    subject: 'Reservatie buggy {code} geannuleerd',
+    body: 'De reservatie #{reservering} van de buggy {buggy} ({code}) voor {klant} ({startdatum} tot {einddatum}) is geannuleerd.',
   },
 ];

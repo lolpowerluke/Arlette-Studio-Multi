@@ -120,7 +120,7 @@ export default function FilterPanel({
     const heading = (
         <>
             {title}
-            {activeCount > 0 && <span className={s.count}>{activeCount}</span>}
+            {activeCount > 0 && <span className={s.count}>{activeCount}<span className="visuallyHidden"> actief</span></span>}
         </>
     );
 

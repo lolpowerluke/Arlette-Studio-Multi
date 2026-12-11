@@ -39,7 +39,7 @@ const THEME_FIELDS: [keyof Theme, string, string][] = [
   ["textOnBackground1", "Tekstkleur", "De gewone tekst op de pagina, iconen en de achtergrond van de voettekst."],
   ["textOnBackground2", "Tekst op donkere vlakken", "Tekst op de donkere vlakken (zie \"Donkere vlakken\")."],
   ["textOnButton", "Tekst op knoppen", "Tekst op knoppen en op de tellers (winkelwagen, actieve filters)."],
-  ["accent1", "Knoppen en accenten", "Knoppen, badges (\"Pre-Loved\", tellers), aangevinkte vakjes, schuifbalken en foutmeldingen."],
+  ["accent1", "Knoppen en accenten", "Knoppen, badges (\"Pre-loved\", tellers), aangevinkte vakjes, schuifbalken en foutmeldingen."],
   ["accent2", "Randen en keuzes", "Randen van invulvelden, gekozen keuzeknoppen, statuslabels en de banner \"Klaar voor het volgende avontuur?\"."],
 ];
 
@@ -86,7 +86,7 @@ function useActiveSection(ids: string[]): string {
   return active;
 }
 
-/** "Overzicht Website": instellingen, 7 kleuren, merken, types, kenmerken, babytheken, e-mails. Side menu jumps to each. */
+/** "Overzicht website": instellingen, 7 kleuren, merken, types, kenmerken, babytheken, e-mails. Side menu jumps to each. */
 export default function AdminWebsite() {
   const active = useActiveSection(SECTION_IDS);
   const navigate = useNavigate();
@@ -176,10 +176,10 @@ export default function AdminWebsite() {
   };
 
   return (
-    <main>
+    <div>
       {dialog}
       <Container>
-        <PageHeading title="Overzicht Website" backTo="/admin" />
+        <PageHeading title="Overzicht website" backTo="/admin" />
 
         <div className={s.layout}>
         <nav className={s.sideNav} aria-label="Onderdelen van deze pagina">
@@ -198,7 +198,7 @@ export default function AdminWebsite() {
         <div className={s.block}>
 
         <ErrorText className={s.message}>{settingsError ?? themeError}</ErrorText>
-        {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
+        {(settingsLoading || themeLoading) && <p className={s.message} role="status">Laden…</p>}
 
         {settings && theme && (
           <form className={s.form} onSubmit={submit}>
@@ -224,7 +224,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Minimumprijs per dag (€)"
-                hint="De laagste dagprijs die een buggy mag hebben. Verhoog je hem, dan worden buggy's die goedkoper zijn mee verhoogd (je krijgt eerst een lijst te zien)."
+                hint="De laagste dagprijs die een buggy mag hebben. Verhoogt u hem, dan worden buggy's die goedkoper zijn mee verhoogd (u krijgt eerst een lijst te zien)."
                 type="number"
                 min={0}
                 step="0.01"
@@ -234,7 +234,7 @@ export default function AdminWebsite() {
               />
               <FormField
                 label="Max. huurtermijn (dagen)"
-                hint="De langste huurperiode in dagen. In de winkelwagen kan je enkel een aantal maanden kiezen dat hierin past."
+                hint="De langste huurperiode in dagen. In de winkelwagen kunt u enkel een aantal maanden kiezen dat hierin past."
                 type="number"
                 min={0}
                 required
@@ -271,7 +271,9 @@ export default function AdminWebsite() {
             </fieldset>
 
             <ErrorText className={s.message}>{generalError}</ErrorText>
-            {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+            <div className={s.status} role="status">
+              {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+            </div>
 
             <div className={s.actions}>
               <SubmitButton busy={saving} disabled={!dirty}>
@@ -286,7 +288,7 @@ export default function AdminWebsite() {
 
         {confirming && settings && (
           <Modal
-            title={affected.length ? "Buggyprijzen Verhogen" : "Kortere Huurtermijn"}
+            title={affected.length ? "Buggyprijzen verhogen" : "Kortere huurtermijn"}
             icon={<WarningIcon />}
             onClose={() => setConfirming(false)}
           >
@@ -294,14 +296,14 @@ export default function AdminWebsite() {
             <div className={s.danger} role="alert">
               <p>
                 Let op: {affected.length === 1 ? "1 buggy zit" : `${affected.length} buggy's zitten`} onder de nieuwe minimumprijs.
-                Bij het opslaan wordt {affected.length === 1 ? "zijn" : "hun"} prijs per dag verhoogd naar € {formatEuros(pendingMinimum)}.
+                Bij het opslaan wordt {affected.length === 1 ? "zijn" : "hun"} prijs per dag verhoogd naar {formatEuros(pendingMinimum)}.
                 Dit kan niet ongedaan gemaakt worden.
               </p>
             </div>
             <ul className={s.affected}>
               {affected.map((b) => (
                 <li key={b.id}>
-                  {b.name} ({b.code}): € {formatEuros(b.pricePerDay)} → € {formatEuros(pendingMinimum)}
+                  {b.name} ({b.code}): {formatEuros(b.pricePerDay)} → {formatEuros(pendingMinimum)}
                 </li>
               ))}
             </ul>
@@ -309,8 +311,8 @@ export default function AdminWebsite() {
             {longRentals.length > 0 && (<>
             <div className={s.danger} role="alert">
               <p>
-                {longRentals.length === 1 ? "1 lopende uitlening duurt" : `${longRentals.length} lopende uitleningen duren`} langer dan de nieuwe termijn van {pendingTerm} dagen.
-                Die blijven zoals ze zijn; alleen nieuwe bestellingen worden beperkt.
+                {longRentals.length === 1 ? "1 lopende reservatie duurt" : `${longRentals.length} lopende reservaties duren`} langer dan de nieuwe termijn van {pendingTerm} dagen.
+                Die blijven zoals ze zijn; alleen nieuwe reservaties worden beperkt.
               </p>
             </div>
             <ul className={s.affected}>
@@ -326,7 +328,7 @@ export default function AdminWebsite() {
                 Annuleren
               </button>
               <button className="btn" type="button" onClick={() => void save()}>
-                {affected.length ? "Prijzen Verhogen en Opslaan" : "Opslaan"}
+                {affected.length ? "Prijzen verhogen en opslaan" : "Opslaan"}
               </button>
             </div>
           </Modal>
@@ -342,7 +344,7 @@ export default function AdminWebsite() {
         </div>
         </div>
       </Container>
-    </main>
+    </div>
   );
 }
 

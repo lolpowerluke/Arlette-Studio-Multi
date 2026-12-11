@@ -33,7 +33,7 @@ function Success({ order, names }: { order: Order; names: Record<number, string>
       </svg>
       <h1>Hoera!!!</h1>
       <p>
-        Uw reservering is succesvol geregistreerd en wordt zo snel mogelijk verwerkt.<br/>
+        Uw reservatie is succesvol geregistreerd en wordt zo snel mogelijk verwerkt.<br/>
           Er is een bevestiging verstuurd naar <strong>{order.email}</strong>. U krijgt ook een e-mail
           zodra de buggy klaarstaat.
       </p>
@@ -58,7 +58,7 @@ function Failure({ error }: { error: string }) {
         <path d="M22 22l20 20M42 22L22 42" />
       </svg>
       <h1>Oeps…</h1>
-      <p>Uw reservering kon niet geplaatst worden. Uw lijst is bewaard, dus u kunt het meteen opnieuw proberen.</p>
+      <p>Uw reservatie kon niet geplaatst worden. Uw winkelwagen is bewaard, dus u kunt het meteen opnieuw proberen.</p>
       <p className={s.detail}>{error}</p>
       <div className={s.actions}>
         <Link className={`btn ${s.wide}`} to="/winkelwagen">Naar winkelwagen</Link>

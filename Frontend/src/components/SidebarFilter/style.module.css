@@ -8,25 +8,24 @@
   gap: 14px;
   transition: padding-bottom 0.5s;
 
-  &:has(.controller:checked) {
+  &.open {
     padding-bottom: 10px;
 
     .optionList {
       grid-template-rows: 1fr;
     }
-  }
 
-  .controller:checked+label {
-    &::after {
+    .toggle::after {
       transform: scaleX(1);
     }
 
-    .chevron {
+    .toggle .chevron {
       transform: translate(-5px, 2px) rotate(45deg) scale(-1);
     }
   }
 
-  label {
+  .toggle {
+    all: unset;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -34,6 +33,12 @@
     position: relative;
     font-weight: 600;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--filter-section-txt);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
 
     &::before {
       content: '';

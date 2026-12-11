@@ -14,6 +14,7 @@ import * as Buggies from '../models/buggies.js';
 import { readSettings } from '../models/settings.js';
 import { imageUrl, removeImageFile } from '../middleware/upload.js';
 import { isStaff } from '../constants/roles.js';
+import { formatEuros } from '../utils/money.js';
 
 const toList = (value) =>
   [value].flat().filter(Boolean).flatMap((v) => String(v).split(',')).map((v) => v.trim()).filter(Boolean);
@@ -74,7 +75,7 @@ async function validateInput(body, id) {
     pricePerDay: async (v) => {
       const { minimumPrice } = await readSettings();
       return !(typeof v === 'number' && Number.isFinite(v) && v >= minimumPrice) &&
-        `Prijs moet minstens € ${minimumPrice.toFixed(2).replace('.', ',')} zijn`;
+        `Prijs moet minstens ${formatEuros(minimumPrice)} zijn`;
     },
     description: (v) => !isOptionalString(v) && 'Ongeldige omschrijving',
     status: (v) => !BUGGY_STATUSES.includes(v) && 'Ongeldige status',

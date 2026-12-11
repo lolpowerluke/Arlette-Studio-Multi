@@ -72,7 +72,7 @@ describe("buggySpecs", () => {
       ["Zitje", "Zitje kan beide kanten op (omkeerbare zitting)"],
       ["Max gewicht", "22 kg (± 4 jaar)"],
       ["Huurtermijn", "Tot 6 maanden"],
-      ["Staat", "Pre-Loved"],
+      ["Staat", "Pre-loved"],
     ]);
   });
 

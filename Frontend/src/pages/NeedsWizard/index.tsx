@@ -75,7 +75,6 @@ export default function NeedsWizard() {
   }
 
   return (
-    <main>
       <Container>
         <BackButton to="/catalogus" label="Terug" />
         <h1>Wat zijn uw noden?</h1>
@@ -84,7 +83,7 @@ export default function NeedsWizard() {
         </p>
 
         <ErrorText>{error}</ErrorText>
-        {loading && <p>Kenmerken laden…</p>}
+        {loading && <p role="status">Kenmerken laden…</p>}
 
         {features && features.length > 0 && (
           <div className={s.layout}>
@@ -140,13 +139,12 @@ export default function NeedsWizard() {
                   <p>Nog geen wensen gekozen.</p>
                 )}
                 <button className="btn" type="button" onClick={handleSubmit}>
-                  Klik hier
+                  Bekijk uw match
                 </button>
               </div>
             </aside>
           </div>
         )}
       </Container>
-    </main>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useDismiss } from "@/hooks/useDismiss";
 import s from "./style.module.css";
 
@@ -24,11 +24,18 @@ export default function ConfirmDialog({
   icon = true,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const textId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
+    // Back to the opener on close (unmounting skips the dialog's own focus return)
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
   useDismiss(ref, onCancel);
 
@@ -36,7 +43,8 @@ export default function ConfirmDialog({
     <dialog
       ref={ref}
       className={s.dialog}
-      aria-label={title}
+      aria-labelledby={titleId}
+      aria-describedby={textId}
     >
       {icon && (
         <svg
@@ -52,8 +60,8 @@ export default function ConfirmDialog({
           <path d="M12 7v6M12 17h.01" />
         </svg>
       )}
-      <h2 className={s.title}>{title}</h2>
-      <p className={s.text}>{text}</p>
+      <h2 className={s.title} id={titleId}>{title}</h2>
+      <p className={s.text} id={textId}>{text}</p>
       <div className={s.actions}>
         <button className="btn" type="button" onClick={onConfirm}>
           {confirmLabel}

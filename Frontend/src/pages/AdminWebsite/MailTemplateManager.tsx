@@ -102,7 +102,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   };
 
   const reset = async (): Promise<void> => {
-    const text = "De standaardtekst en -ontvangers van deze e-mail terugzetten? Je aanpassingen gaan verloren.";
+    const text = "De standaardtekst en -ontvangers van deze e-mail terugzetten? Uw aanpassingen gaan verloren.";
     if (!(await confirm({ text, confirmLabel: "Terugzetten" }))) return;
     void run(() => resetMailTemplate(template.key));
   };
@@ -151,7 +151,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
             </label>
           ))}
         </fieldset>
-        {fields.to && <p className={s.fieldError}>{fields.to}</p>}
+        {fields.to && <p className={s.fieldError} role="alert">{fields.to}</p>}
         {to.length === 0 && <p className={s.note}>Zonder ontvangers wordt deze e-mail niet verstuurd.</p>}
 
         <label htmlFor={`${id}-subject`}>Onderwerp</label>
@@ -162,10 +162,11 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
           maxLength={200}
           required
           aria-invalid={Boolean(fields.subject)}
+          aria-describedby={fields.subject ? `${id}-subject-error` : undefined}
           onFocus={() => (lastField.current = "subject")}
           onChange={(e) => setSubject(e.target.value)}
         />
-        {fields.subject && <p className={s.fieldError}>{fields.subject}</p>}
+        {fields.subject && <p className={s.fieldError} id={`${id}-subject-error`} role="alert">{fields.subject}</p>}
 
         <label htmlFor={`${id}-body`}>Tekst</label>
         <textarea
@@ -175,12 +176,13 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
           rows={Math.min(16, Math.max(6, body.split("\n").length + 1))}
           required
           aria-invalid={Boolean(fields.body)}
+          aria-describedby={fields.body ? `${id}-body-error` : undefined}
           onFocus={() => (lastField.current = "body")}
           onChange={(e) => setBody(e.target.value)}
         />
-        {fields.body && <p className={s.fieldError}>{fields.body}</p>}
+        {fields.body && <p className={s.fieldError} id={`${id}-body-error`} role="alert">{fields.body}</p>}
 
-        <div className={s.placeholders} aria-label="In te voegen gegevens">
+        <div className={s.placeholders} role="group" aria-label="In te voegen gegevens">
           {Object.entries(template.placeholders).map(([name, info]) => (
             <button type="button" key={name} title={info} onClick={() => insert(name)}>
               {`{${name}}`}
@@ -189,7 +191,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
         </div>
 
         <ErrorText className={page.message}>{error}</ErrorText>
-        {saved && !dirty && <p className={page.saved}>Opgeslagen.</p>}
+        {saved && !dirty && <p className={page.saved} role="status">Opgeslagen.</p>}
 
         <div className={s.actions}>
           <SubmitButton busy={busy}>

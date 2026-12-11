@@ -186,6 +186,11 @@
   font-weight: 600;
 }
 
+/* Live region around the save message; no box of its own */
+.status {
+  display: contents;
+}
+
 .danger {
   margin-bottom: 1rem;
   padding: 0.75rem 1.25rem;

@@ -33,12 +33,12 @@ export default function BuggyEdit() {
 
   if (loading || !buggy) {
     return (
-      <main>
+      <div>
         <Container>
           <BackButton to="/admin/buggies" label="Terug" />
           <p className={s.message}>Buggy laden…</p>
         </Container>
-      </main>
+      </div>
     );
   }
 

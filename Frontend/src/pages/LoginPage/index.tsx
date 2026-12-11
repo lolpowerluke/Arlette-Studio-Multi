@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { Navigate } from "react-router-dom";
 import { errorMessage } from "@/lib/errors";
 import { useAuth } from "@/context/AuthContext";
@@ -14,6 +14,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const errorId = useId();
+  // The login error belongs to every field of the form
+  const errorProps = error ? { "aria-invalid": true, "aria-describedby": errorId } : {};
   const [role, setRole] = useState<"admin" | "vrijwilliger">("admin");
 
   if (user) return <Navigate to="/" replace />;
@@ -34,7 +37,9 @@ export default function LoginPage() {
 
   return (
     <div className={s.loginMain}>
-      <img className={s.logo} src="/assets/logo_small.svg" alt="" />
+      {/* Not inside AppShell, so this page brings its own <main> */}
+      <main className={s.content}>
+      <img className={s.logo} src="/assets/logo_small.svg" alt="Arlette" />
       <form className={s.card} onSubmit={handleSubmit}>
         <SegmentedControl
           aria-label="Inloggen als"
@@ -52,8 +57,8 @@ export default function LoginPage() {
           {role === "admin" ? (
             <>
               {/* dev: plain text so the "tech" dev login passes the browser check */}
-              <FormField label="E-mailadres" name="email" type={import.meta.env.DEV ? "text" : "email"} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <FormField label="Wachtwoord" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <FormField label="E-mailadres" name="email" type={import.meta.env.DEV ? "text" : "email"} autoComplete="username" {...errorProps} value={email} onChange={(e) => setEmail(e.target.value)} />
+              <FormField label="Wachtwoord" name="password" type="password" autoComplete="current-password" {...errorProps} value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
           ) : (
             <FormField
@@ -63,15 +68,17 @@ export default function LoginPage() {
               type="text"
               inputMode="numeric"
               maxLength={6}
+              {...errorProps}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
           )}
         </div>
         <button className={`btn ${s.loginBtn}`} type="submit">Inloggen</button>
-        <ErrorText className={s.error}>{error}</ErrorText>
+        <ErrorText className={s.error} id={errorId}>{error}</ErrorText>
       </form>
       <img className={s.illustration} src="/assets/loginBuggy.svg" alt="" />
+      </main>
       <Footer className={s.footer} />
     </div>
   );

@@ -26,9 +26,9 @@ export function Accordion({ title, children }: { title: string; children: ReactN
 
 /** Selling points under the fold-outs, each with a checkmark. Text as in the design. */
 const PROMISES = [
-  "Een kinderwagen op maat van jouw gezin",
+  "Een kinderwagen op maat van uw gezin",
   "Veilig nagekeken en hersteld na elke huurperiode / Professioneel gereinigd & technisch gecontroleerd in eigen werkplaats",
-  "Een kinderwagen op maat van jouw gezin",
+  "Een kinderwagen op maat van uw gezin",
 ];
 
 export function Promises() {

@@ -59,12 +59,10 @@ export default function ProductPage() {
 
     if (loading || !buggy) {
         return (
-            <main>
-                <Container>
-                    <BackButton to="/catalogus" label="Terug"/>
-                    <p className={s.message}>Buggy laden…</p>
-                </Container>
-            </main>
+            <Container>
+                <BackButton to="/catalogus" label="Terug"/>
+                <p className={s.message} role="status">Buggy laden…</p>
+            </Container>
         );
     }
 
@@ -94,8 +92,9 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
     // const buggyFeatures = features?.filter((feature) => buggy.features.includes(feature.id)) ?? [];
     const form = useRentalForm(buggy, settings);
 
+    // The page's <main> comes from AppShell (App.tsx)
     return (
-        <main>
+        <>
             <Container>
                 <div className={s.back}>
                     <BackButton to="/catalogus" label="Terug"/>
@@ -169,7 +168,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         {settings ? (
                             <PeriodPanel form={form} bufferDays={bufferDays}/>
                         ) : (
-                            <p className={s.message}>Instellingen laden…</p>
+                            <p className={s.message} role="status">Instellingen laden…</p>
                         )}
                     </section>
                 </div>
@@ -185,6 +184,6 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                     </Container>
                 </section>
             )}
-        </main>
+        </>
     );
 }

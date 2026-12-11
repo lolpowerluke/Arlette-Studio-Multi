@@ -248,7 +248,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   };
 
   return (
-    <main>
+    <div>
       {dialog}
       <Container>
         <div className={s.back}>
@@ -330,8 +330,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               />
             )}
             <fieldset className={s.section}>
-              <legend>Kenmerken Buggy</legend>
-              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij &ldquo;Overzicht Website&rdquo;.</p>}
+              <legend>Kenmerken buggy</legend>
+              {featureList?.length === 0 && <p className={s.albumNote}>Nog geen kenmerken. Een admin voegt ze toe bij &ldquo;Overzicht website&rdquo;.</p>}
               <div className={s.pills}>
                 {(featureList ?? []).map((feature) => (
                   <FeatureCheckbox
@@ -355,6 +355,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   <input
                     id="brand"
                     placeholder="Nieuw merk"
+                    aria-invalid={brandError ? true : undefined}
+                    aria-describedby={brandError ? "brand-error" : undefined}
                     value={newBrand}
                     onChange={(e) => setNewBrand(e.target.value)}
                     onKeyDown={(e) => {
@@ -387,6 +389,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 <select
                   id="brand"
                   required
+                  aria-invalid={(brandError ?? fieldErrors.brand) ? true : undefined}
+                  aria-describedby={(brandError ?? fieldErrors.brand) ? "brand-error" : undefined}
                   value={input.brand}
                   onChange={(e) => {
                     if (e.target.value === "__custom__") setCustomBrand(true);
@@ -404,7 +408,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   {isAdmin && <option value="__custom__">+ Nieuw merk toevoegen…</option>}
                 </select>
               )}
-              <ErrorText className={s.fieldError}>{brandError ?? fieldErrors.brand}</ErrorText>
+              <ErrorText className={s.fieldError} id="brand-error">{brandError ?? fieldErrors.brand}</ErrorText>
             </div>
             <FormField
               label="Model"
@@ -415,7 +419,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             />
             <SelectField
               id="type"
-              label="Buggy Type"
+              label="Buggytype"
               value={input.type}
               error={fieldErrors.type}
               options={types.map((type) => [type, typeLabel(type)])}
@@ -455,7 +459,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             />
             <SelectField
               id="seatType"
-              label="Type Zitje"
+              label="Type zitje"
               value={input.seatType ?? ""}
               error={fieldErrors.seatType}
               empty="Niet van toepassing"
@@ -519,11 +523,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
               <textarea
                 id="description"
                 rows={5}
+                aria-invalid={fieldErrors.description ? true : undefined}
+                aria-describedby={fieldErrors.description ? "description-error" : undefined}
                 placeholder="Productomschrijving…"
                 value={input.description}
                 onChange={(e) => set({ description: e.target.value })}
               />
-              <ErrorText className={s.fieldError}>{fieldErrors.description}</ErrorText>
+              <ErrorText className={s.fieldError} id="description-error">{fieldErrors.description}</ErrorText>
             </div>
 
             {/*<fieldset className={s.section}>*/}
@@ -551,11 +557,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             {/*</fieldset>*/}
 
             <ErrorText className={s.message}>{generalError}</ErrorText>
-            {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+            <div className={s.status} role="status">
+              {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
+            </div>
 
             <div className={s.actions}>
               <SubmitButton busy={saving} className={`btn ${s.action}`}>
-                {mode === "add" ? "Creëer Buggy" : "Buggy Opslaan"}
+                {mode === "add" ? "Creëer buggy" : "Buggy opslaan"}
               </SubmitButton>
               {mode === "edit" && buggy && (
                 <button
@@ -563,7 +571,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   type="button"
                   onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}
                 >
-                  Paspoort Openen
+                  Paspoort openen
                 </button>
               )}
               {mode === "add" && (
@@ -597,14 +605,14 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
         )}
         {confirmingDelete && (
           <ConfirmDialog
-            text="Weet je zeker dat je door wilt gaan? Deze handeling kan niet ongedaan worden gemaakt en zal dit item definitief verwijderen."
-            confirmLabel="Buggy Verwijderen"
+            text="Weet u zeker dat u wilt doorgaan? Deze handeling kan niet ongedaan worden gemaakt en zal dit item definitief verwijderen."
+            confirmLabel="Buggy verwijderen"
             onConfirm={() => void remove()}
             onCancel={() => setConfirmingDelete(false)}
           />
         )}
       </Container>
-    </main>
+    </div>
   );
 }
 
@@ -623,7 +631,13 @@ function SelectField({ id, label, value, options, onChange, error, empty }: Sele
   return (
     <div className={s.field}>
       <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+      <select
+        id={id}
+        value={value}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+      >
         {empty !== undefined && <option value="">{empty}</option>}
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
@@ -631,7 +645,7 @@ function SelectField({ id, label, value, options, onChange, error, empty }: Sele
           </option>
         ))}
       </select>
-      <ErrorText className={s.fieldError}>{error}</ErrorText>
+      <ErrorText className={s.fieldError} id={`${id}-error`}>{error}</ErrorText>
     </div>
   );
 }

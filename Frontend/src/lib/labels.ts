@@ -145,7 +145,7 @@ export function buggySpecs(buggy: Pick<Buggy, "type" | "brand" | "model" | "colo
     ["Zitje", buggy.seatType ? seatTypeLabels[buggy.seatType] : null],
     ["Max gewicht", buggy.maxWeightKg > 0 ? formatWeight(buggy.maxWeightKg) : null],
     ["Huurtermijn", buggy.maxRentalMonths > 0 ? formatRentalMonths(buggy.maxRentalMonths) : null],
-    ["Staat", buggy.isNew ? "Nieuw" : "Pre-Loved"],
+    ["Staat", buggy.isNew ? "Nieuw" : "Pre-loved"],
   ];
   return specs.filter((spec): spec is [string, string] => !!spec[1]);
 }

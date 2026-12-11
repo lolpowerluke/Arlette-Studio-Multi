@@ -87,8 +87,8 @@ test('each rental step mails the right people', async () => {
 test('the order mail to the klant holds an overview of the reservation', async () => {
   await rentOne();
   const mail = outbox.find((m) => m.to === 'klant@example.com');
-  assert.match(mail.subject, /^Bevestiging reservering #\d+$/);
-  for (const part of ['Babytheek: Babytheek A, Straat 2', 'Vrijwilliger: Jan Allen', 'Mail (', '1 maand', '€ 1,00 per dag', 'Totaal: €', 'geen factuur']) {
+  assert.match(mail.subject, /^Bevestiging reservatie #\d+$/);
+  for (const part of ['Babytheek: Babytheek A, Straat 2', 'Vrijwilliger: Jan Allen', 'Mail (', '1 maand', '€1 per dag', 'Totaal: €', 'geen factuur']) {
     assert.ok(mail.text.includes(part), part);
   }
   assert.doesNotMatch(mail.text, /\{\w+\}/, 'no placeholder left');

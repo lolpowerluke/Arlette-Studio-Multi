@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useId, useRef, useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createOrder, getSettings } from "@/api";
 import BackButton from "@/components/BackButton";
@@ -26,6 +26,7 @@ export default function CartPage() {
   const [submitting, setSubmitting] = useState(false);
   const [privacyInformed, setPrivacyInformed] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const privacyErrorId = useId();
 
   const { min: minDate, max: maxDate } = startDateRange(settings);
   const maxRentalDays = settings?.maxRentalDays ?? Infinity; // no limit only while loading
@@ -84,11 +85,11 @@ export default function CartPage() {
     <Container>
       <div className={s.page}>
         <BackButton label="Terug" />
-        <h1>Afronding reservering</h1>
+        <h1>Afronding reservatie</h1>
 
         {cart.items.length === 0 ? (
           <div className={s.empty}>
-            <p>Je lijst is leeg.</p>
+            <p>Uw winkelwagen is leeg.</p>
             <Link className="btn" to="/catalogus">Naar catalogus</Link>
           </div>
         ) : (
@@ -121,13 +122,13 @@ export default function CartPage() {
                   <li key={item.buggyId}>
                     <span>{item.name}</span>
                     <span>
-                      €{formatEuros(prices[i].total / (periods[i].months || 1))} x {periods[i].months} = €{formatEuros(prices[i].total)}
+                      {formatEuros(prices[i].total / (periods[i].months || 1))} × {periods[i].months} = {formatEuros(prices[i].total)}
                     </span>
                   </li>
                 ))}
               </ul>
               <hr />
-              <p className={s.total}>Totaal te betalen: €{formatEuros(total)}</p>
+              <p className={s.total}>Totaal te betalen: {formatEuros(total)}</p>
 
               <div className={s.contact}>
                 <h2>Gegevens</h2>
@@ -170,6 +171,7 @@ export default function CartPage() {
                   type="checkbox"
                   checked={privacyInformed}
                   aria-invalid={errors.privacy ? true : undefined}
+                  aria-describedby={errors.privacy ? privacyErrorId : undefined}
                   onChange={(e) => {
                     setPrivacyInformed(e.target.checked);
                     setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== "privacy")));
@@ -177,10 +179,12 @@ export default function CartPage() {
                 />
                 <span>
                   Ik heb de klant op de hoogte gebracht van de{" "}
-                  <Link to="/privacy" target="_blank" rel="noreferrer">privacyverklaring</Link>
+                  <Link to="/privacy" target="_blank" rel="noreferrer">
+                    privacyverklaring<span className="visuallyHidden"> (opent in een nieuw venster)</span>
+                  </Link>
                 </span>
               </label>
-              <ErrorText className={s.error}>{errors.privacy}</ErrorText>
+              <ErrorText className={s.error} id={privacyErrorId}>{errors.privacy}</ErrorText>
 
               <ErrorText className={s.error}>{errors.items}</ErrorText>
               <button className={`btn ${s.submit}`} type="submit" disabled={submitting} aria-busy={submitting}>
@@ -219,6 +223,8 @@ interface RowProps {
 
 function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, maxRentalDays, errors }: RowProps) {
   const { updateItem, remove } = useCart();
+  const startErrorId = useId();
+  const monthsErrorId = useId();
 
   return (
     <li className={s.card}>
@@ -234,14 +240,14 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
             type="button"
             className={s.remove}
             onClick={() => remove(item.buggyId)}
-            aria-label={`${item.name} verwijderen uit je lijst`}
+            aria-label={`${item.name} verwijderen uit winkelwagen`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d="M4 4l16 16M20 4L4 20" />
             </svg>
           </button>
         </div>
-        <p className={s.price}>Prijs: <span>€{formatEuros(monthlyPrice(pricePerDay))}/maand</span></p>
+        <p className={s.price}>Prijs: <span>{formatEuros(monthlyPrice(pricePerDay))}/maand</span></p>
         <ErrorText className={s.error}>{errors.buggy}</ErrorText>
 
         <dl className={s.meta}>
@@ -255,6 +261,7 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
                 value={item.startDate}
                 rangeEnd={addMonths(item.startDate, months)}
                 invalid={!!errors.startDate}
+                describedBy={errors.startDate ? startErrorId : undefined}
                 onChange={(startDate) => {
                   // A new start date can change how many months fit in "Max huurtermijn"
                   const options = rentalMonthOptions(item.maxRentalMonths, startDate, maxRentalDays);
@@ -270,6 +277,7 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
                 aria-label={`Huurperiode ${item.name}`}
                 value={months}
                 aria-invalid={errors.months ? true : undefined}
+                aria-describedby={errors.months ? monthsErrorId : undefined}
                 onChange={(e) => updateItem(item.buggyId, { months: Number(e.target.value) })}
               >
                 {monthOptions.map((n) => (
@@ -279,8 +287,8 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
             </dd>
           </div>
         </dl>
-        <ErrorText className={s.error}>{errors.startDate}</ErrorText>
-        <ErrorText className={s.error}>{errors.months}</ErrorText>
+        <ErrorText className={s.error} id={startErrorId}>{errors.startDate}</ErrorText>
+        <ErrorText className={s.error} id={monthsErrorId}>{errors.months}</ErrorText>
       </div>
     </li>
   );
@@ -293,6 +301,8 @@ interface DateFieldProps {
   maxDate?: string;
   rangeEnd?: string;
   invalid: boolean;
+  /** id of the error line, while there is one */
+  describedBy?: string;
   onChange: (iso: string) => void;
 }
 
@@ -300,7 +310,7 @@ interface DateFieldProps {
  * Start date in a cart row. With a mouse: a button that opens the same Calendar as the
  * product page. On touch screens: the native date input, which phones show anyway.
  */
-function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, onChange }: DateFieldProps) {
+function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, describedBy, onChange }: DateFieldProps) {
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -320,6 +330,7 @@ function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, onC
         max={maxDate}
         value={value}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         onChange={(e) => e.target.value && onChange(e.target.value)}
       />
     );
@@ -335,6 +346,7 @@ function StartDateField({ label, value, minDate, maxDate, rangeEnd, invalid, onC
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         onClick={() => setOpen((o) => !o)}
       >
         {formatDateNl(value)}

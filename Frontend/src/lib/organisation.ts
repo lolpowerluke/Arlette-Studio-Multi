@@ -13,7 +13,7 @@ export const organisation = {
   retention: "24 maanden na het terugbrengen",
 };
 
-/** "Arlette vzw" when the legal form is known, else just the name. */
+/** "vzw Arlette" when the legal form is known, else just the name. */
 export function organisationLabel(): string {
-  return [organisation.name, organisation.legalForm].filter(Boolean).join(" ");
+  return [organisation.legalForm, organisation.name].filter(Boolean).join(" ");
 }

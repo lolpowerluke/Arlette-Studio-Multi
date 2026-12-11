@@ -43,7 +43,7 @@ export default function BuggyCardAdminGrid({ buggy, onDelete }: Props) {
             <dd>{buggy.zone}</dd>
           </div>
           <div>
-            <dt>Max Gewicht Kind:</dt>
+            <dt>Max. gewicht kind:</dt>
             <dd>{buggy.maxWeightKg} kg</dd>
           </div>
         </dl>
@@ -54,8 +54,8 @@ export default function BuggyCardAdminGrid({ buggy, onDelete }: Props) {
           </p>
         )}
       </div>
-      <Link className={`btn ${s.button}`} to={`/admin/buggies/${buggy.id}/paspoort`}>
-        Paspoort Openen
+      <Link className={`btn ${s.button}`} to={`/admin/buggies/${buggy.id}/paspoort`} aria-label={`Paspoort openen: ${title}`}>
+        Paspoort openen
       </Link>
     </article>
   );

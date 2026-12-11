@@ -26,3 +26,39 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Keyboard focus: one visible ring everywhere; components may override */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* "Naar inhoud" link (App.tsx): off-screen until it gets keyboard focus */
+.skipLink {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  background: var(--txt-dark);
+  color: var(--bg-light);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+/* Users who ask for less motion get (almost) none, site-wide */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

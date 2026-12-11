@@ -89,7 +89,7 @@ export default function ChecklistEditor() {
   const pickType = async (id: number) => {
     const type = types?.find((t) => t.id === id);
     if (!type || type.id === draft?.typeId) return;
-    if (dirty && !(await confirm({ text: "Je wijzigingen aan deze checklist zijn nog niet opgeslagen.", confirmLabel: "Toch wisselen" }))) return;
+    if (dirty && !(await confirm({ text: "Uw wijzigingen aan deze checklist zijn nog niet opgeslagen.", confirmLabel: "Toch wisselen" }))) return;
     setDraft(draftOf(type));
     setNewPart("");
     resetMessages();
@@ -152,11 +152,11 @@ export default function ChecklistEditor() {
       <h2 id="checklist-title">Checklist paspoort</h2>
       <p className={s.hint}>
         De onderdelen op het afdrukbare paspoort van een buggy, per type, in de volgorde van het blad. De
-        ondertitel staat onder de buggycode. Wijzigingen gelden voor elk paspoort dat je daarna afdrukt.
+        ondertitel staat onder de buggycode. Wijzigingen gelden voor elk paspoort dat u daarna afdrukt.
       </p>
 
       <ErrorText className={s.error}>{loadError ?? errors.general}</ErrorText>
-      {loading && !types && <p className={s.hint}>Laden…</p>}
+      {loading && !types && <p className={s.hint} role="status">Laden…</p>}
       {types?.length === 0 && <p className={s.hint}>Nog geen types.</p>}
 
       {types && draft && (
@@ -189,7 +189,7 @@ export default function ChecklistEditor() {
               onChange={(e) => edit({ subtitle: e.target.value })}
             />
             {errors.subtitle && (
-              <p id="checklist-subtitle-error" className={s.error}>
+              <p id="checklist-subtitle-error" className={s.error} role="alert">
                 {errors.subtitle}
               </p>
             )}

@@ -9,7 +9,7 @@ import Catalog from './pages/Catalog';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ThemeProvider from '@/context/ThemeProvider';
-import { ROLE_HOME } from '@/lib/routes';
+import { pageTitle, ROLE_HOME } from '@/lib/routes';
 
 // white body bg while on admin pages
 function AdminBg() {
@@ -52,8 +52,10 @@ function HomeRedirect() {
 function AppShell() {
   return (
     <>
+      {/* first Tab stop: jump past the header navigation */}
+      <a className="skipLink" href="#main">Naar inhoud</a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
@@ -77,6 +79,13 @@ function NotFoundPage() {
 // we sure we want declarative instead of data mode?
 // Feel free to change it to whatever you want; I just made it like this bc copied from diff project of mine
 function AppRoutes() {
+  const { pathname } = useLocation();
+  // tab title per route; pages that set their own (passport) get null
+  useEffect(() => {
+    const title = pageTitle(pathname);
+    if (title) document.title = title;
+  }, [pathname]);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", overflowX: "clip" }}>
       <Suspense fallback={null}>

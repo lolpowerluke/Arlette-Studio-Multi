@@ -81,7 +81,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
   // Admin and technieker both log in with email + password
   const isAdmin = role !== "vrijwilliger";
-  const title = `${roleLabels[role]} Account ${editing ? "Aanpassen" : "Aanmaken"}`;
+  const title = `${roleLabels[role]} account ${editing ? "aanpassen" : "aanmaken"}`;
   const dirty =
     role !== initialRole ||
     firstName !== (person?.firstName ?? "") ||
@@ -204,7 +204,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
           <div className={s.fields}>
             {!volunteer && (
               <fieldset className={s.roles}>
-                <legend>Soort Account</legend>
+                <legend>Soort account</legend>
                 {(staff ? (["technieker", "admin"] as const) : (["technieker", "vrijwilliger", "admin"] as const)).map(
                   (r) => (
                     <label key={r} className={s.radio}>
@@ -214,13 +214,13 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                         value={r}
                         checked={role === r}
                         disabled={isMe}
-                        title={isMe ? "Je kunt je eigen rol niet wijzigen" : undefined}
                         onChange={() => changeRole(r)}
                       />
                       {roleLabels[r]}
                     </label>
                   ),
                 )}
+                {isMe && <p className={s.note}>U kunt uw eigen rol niet wijzigen.</p>}
               </fieldset>
             )}
             <FormField
@@ -278,6 +278,8 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   <select
                     id="account-babytheek"
                     value={babytheekId ?? ""}
+                    aria-invalid={fieldErrors.babytheekId ? true : undefined}
+                    aria-describedby={fieldErrors.babytheekId ? "account-babytheek-error" : undefined}
                     onChange={(e) => setBabytheekId(e.target.value ? Number(e.target.value) : null)}
                   >
                     <option value="">Geen</option>
@@ -287,7 +289,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                       </option>
                     ))}
                   </select>
-                  <ErrorText className={s.error}>{fieldErrors.babytheekId}</ErrorText>
+                  <ErrorText className={s.error} id="account-babytheek-error">{fieldErrors.babytheekId}</ErrorText>
                 </div>
               </>
             )}
@@ -314,7 +316,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
 
             <div className={s.sideActions}>
               <SubmitButton busy={saving}>
-                {editing ? "Opslaan" : "Account Toevoegen"}
+                {editing ? "Opslaan" : "Account toevoegen"}
               </SubmitButton>
               <button className="btn btnOutline" type="button" onClick={() => void close()}>
                 Annuleren

@@ -9,9 +9,11 @@ describe("format helpers", () => {
     expect(minStartDate(0) === minStartDate(0)).toBe(true);
   });
 
-  it("formats euros with a comma and two decimals", () => {
-    expect(formatEuros(15.6)).toBe("15,60");
-    expect(formatEuros(15)).toBe("15,00");
+  it("formats euros: whole without decimals, else two", () => {
+    expect(formatEuros(15.6)).toBe("€15,60");
+    expect(formatEuros(15)).toBe("€15");
+    expect(formatEuros(0.7)).toBe("€0,70");
+    expect(formatEuros(14.999)).toBe("€15");
   });
 });
 

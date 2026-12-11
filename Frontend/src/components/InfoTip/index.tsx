@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import s from "./style.module.css";
 
 interface Props {
@@ -10,14 +10,17 @@ interface Props {
 
 const EDGE = 8; // px kept free at the window edges
 
-/** Small "i" button next to a label; the explanation shows on hover and focus. */
+/** Small "i" button next to a label; the explanation shows on hover and focus, Escape hides it. */
 export default function InfoTip({ text, label }: Props) {
   const id = useId();
   const bubble = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
+  // Escape hides the bubble until the pointer or focus comes back (WCAG 1.4.13)
+  const [dismissed, setDismissed] = useState(false);
 
   // Centered above the "i" by default; slid sideways when that would leave the window.
   const place = (): void => {
+    setDismissed(false);
     const rect = bubble.current?.getBoundingClientRect();
     if (!rect) return;
     const left = rect.left - shift;
@@ -28,7 +31,17 @@ export default function InfoTip({ text, label }: Props) {
   };
 
   return (
-    <span className={s.tip} onMouseEnter={place} onFocus={place}>
+    <span
+      className={`${s.tip} ${dismissed ? s.dismissed : ""}`}
+      onMouseEnter={place}
+      onFocus={place}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (e.key === "Escape" && !dismissed) {
+          e.stopPropagation(); // don't also close a surrounding dialog
+          setDismissed(true);
+        }
+      }}
+    >
       <button type="button" className={s.icon} aria-label={`Uitleg: ${label}`} aria-describedby={id}>
         i
       </button>

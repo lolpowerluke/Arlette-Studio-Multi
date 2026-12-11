@@ -128,7 +128,7 @@ export default function FeatureManager() {
       {dialog}
       <h2 id="features-title">Kenmerken</h2>
       <p className={s.hint}>
-        De kenmerken die je bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
+        De kenmerken die u bij een buggy aanvinkt, per categorie. Dezelfde lijst zijn de keuzes in de
         wizard "Wat zijn uw noden?"; de uitleg verschijnt daar in het paneel. Een kenmerk verwijderen
         haalt het ook bij alle buggy's weg; een categorie kan pas weg als ze leeg is.
       </p>
@@ -149,7 +149,7 @@ export default function FeatureManager() {
         </button>
       </form>
 
-      {loading && !categories && <p className={s.hint}>Laden…</p>}
+      {loading && !categories && <p className={s.hint} role="status">Laden…</p>}
       {categories?.length === 0 && <p className={s.hint}>Nog geen categorieën.</p>}
 
       {categories?.map((category) => {
