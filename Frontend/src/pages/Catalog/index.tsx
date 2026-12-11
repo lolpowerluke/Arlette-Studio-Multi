@@ -9,7 +9,7 @@ import { matchesListFilters } from "@/lib/filters";
 import s from "./style.module.css";
 
 export default function Catalog() {
-    const { filters, setFilters, toggleValue, resetFilters } = useBuggyFilters();
+    const { filters, setFilters, toggleValue, resetFilters } = useBuggyFilters("catalogus");
 
     // Same page for every role: the backend only lists available buggies here.
     const effectiveFilters: BuggyFilters = filters;
