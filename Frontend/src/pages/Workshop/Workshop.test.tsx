@@ -55,7 +55,7 @@ describe("Workshop", () => {
 
   it("phone is plain text, not a link", () => {
     const html = render("reservaties");
-    expect(html).toContain("0470 12 34 56");
+    expect(html).toContain("+32 470 12 34 56");
     expect(html).not.toContain("tel:");
   });
 

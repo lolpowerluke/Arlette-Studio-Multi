@@ -21,7 +21,7 @@ async function rentOne() {
   })).body;
   outbox.length = 0;
   const order = await volunteer.post('/api/orders').send({
-    contactName: 'Klant', email: 'klant@example.com', phone: '0470 12 34 56',
+    contactName: 'Klant', email: 'klant@example.com', phone: '+32470123456',
     items: [{ buggyId: buggy.id, startDate: earliestStartDate(15), months: 1 }],
   });
   assert.equal(order.status, 201);

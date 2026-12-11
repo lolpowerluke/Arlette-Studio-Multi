@@ -60,6 +60,7 @@ export default function CartPage() {
     try {
       const order = await createOrder({
         ...cart.contact,
+        phone: cart.contact.phone.replace(/ /g, ""),
         items: cart.items.map(({ buggyId, startDate }, i) => ({ buggyId, startDate, months: periods[i].months })),
       });
       const names = Object.fromEntries(cart.items.map((i) => [i.buggyId, i.name]));

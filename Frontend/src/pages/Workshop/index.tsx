@@ -19,6 +19,7 @@ import {useAuth} from "@/context/AuthContext";
 import {useApi} from "@/hooks/useApi";
 import {errorMessage} from "@/lib/errors";
 import {SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
+import { formatPhone } from "@/lib/format";
 import s from "./style.module.css";
 
 type TabId = "reservaties" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "buitengebruik" | "afgeschreven";
@@ -348,7 +349,7 @@ function RentalTable({rentals, isAdmin, busy, act}: {
                             <td>{r.buggy.zone}</td>
                             <td>
                                 {r.contactName}
-                                <div className={s.muted}>{r.phone}</div>
+                                <div className={s.muted}>{formatPhone(r.phone)}</div>
                                 {r.email && <div className={s.muted}>{r.email}</div>}
                             </td>
                             <td>

@@ -48,15 +48,15 @@ const buggies = [
 const rentals = [
   // [buggy index, volunteer index, contact, email, phone, start, months, status]
   // Returns in a few months
-  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '0470 12 34 56', '2026-11-20', 4, 'opgehaald'],
+  [2, 0, 'Fatima Benali', 'fatima.benali@example.com', '+32470123456', '2026-11-20', 4, 'opgehaald'],
   // Overdue: should have returned weeks ago
-  [4, 1, 'Lucas Dubois', 'lucas.dubois@example.com', '0485 98 76 54', '2026-08-15', 3, 'opgehaald'],
+  [4, 1, 'Lucas Dubois', 'lucas.dubois@example.com', '+32485987654', '2026-08-15', 3, 'opgehaald'],
   // Still to prep
-  [0, 2, 'Amira Haddad', 'amira.haddad@example.com', '0476 55 44 33', '2027-01-04', 6, 'gereserveerd'],
+  [0, 2, 'Amira Haddad', 'amira.haddad@example.com', '+32476554433', '2027-01-04', 6, 'gereserveerd'],
   // Prepped, waiting for pickup
-  [5, 0, 'Tom Janssens', 'tom.janssens@example.com', '0498 11 22 33', '2026-12-14', 3, 'klaar'],
+  [5, 0, 'Tom Janssens', 'tom.janssens@example.com', '+32498112233', '2026-12-14', 3, 'klaar'],
   // Back, waiting for inspection
-  [7, 1, 'Nora Claes', 'nora.claes@example.com', '0479 66 77 88', '2026-09-01', 3, 'terug'],
+  [7, 1, 'Nora Claes', 'nora.claes@example.com', '+32479667788', '2026-09-01', 3, 'terug'],
 ];
 
 const SEED_IMAGE = path.join(import.meta.dirname, 'assets', 'example_buggy.png');

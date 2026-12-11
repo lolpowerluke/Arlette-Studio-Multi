@@ -133,7 +133,7 @@ describe('availability', () => {
     assert.equal((await admin.get(`/api/buggies/${lent.id}`)).status, 200);
 
     const order = await admin.post('/api/orders').send({
-      contactName: 'Test', email: 'test@example.com', phone: '0470123456', items: [{ buggyId: lent.id }],
+      contactName: 'Test', email: 'test@example.com', phone: '+32470123456', items: [{ buggyId: lent.id }],
     });
     assert.equal(order.body.error.fields['items.0.buggyId'], 'Deze buggy is niet beschikbaar');
   });

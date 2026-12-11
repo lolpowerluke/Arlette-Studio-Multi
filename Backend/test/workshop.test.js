@@ -9,7 +9,7 @@ const admin = request.agent(app);
 const tech = request.agent(app);
 const volunteer = request.agent(app);
 
-const contact = { contactName: 'Sara Peeters', email: 'sara@example.com', phone: '0470 12 34 56' };
+const contact = { contactName: 'Sara Peeters', email: 'sara@example.com', phone: '+32470123456' };
 
 const newBuggy = async (name = 'Werkplaats') => (await admin.post('/api/buggies').send({
   name, type: 'plooibuggy', brand: 'Thule', status: 'beschikbaar', zone: '4A', maxWeightKg: 22,
