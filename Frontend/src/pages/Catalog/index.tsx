@@ -3,6 +3,7 @@ import type { BuggyFilters } from "@/api/buggies";
 import BuggyCard from "@/components/BuggyCard";
 import FilterPanel from "@/components/FilterPanel";
 import Container from "@/components/Container";
+import ErrorText from "@/components/ErrorText";
 import { useApi } from "@/hooks/useApi";
 import { useBuggyFilters } from "@/hooks/useBuggyFilters";
 import { matchesListFilters } from "@/lib/filters";
@@ -38,7 +39,7 @@ export default function Catalog() {
                         />
 
                         <section className={s.results} aria-label="Buggy's">
-                            {error && <p className={s.message} role="alert">{error}</p>}
+                            <ErrorText className={s.message}>{error}</ErrorText>
                             {loading && <p className={s.message}>Buggy's laden…</p>}
                             {buggies !== null && buggies.length === 0 && (
                                 <p className={s.message}>

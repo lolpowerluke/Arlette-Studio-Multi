@@ -6,6 +6,7 @@ import { useOnChange } from "@/hooks/useOnChange";
 import { sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./ChecklistEditor.module.css";
+import ErrorText from "@/components/ErrorText";
 
 /** Backend limit (400 VALIDATION_ERROR above it). */
 const MAX_PARTS = 40;
@@ -150,11 +151,7 @@ export default function ChecklistEditor() {
         ondertitel staat onder de buggycode. Wijzigingen gelden voor elk paspoort dat je daarna afdrukt.
       </p>
 
-      {(loadError ?? errors.general) && (
-        <p className={s.error} role="alert">
-          {loadError ?? errors.general}
-        </p>
-      )}
+      <ErrorText className={s.error}>{loadError ?? errors.general}</ErrorText>
       {loading && !types && <p className={s.hint}>Laden…</p>}
       {types?.length === 0 && <p className={s.hint}>Nog geen types.</p>}
 
@@ -244,11 +241,7 @@ export default function ChecklistEditor() {
               })}
             </ol>
           )}
-          {errors.parts && (
-            <p className={s.error} role="alert">
-              {errors.parts}
-            </p>
-          )}
+          <ErrorText className={s.error}>{errors.parts}</ErrorText>
 
           <form className={s.add} onSubmit={addPart}>
             <label htmlFor="checklist-new-part" className="visuallyHidden">

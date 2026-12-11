@@ -5,6 +5,7 @@ import { useRun } from "@/hooks/useRun";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
+import ErrorText from "@/components/ErrorText";
 
 interface Item {
   id: number;
@@ -124,11 +125,7 @@ export default function NamedListManager<T extends Item>({
     <section className={s.brands} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{title}</h2>
       <p className={s.hint}>{hint}</p>
-      {(loadError ?? error) && (
-        <p className={s.message} role="alert">
-          {loadError ?? error}
-        </p>
-      )}
+      <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
 
       <form className={s.brandAdd} onSubmit={add}>
         <label htmlFor={`${id}-new`} className="visuallyHidden">
@@ -162,11 +159,7 @@ export default function NamedListManager<T extends Item>({
           Toevoegen
         </button>
       </form>
-      {addProblem && (
-        <p className={s.codeError} id={`${id}-new-short-error`} role="alert">
-          {addProblem}
-        </p>
-      )}
+      <ErrorText className={s.codeError} id={`${id}-new-short-error`}>{addProblem}</ErrorText>
 
       {loading && !items && <p className={s.hint}>Laden…</p>}
       {items?.length === 0 && <p className={s.hint}>{emptyText}</p>}
@@ -202,11 +195,7 @@ export default function NamedListManager<T extends Item>({
                   <button type="button" onClick={() => setEditing(null)}>
                     Annuleren
                   </button>
-                  {editProblem && (
-                    <p className={s.codeError} role="alert">
-                      {editProblem}
-                    </p>
-                  )}
+                  <ErrorText className={s.codeError}>{editProblem}</ErrorText>
                 </>
               ) : (
                 <>

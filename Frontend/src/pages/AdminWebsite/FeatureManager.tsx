@@ -16,6 +16,7 @@ import { useRun } from "@/hooks/useRun";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
+import ErrorText from "@/components/ErrorText";
 
 type Editing =
   | { kind: "category"; id: number; name: string }
@@ -127,11 +128,7 @@ export default function FeatureManager() {
         wizard "Wat zijn uw noden?"; de uitleg verschijnt daar in het paneel. Een kenmerk verwijderen
         haalt het ook bij alle buggy's weg; een categorie kan pas weg als ze leeg is.
       </p>
-      {(loadError ?? error) && (
-        <p className={s.message} role="alert">
-          {loadError ?? error}
-        </p>
-      )}
+      <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
 
       <form className={s.brandAdd} onSubmit={addCategory}>
         <label htmlFor="new-category" className="visuallyHidden">

@@ -14,6 +14,8 @@ import FormField from "@/components/FormField";
 import { EditIcon } from "@/components/Icons";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal";
+import ErrorText from "@/components/ErrorText";
+import SubmitButton from "@/components/SubmitButton";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
@@ -182,11 +184,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
       <Modal title="Account aangemaakt" onClose={close}>
         <p>{done.message}</p>
         {done.code && <strong className={s.code}>{done.code}</strong>}
-        {done.warning && (
-          <p className={s.error} role="alert">
-            {done.warning}
-          </p>
-        )}
+        <ErrorText className={s.error}>{done.warning}</ErrorText>
         <div className={s.actions}>
           <button className="btn" type="button" autoFocus onClick={close}>
             Sluiten
@@ -286,11 +284,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                       </option>
                     ))}
                   </select>
-                  {fieldErrors.babytheekId && (
-                    <p className={s.error} role="alert">
-                      {fieldErrors.babytheekId}
-                    </p>
-                  )}
+                  <ErrorText className={s.error}>{fieldErrors.babytheekId}</ErrorText>
                 </div>
               </>
             )}
@@ -309,24 +303,16 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   <EditIcon width={28} height={28} />
                 </button>
                 {picker.input}
-                {fieldErrors.image && (
-                  <p className={s.error} role="alert">
-                    {fieldErrors.image}
-                  </p>
-                )}
+                <ErrorText className={s.error}>{fieldErrors.image}</ErrorText>
               </div>
             )}
 
-            {generalError && (
-              <p className={s.error} role="alert">
-                {generalError}
-              </p>
-            )}
+            <ErrorText className={s.error}>{generalError}</ErrorText>
 
             <div className={s.sideActions}>
-              <button className="btn" type="submit" disabled={saving}>
-                {saving ? "Bezig…" : editing ? "Opslaan" : "Account Toevoegen"}
-              </button>
+              <SubmitButton busy={saving}>
+                {editing ? "Opslaan" : "Account Toevoegen"}
+              </SubmitButton>
               <button className="btn btnOutline" type="button" onClick={close}>
                 Annuleren
               </button>

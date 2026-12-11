@@ -28,6 +28,8 @@ import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
 import { PhotoPlaceholder } from "@/components/Icons";
 import Modal from "@/components/Modal";
+import ErrorText from "@/components/ErrorText";
+import SubmitButton from "@/components/SubmitButton";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useImagePicker } from "@/hooks/useImagePicker";
@@ -338,11 +340,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   />
                 ))}
               </div>
-              {fieldErrors.features && (
-                <p className={s.fieldError} role="alert">
-                  {fieldErrors.features}
-                </p>
-              )}
+              <ErrorText className={s.fieldError}>{fieldErrors.features}</ErrorText>
             </fieldset>
           </div>
 
@@ -403,11 +401,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   {isAdmin && <option value="__custom__">+ Nieuw merk toevoegen…</option>}
                 </select>
               )}
-              {(brandError ?? fieldErrors.brand) && (
-                <p className={s.fieldError} role="alert">
-                  {brandError ?? fieldErrors.brand}
-                </p>
-              )}
+              <ErrorText className={s.fieldError}>{brandError ?? fieldErrors.brand}</ErrorText>
             </div>
             <FormField
               label="Model"
@@ -514,11 +508,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                   </div>
                 </>
               )}
-              {fieldErrors.compatibleWith && (
-                <p className={s.fieldError} role="alert">
-                  {fieldErrors.compatibleWith}
-                </p>
-              )}
+              <ErrorText className={s.fieldError}>{fieldErrors.compatibleWith}</ErrorText>
             </fieldset>
 
             <div className={s.field}>
@@ -530,11 +520,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 value={input.description}
                 onChange={(e) => set({ description: e.target.value })}
               />
-              {fieldErrors.description && (
-                <p className={s.fieldError} role="alert">
-                  {fieldErrors.description}
-                </p>
-              )}
+              <ErrorText className={s.fieldError}>{fieldErrors.description}</ErrorText>
             </div>
 
             {/*<fieldset className={s.section}>*/}
@@ -561,17 +547,13 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             {/*</div>*/}
             {/*</fieldset>*/}
 
-            {generalError && (
-              <p className={s.message} role="alert">
-                {generalError}
-              </p>
-            )}
+            <ErrorText className={s.message}>{generalError}</ErrorText>
             {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
 
             <div className={s.actions}>
-              <button className={`btn ${s.action}`} type="submit" disabled={saving}>
-                {saving ? "Bezig…" : mode === "add" ? "Creëer Buggy" : "Update Buggy"}
-              </button>
+              <SubmitButton busy={saving} className={`btn ${s.action}`}>
+                {mode === "add" ? "Creëer Buggy" : "Update Buggy"}
+              </SubmitButton>
               {mode === "edit" && buggy && (
                 <button
                   className={`btn btnOutline ${s.action}`}
@@ -646,11 +628,7 @@ function SelectField({ id, label, value, options, onChange, error, empty }: Sele
           </option>
         ))}
       </select>
-      {error && (
-        <p className={s.fieldError} role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText className={s.fieldError}>{error}</ErrorText>
     </div>
   );
 }

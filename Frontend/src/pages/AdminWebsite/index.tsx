@@ -13,6 +13,8 @@ import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import InfoTip from "@/components/InfoTip";
 import Modal from "@/components/Modal";
+import ErrorText from "@/components/ErrorText";
+import SubmitButton from "@/components/SubmitButton";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApi } from "@/hooks/useApi";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
@@ -178,11 +180,7 @@ export default function AdminWebsite() {
         <div className={s.content}>
         <div className={s.block}>
 
-        {(settingsError || themeError) && (
-          <p className={s.message} role="alert">
-            {settingsError ?? themeError}
-          </p>
-        )}
+        <ErrorText className={s.message}>{settingsError ?? themeError}</ErrorText>
         {(settingsLoading || themeLoading) && <p className={s.message}>Laden…</p>}
 
         {settings && theme && (
@@ -255,17 +253,13 @@ export default function AdminWebsite() {
               </div>
             </fieldset>
 
-            {generalError && (
-              <p className={s.message} role="alert">
-                {generalError}
-              </p>
-            )}
+            <ErrorText className={s.message}>{generalError}</ErrorText>
             {saved && !generalError && <p className={s.saved}>Opgeslagen.</p>}
 
             <div className={s.actions}>
-              <button className="btn" type="submit" disabled={saving || !dirty}>
-                {saving ? "Bezig…" : "Opslaan"}
-              </button>
+              <SubmitButton busy={saving} disabled={!dirty}>
+                Opslaan
+              </SubmitButton>
               <button className="btn btnOutline" type="button" onClick={cancel}>
                 Annuleren
               </button>

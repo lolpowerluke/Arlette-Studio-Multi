@@ -15,6 +15,7 @@ import type {Buggy, BuggyStatus, RentalStatus, StaffRental} from "@/api/types";
 import Container from "@/components/Container";
 import Modal from "@/components/Modal";
 import PageHeading from "@/components/PageHeading";
+import ErrorText from "@/components/ErrorText";
 import {useAuth} from "@/context/AuthContext";
 import {useApi} from "@/hooks/useApi";
 import {errorMessage} from "@/lib/errors";
@@ -123,11 +124,7 @@ export default function Workshop() {
 
                 <section className={s.panel} role="tabpanel" aria-label={tab.label}>
                     {loading && <p className={s.message}>Laden…</p>}
-                    {error && (
-                        <p className={s.message} role="alert">
-                            {error}
-                        </p>
-                    )}
+                    <ErrorText className={s.message}>{error}</ErrorText>
 
                     {tab.rental && rentals.data && (
                         <RentalTable rentals={rentalsIn(tab.rental)} isAdmin={isAdmin} busy={busy} act={act}/>
@@ -296,11 +293,7 @@ function ScrapReasonModal({buggy, busy, onClose, onSubmit}: {
                     autoFocus
                     aria-describedby={error ? "scrap-reason-error" : undefined}
                 />
-                {error && (
-                    <p id="scrap-reason-error" className={s.modalError} role="alert">
-                        {error}
-                    </p>
-                )}
+                <ErrorText id="scrap-reason-error" className={s.modalError}>{error}</ErrorText>
                 <div className={s.actions}>
                     <button className="btnSmall" type="submit" disabled={busy || !reason.trim()}>
                         Voorstellen

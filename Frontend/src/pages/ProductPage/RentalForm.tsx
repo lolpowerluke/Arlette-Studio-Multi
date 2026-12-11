@@ -1,6 +1,7 @@
 import { useId, type SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
 import Calendar from "@/components/Calendar";
+import ErrorText from "@/components/ErrorText";
 import { addMonths, formatDateNl } from "@/lib/format";
 import { formatMonths } from "@/lib/rental";
 import type { RentalForm } from "./useRentalForm";
@@ -29,13 +30,13 @@ export function PeriodPanel({ form, bufferDays }: { form: RentalForm; bufferDays
           ))}
         </select>
       </div>
-      {errors.months && <p className={s.formError} role="alert">{errors.months}</p>}
+      <ErrorText className={s.formError}>{errors.months}</ErrorText>
 
       <div className={s.pickup}>
         <h3>Gewenste pickup</h3>
         <Calendar value={startDate} onChange={form.setStartDate} minDate={minDate} maxDate={maxDate} rangeEnd={endDate} />
       </div>
-      {errors.startDate && <p className={s.formError} role="alert">{errors.startDate}</p>}
+      <ErrorText className={s.formError}>{errors.startDate}</ErrorText>
       {startDate && (
         <p className={s.periodSummary}>
           Van {formatDateNl(startDate)} tot {formatDateNl(endDate)}

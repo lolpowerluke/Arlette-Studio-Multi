@@ -4,6 +4,7 @@ import { getBuggies, getDashboard, getSettings, setBuggyStatus } from "@/api";
 import type { Buggy, BuggyStatus, Role } from "@/api/types";
 import { useAuth } from "@/context/AuthContext";
 import Container from "@/components/Container";
+import ErrorText from "@/components/ErrorText";
 import { useApi } from "@/hooks/useApi";
 import { errorMessage } from "@/lib/errors";
 import { formatEuros } from "@/lib/format";
@@ -238,11 +239,7 @@ function RepairList({
       </div>
 
       {loading && <p className={s.message}>Laden…</p>}
-      {(countsError ?? error ?? saveError) && (
-        <p className={s.message} role="alert">
-          {countsError ?? error ?? saveError}
-        </p>
-      )}
+      <ErrorText className={s.message}>{countsError ?? error ?? saveError}</ErrorText>
 
       {data && (
         <ul className={s.rows}>

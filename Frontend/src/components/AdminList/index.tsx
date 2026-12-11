@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import s from "./style.module.css";
+import ErrorText from "@/components/ErrorText";
 
 interface Props {
   title: string;
@@ -47,11 +48,7 @@ export default function AdminList({
       )}
 
       {loading && <p className={s.message}>Laden…</p>}
-      {error && (
-        <p className={s.message} role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText className={s.message}>{error}</ErrorText>
       {emptyText && <p className={s.message}>{emptyText}</p>}
       {grid ? (
         <div className="cardGrid">

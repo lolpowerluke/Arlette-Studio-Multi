@@ -5,6 +5,7 @@ import type { Feature } from "@/api/types";
 import WizardBuggy, { type WizardHotspot } from "@/components/WizardBuggy";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
+import ErrorText from "@/components/ErrorText";
 import { useApi } from "@/hooks/useApi";
 import { categoryLabel } from "@/lib/labels";
 import s from "./style.module.css";
@@ -77,7 +78,7 @@ export default function NeedsWizard() {
           Klik op een deel van de buggy en vink aan wat u graag wilt.
         </p>
 
-        {error && <p role="alert">{error}</p>}
+        <ErrorText>{error}</ErrorText>
         {loading && <p>Kenmerken laden…</p>}
 
         {features && features.length > 0 && (

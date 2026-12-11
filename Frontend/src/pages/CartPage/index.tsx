@@ -7,6 +7,7 @@ import Calendar from "@/components/Calendar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
+import ErrorText from "@/components/ErrorText";
 import { useCart, type CartItem } from "@/context/CartContext";
 import { useApi } from "@/hooks/useApi";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -178,9 +179,9 @@ export default function CartPage() {
                   <Link to="/privacy" target="_blank" rel="noreferrer">privacy verklaring</Link>
                 </span>
               </label>
-              {errors.privacy && <p className={s.error} role="alert">{errors.privacy}</p>}
+              <ErrorText className={s.error}>{errors.privacy}</ErrorText>
 
-              {errors.items && <p className={s.error} role="alert">{errors.items}</p>}
+              <ErrorText className={s.error}>{errors.items}</ErrorText>
               <button className={`btn ${s.submit}`} type="submit" disabled={submitting} aria-busy={submitting}>
                 {submitting && <span className={s.spinner} aria-hidden="true" />}
                 {submitting ? "Versturen…" : "Bestelling Plaatsen"}
@@ -240,7 +241,7 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
           </button>
         </div>
         <p className={s.price}>Prijs: <span>€{formatEuros(monthlyPrice(pricePerDay))}/maand</span></p>
-        {errors.buggy && <p className={s.error} role="alert">{errors.buggy}</p>}
+        <ErrorText className={s.error}>{errors.buggy}</ErrorText>
 
         <dl className={s.meta}>
           <div>
@@ -277,8 +278,8 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
             </dd>
           </div>
         </dl>
-        {errors.startDate && <p className={s.error} role="alert">{errors.startDate}</p>}
-        {errors.months && <p className={s.error} role="alert">{errors.months}</p>}
+        <ErrorText className={s.error}>{errors.startDate}</ErrorText>
+        <ErrorText className={s.error}>{errors.months}</ErrorText>
       </div>
     </li>
   );

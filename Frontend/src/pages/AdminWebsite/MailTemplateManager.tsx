@@ -6,6 +6,8 @@ import { useOnChange } from "@/hooks/useOnChange";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./MailTemplateManager.module.css";
 import page from "./style.module.css";
+import ErrorText from "@/components/ErrorText";
+import SubmitButton from "@/components/SubmitButton";
 
 type Recipient = MailTemplate["to"][number];
 
@@ -34,11 +36,7 @@ export default function MailTemplateManager() {
         accolades, zoals {"{klant}"}, worden bij het versturen ingevuld; klik op een woord onder de tekst om
         het in te voegen. Betalingen staan in geen enkele e-mail: die regelen Arlette en de babytheek samen.
       </p>
-      {loadError && (
-        <p className={page.message} role="alert">
-          {loadError}
-        </p>
-      )}
+      <ErrorText className={page.message}>{loadError}</ErrorText>
       {list && (
         <div className={s.list}>
           {list.map((template) => (
@@ -186,17 +184,13 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
           ))}
         </div>
 
-        {error && (
-          <p className={page.message} role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorText className={page.message}>{error}</ErrorText>
         {saved && !dirty && <p className={page.saved}>Opgeslagen.</p>}
 
         <div className={s.actions}>
-          <button className="btn" type="submit" disabled={busy}>
-            {busy ? "Bezig…" : "Opslaan"}
-          </button>
+          <SubmitButton busy={busy}>
+            Opslaan
+          </SubmitButton>
           {dirty && (
             <button
               className="btn btnOutline"

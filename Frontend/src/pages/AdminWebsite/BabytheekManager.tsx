@@ -7,6 +7,7 @@ import { useRun } from "@/hooks/useRun";
 import { removeById, replaceById, sortByName } from "@/lib/list";
 import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./style.module.css";
+import ErrorText from "@/components/ErrorText";
 
 const EMPTY: BabytheekInput = { name: "", email: "", address: "" };
 const FIELDS: [keyof BabytheekInput, string, string][] = [
@@ -66,11 +67,7 @@ export default function BabytheekManager() {
         Een babytheek krijgt de e-mails over de reserveringen van haar vrijwilligers. Welke babytheek bij
         een vrijwilliger hoort, kies je bij het account van de vrijwilliger.
       </p>
-      {(loadError ?? error) && (
-        <p className={s.message} role="alert">
-          {loadError ?? error}
-        </p>
-      )}
+      <ErrorText className={s.message}>{loadError ?? error}</ErrorText>
 
       <form className={s.babytheekForm} onSubmit={add}>
         {FIELDS.map(([key, label, type]) => (

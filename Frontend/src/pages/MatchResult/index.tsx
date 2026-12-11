@@ -4,6 +4,7 @@ import { match } from "@/api";
 import BuggyCard from "@/components/BuggyCard";
 import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
+import ErrorText from "@/components/ErrorText";
 import { useApi } from "@/hooks/useApi";
 import s from "./style.module.css";
 
@@ -23,7 +24,7 @@ export default function MatchResult() {
         <BackButton to="/noden" label="Terug" />
         <h1>Uw persoonlijke match</h1>
 
-        {error && <p role="alert">{error}</p>}
+        <ErrorText>{error}</ErrorText>
         {loading && <p>Match zoeken…</p>}
 
         {data && !data.match && (
