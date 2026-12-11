@@ -27,10 +27,13 @@
   cursor: pointer;
   transition: border-color 0.2s;
 
-  /* Closed ▸, open ▾ */
+  /* ▸ closed, turns to point down when open, in step with the fold */
   &::before {
     content: "\25B8";
+    display: inline-block;
     width: 1ch;
+    text-align: center;
+    transition: transform 0.2s ease-out;
   }
 }
 
@@ -51,7 +54,7 @@
     border-bottom-color: var(--divider);
 
     &::before {
-      content: "\25BE";
+      transform: rotate(90deg);
     }
   }
 
@@ -62,7 +65,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .body,
-  .toggle {
+  .toggle,
+  .toggle::before {
     transition: none;
   }
 }
