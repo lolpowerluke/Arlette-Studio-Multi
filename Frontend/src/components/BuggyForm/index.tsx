@@ -25,6 +25,7 @@ import BackButton from "@/components/BackButton";
 import Container from "@/components/Container";
 import FeatureCheckbox from "@/components/FeatureCheckbox";
 import FormField from "@/components/FormField";
+import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
@@ -182,6 +183,9 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
     (b) => input.compatibleWith.includes(b.id) || matchesBuggyText(b, compatibleQuery),
   );
 
+  // Add mode: the buggy just created, shown in the confirmation popup
+  const [created, setCreated] = useState<Buggy | null>(null);
+
   const submit = async (e: SyntheticEvent): Promise<void> => {
     e.preventDefault();
     setSaving(true);
@@ -191,8 +195,8 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
     const payload: BuggyInput = { ...input };
     try {
       if (mode === "add") {
-        const created = await createBuggy(payload);
-        navigate(`/admin/buggies/${created.id}`);
+        // Confirm in a popup; the user picks the list or the new buggy's edit page
+        setCreated(await createBuggy(payload));
         return;
       }
       const updated = await updateBuggy(buggy!.id, payload);
@@ -604,6 +608,22 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
             </div>
           </div>
         </form>
+
+        {created && (
+          <Modal title="Buggy aangemaakt" onClose={() => navigate(`/admin/buggies/${created.id}`)}>
+            <p>
+              {created.brand} {created.name} is toegevoegd met code <strong>{created.code}</strong>.
+            </p>
+            <div className={s.createdActions}>
+              <button className="btn" type="button" autoFocus onClick={() => navigate(`/admin/buggies/${created.id}`)}>
+                Buggy bewerken
+              </button>
+              <button className="btn btnOutline" type="button" onClick={() => navigate("/admin/buggies")}>
+                Naar de lijst
+              </button>
+            </div>
+          </Modal>
+        )}
       </Container>
     </main>
   );

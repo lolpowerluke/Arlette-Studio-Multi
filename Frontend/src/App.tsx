@@ -38,7 +38,6 @@ const AdminVolunteers = lazy(() => import("./pages/AdminVolunteers"));
 const VolunteerAdd = lazy(() => import("./pages/VolunteerAdd"));
 const VolunteerEdit = lazy(() => import("./pages/VolunteerEdit"));
 const StaffEdit = lazy(() => import("./pages/StaffEdit"));
-const CatalogData = lazy(() => import("./pages/CatalogData"));
 const Workshop = lazy(() => import("./pages/Workshop"));
 
 function HomeRedirect() {
@@ -108,7 +107,6 @@ function AppRoutes() {
                 <Route path="/admin/buggies/nieuw" element={page(BuggyAdd)} />
                 <Route path="/admin/buggies/:id" element={page(BuggyEdit)} />
                 <Route path="/admin/buggies/:id/paspoort" element={page(BuggyPassport)} />
-                <Route path="/admin/catalogusgegevens" element={page(CatalogData)} />
                 <Route path="/admin/werkplaats" element={page(Workshop)} />
               </Route>
             </Route>

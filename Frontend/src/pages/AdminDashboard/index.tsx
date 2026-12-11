@@ -10,7 +10,11 @@ import { formatEuros } from "@/lib/format";
 import { statusLabels } from "@/lib/labels";
 import s from "./style.module.css";
 
-const TILES: BuggyStatus[] = ["te_herstellen", "in_reparatie", "beschikbaar", "uitgeleend"];
+/** Status tiles; gereserveerd = reserved by an order. Uitgeleend is for admins only. */
+const TILES: BuggyStatus[] = ["gereserveerd", "te_herstellen", "in_reparatie", "beschikbaar", "uitgeleend"];
+const ADMIN_TILES: BuggyStatus[] = ["uitgeleend"];
+/** Tile names that differ from the status label: gereserveerd buggies are the werkplaats' Reservaties. */
+const TILE_LABELS: Partial<Record<BuggyStatus, string>> = { gereserveerd: "Reservaties" };
 
 const REPAIR: BuggyStatus[] = ["te_herstellen", "in_reparatie"];
 /** What the repair list's select can switch to; "uitgeleend" only comes from rentals. */
@@ -20,7 +24,7 @@ type Filter = "open" | BuggyStatus;
 
 const ACCOUNT_LABELS: Record<Role, string> = {
   admin: "Admins",
-  technieker: "Techniekers",
+  technieker: "Medewerkers",
   vrijwilliger: "Vrijwilligers",
 };
 
@@ -35,7 +39,7 @@ export default function AdminDashboard() {
       <Container>
         <div className={s.heading}>
           <h1>Welkom{user ? `, ${user.firstName}` : ""}</h1>
-          <p>Hieronder vind je een overzicht van alles wat je moet weten als {isAdmin ? "admin" : "technieker"}.</p>
+          <p>Hieronder vind je een overzicht van alles wat je moet weten als {isAdmin ? "admin" : "medewerker"}.</p>
           {/* A technieker has no prices, so no catalogue */}
           {isAdmin && (
             <Link className="btn" to="/catalogus">
@@ -50,6 +54,7 @@ export default function AdminDashboard() {
         </div>
 
         <RepairList
+          isAdmin={isAdmin}
           onChange={stats.retry}
           counts={stats.data?.buggies}
           countsError={stats.error}
@@ -114,9 +119,9 @@ function AdminCards({ accounts }: { accounts?: Record<Role, number> }) {
 /** Shortcut to the werkplaats, with what is waiting there. */
 function WorkshopCard({ buggies }: { buggies?: Record<BuggyStatus, number> }) {
   const waiting: [BuggyStatus, string][] = [
-    ["gereserveerd", "klaar te zetten of op te halen"],
-    ["te_inspecteren", "na te kijken"],
-    ["af_te_schrijven", "voorgesteld om af te schrijven"],
+    ["gereserveerd", "reservaties"],
+    ["te_inspecteren", "in inspectie"],
+    ["af_te_schrijven", "buiten gebruik"],
   ];
   return (
     <section className={`${s.card}`}>
@@ -153,29 +158,18 @@ function TechniekerCards() {
           </Link>
         </div>
       </section>
-
-      <section className={s.card}>
-        <div className={s.cardTitle}>
-          <h2>Catalogusgegevens</h2>
-          <span className={s.badge}>Alleen lezen</span>
-        </div>
-        <p>Merken, types en kenmerken. Aanpassen kan enkel een admin.</p>
-        <div className={s.buttons}>
-          <Link className="btn" to="/admin/catalogusgegevens">
-            Bekijken
-          </Link>
-        </div>
-      </section>
     </>
   );
 }
 
 /** Buggies waiting for or in repair; the status select saves right away. */
 function RepairList({
+  isAdmin,
   onChange,
   counts,
   countsError,
 }: {
+  isAdmin: boolean;
   onChange: () => void;
   counts?: Record<BuggyStatus, number>;
   countsError: string | null;
@@ -207,13 +201,21 @@ function RepairList({
 
       {/* Repair tiles double as filter; click again for all open */}
       <div className={s.tiles} aria-label="Buggy's per status">
-        {TILES.map((status) => {
+        {TILES.filter((status) => isAdmin || !ADMIN_TILES.includes(status)).map((status) => {
           const label = (
             <>
-              <span>{statusLabels[status]}:</span>
+              <span>{TILE_LABELS[status] ?? statusLabels[status]}:</span>
               <strong className={s.count}>{counts ? counts[status] : "–"}</strong>
             </>
           );
+          // Gereserveerd opens the werkplaats on its reservations
+          if (status === "gereserveerd") {
+            return (
+              <Link key={status} className={`${s.tile} ${s[status]}`} to="/admin/werkplaats?tab=reservaties">
+                {label}
+              </Link>
+            );
+          }
           return REPAIR.includes(status) ? (
             <button
               key={status}

@@ -133,9 +133,12 @@ export function setBuggyStatus(id, status) {
   return db.run('UPDATE buggies SET status = ? WHERE id = ?', status, id);
 }
 
-const STATE_COLUMNS = { status: 'status', needsRepair: 'needs_repair', needsCleaning: 'needs_cleaning', scrappedAt: 'scrapped_at' };
+const STATE_COLUMNS = {
+  status: 'status', needsRepair: 'needs_repair', needsCleaning: 'needs_cleaning',
+  repairDone: 'repair_done', cleaningDone: 'cleaning_done', scrappedAt: 'scrapped_at', scrapReason: 'scrap_reason',
+};
 
-/** Updates the werkplaats fields that are given: status, needsRepair, needsCleaning, scrappedAt. */
+/** Updates the werkplaats fields that are given (see STATE_COLUMNS). */
 export function setBuggyState(id, state) {
   const keys = Object.keys(STATE_COLUMNS).filter((k) => state[k] !== undefined);
   const value = (k) => (typeof state[k] === 'boolean' ? Number(state[k]) : state[k]);

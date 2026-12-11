@@ -5,10 +5,10 @@ export const statusLabels: Record<BuggyStatus, string> = {
   beschikbaar: "Beschikbaar",
   gereserveerd: "Gereserveerd",
   uitgeleend: "Uitgeleend",
-  te_inspecteren: "Te inspecteren",
+  te_inspecteren: "In inspectie",
   te_herstellen: "Te herstellen",
   in_reparatie: "In reparatie",
-  af_te_schrijven: "Af te schrijven?",
+  af_te_schrijven: "Buiten gebruik",
   afgeschreven: "Afgeschreven",
 };
 
@@ -16,7 +16,7 @@ export const rentalStatusLabels: Record<RentalStatus, string> = {
   gereserveerd: "Gereserveerd",
   klaar: "Klaar om op te halen",
   opgehaald: "Opgehaald",
-  terug: "Terug, te inspecteren",
+  terug: "Terug, in inspectie",
   afgerond: "Afgerond",
   geannuleerd: "Geannuleerd",
 };

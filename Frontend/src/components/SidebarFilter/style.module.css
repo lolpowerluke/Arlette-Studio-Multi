@@ -102,6 +102,8 @@
         }
 
         .box {
+          display: grid;
+          place-content: center;
           width: 12px;
           height: 12px;
           border: 2px solid var(--filter-checkbox-border);
@@ -111,6 +113,16 @@
 
         &.checked .box {
           background-color: var(--filter-checkbox-checked);
+        }
+
+        /* checkmark inside a ticked box (same as the werkplaats checkboxes) */
+        &.checked .box::after {
+          content: "";
+          width: 3px;
+          height: 7px;
+          border: solid var(--filter-checkbox-bg);
+          border-width: 0 2px 2px 0;
+          transform: translateY(-1px) rotate(45deg);
         }
 
         .optionName {}

@@ -47,7 +47,10 @@ export function serializeBuggy(row) {
     isNew: Boolean(row.is_new),
     needsRepair: Boolean(row.needs_repair),
     needsCleaning: Boolean(row.needs_cleaning),
+    repairDone: Boolean(row.repair_done),
+    cleaningDone: Boolean(row.cleaning_done),
     scrappedAt: row.scrapped_at ?? null,
+    scrapReason: row.scrap_reason ?? null,
     createdAt: row.created_at,
   };
 }

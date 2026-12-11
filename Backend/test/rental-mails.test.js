@@ -105,7 +105,7 @@ test('inspection OK mails the babytheek once the buggy is beschikbaar', async ()
 
 test('a scrapped buggy sends no inspection mail', async () => {
   const { buggy } = await returned();
-  await tech.post(`/api/buggies/${buggy.id}/inspection`).send({ needsRepair: true, needsCleaning: false, proposeScrap: true });
+  await tech.post(`/api/buggies/${buggy.id}/inspection`).send({ needsRepair: true, needsCleaning: false, proposeScrap: true, scrapReason: 'Frame gebroken' });
   await admin.post(`/api/buggies/${buggy.id}/scrap`);
   assert.equal(outbox.length, 0);
 });

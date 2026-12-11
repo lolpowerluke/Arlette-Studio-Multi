@@ -1,56 +1,55 @@
-import { useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import {useState, type FormEvent, type ReactNode} from "react";
+import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import {
-  finishMaintenance,
-  getBuggies,
-  getStaffRentals,
-  inspectBuggy,
-  proposeScrap,
-  rejectScrap,
-  scrapBuggy,
-  setRentalStatus,
-  unscrapBuggy,
+    finishMaintenance,
+    getBuggies,
+    getStaffRentals,
+    inspectBuggy,
+    proposeScrap,
+    rejectScrap,
+    scrapBuggy,
+    setRentalStatus,
+    unscrapBuggy,
 } from "@/api";
-import type { Buggy, BuggyStatus, RentalStatus, StaffRental } from "@/api/types";
+import type {Buggy, BuggyStatus, RentalStatus, StaffRental} from "@/api/types";
 import Container from "@/components/Container";
+import Modal from "@/components/Modal";
 import PageHeading from "@/components/PageHeading";
-import { useAuth } from "@/context/AuthContext";
-import { useApi } from "@/hooks/useApi";
-import { errorMessage } from "@/lib/errors";
-import { SCRAPPED_RETENTION_DAYS, statusLabels } from "@/lib/labels";
+import {useAuth} from "@/context/AuthContext";
+import {useApi} from "@/hooks/useApi";
+import {errorMessage} from "@/lib/errors";
+import {SCRAPPED_RETENTION_DAYS, statusLabels} from "@/lib/labels";
 import s from "./style.module.css";
 
-type TabId = "klaarzetten" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "afschrijven" | "afgeschreven";
+type TabId = "reservaties" | "ophalen" | "uitgeleend" | "inspectie" | "onderhoud" | "buitengebruik" | "afgeschreven";
 
 interface Tab {
-  id: TabId;
-  label: string;
-  rental?: RentalStatus;      // rental tabs: rentals in this status
-  buggies?: BuggyStatus[];    // buggy tabs: buggies in these statuses
-  adminOnly?: boolean;
+    id: TabId;
+    label: string;
+    rental?: RentalStatus;      // rental tabs: rentals in this status
+    buggies?: BuggyStatus[];    // buggy tabs: buggies in these statuses
+    adminOnly?: boolean;
 }
 
 // The order a buggy goes through: prep, pickup, with the family, inspection, maintenance, (scrap)
 const TABS: Tab[] = [
-  { id: "klaarzetten", label: "Klaarzetten", rental: "gereserveerd" },
-  { id: "ophalen", label: "Klaar om op te halen", rental: "klaar" },
-  { id: "uitgeleend", label: "Uitgeleend", rental: "opgehaald" },
-  { id: "inspectie", label: "Te inspecteren", buggies: ["te_inspecteren"] },
-  { id: "onderhoud", label: "Onderhoud", buggies: ["te_herstellen", "in_reparatie"] },
-  { id: "afschrijven", label: "Af te schrijven", buggies: ["af_te_schrijven"] },
-  { id: "afgeschreven", label: "Afgeschreven", buggies: ["afgeschreven"], adminOnly: true },
+    {id: "reservaties", label: "Reservaties", rental: "gereserveerd"},
+    {id: "ophalen", label: "Klaar om op te halen", rental: "klaar"},
+    {id: "uitgeleend", label: "Uitgeleend", rental: "opgehaald"},
+    {id: "inspectie", label: "Inspectie", buggies: ["te_inspecteren"]},
+    {id: "onderhoud", label: "Onderhoud", buggies: ["te_herstellen", "in_reparatie"]},
+    {id: "buitengebruik", label: "Buiten gebruik", buggies: ["af_te_schrijven"]},
+    {id: "afgeschreven", label: "Afgeschreven", buggies: ["afgeschreven"], adminOnly: true},
 ];
 
-const BUGGY_STATUSES = TABS.flatMap((t) => t.buggies ?? []);
-
 const formatDate = (iso: string | null): string =>
-  iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
+    iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("nl-BE") : "–";
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 /** Deletion date of a scrapped buggy. */
 function deletedOn(scrappedAt: string): string {
-  const date = new Date(new Date(scrappedAt).getTime() + SCRAPPED_RETENTION_DAYS * 86_400_000);
-  return date.toLocaleDateString("nl-BE");
+    const date = new Date(new Date(scrappedAt).getTime() + SCRAPPED_RETENTION_DAYS * 86_400_000);
+    return date.toLocaleDateString("nl-BE");
 }
 
 /**
@@ -59,287 +58,449 @@ function deletedOn(scrappedAt: string): string {
  * that only an admin can confirm.
  */
 export default function Workshop() {
-  const isAdmin = useAuth().user?.role === "admin";
-  const tabs = TABS.filter((t) => isAdmin || !t.adminOnly);
-  const [params, setParams] = useSearchParams();
-  const tab = tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
+    const isAdmin = useAuth().user?.role === "admin";
+    const tabs = TABS.filter((t) => isAdmin || !t.adminOnly);
+    const [params, setParams] = useSearchParams();
+    const tab = tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
 
-  const rentals = useApi(() => getStaffRentals(), []);
-  const buggies = useApi(
-    () => getBuggies({ all: true, status: BUGGY_STATUSES.filter((st) => isAdmin || st !== "afgeschreven") }),
-    [isAdmin],
-  );
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+    const rentals = useApi(() => getStaffRentals(), []);
+    const buggies = useApi(
+        // only what the visible tabs show: a technieker gets no onderhoud or afgeschreven buggies
+        () => getBuggies({all: true, status: tabs.flatMap((t) => t.buggies ?? [])}),
+        [isAdmin],
+    );
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    // Open "buiten gebruik stellen" popup: the buggy and how to send the proposal with its reason
+    const [scrapProposal, setScrapProposal] = useState<ScrapProposal | null>(null);
 
-  // Runs a change, then reloads both lists: a rental step can move a buggy and the other way round
-  const act = async (change: () => Promise<unknown>): Promise<void> => {
-    setActionError(null);
-    setBusy(true);
-    try {
-      await change();
-      rentals.retry();
-      buggies.retry();
-    } catch (err) {
-      setActionError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+    // Runs a change, then reloads both lists: a rental step can move a buggy and the other way round.
+    // Returns the error message, or null when it worked.
+    const act: Act = async (change) => {
+        setActionError(null);
+        setBusy(true);
+        try {
+            await change();
+            rentals.retry();
+            buggies.retry();
+            return null;
+        } catch (err) {
+            const message = errorMessage(err);
+            setActionError(message);
+            return message;
+        } finally {
+            setBusy(false);
+        }
+    };
 
-  const rentalsIn = (status: RentalStatus) => (rentals.data ?? []).filter((r) => r.status === status);
-  const buggiesIn = (statuses: BuggyStatus[]) => (buggies.data ?? []).filter((b) => statuses.includes(b.status));
-  const count = (t: Tab) => (t.rental ? rentalsIn(t.rental).length : buggiesIn(t.buggies ?? []).length);
+    const rentalsIn = (status: RentalStatus) => (rentals.data ?? []).filter((r) => r.status === status);
+    const buggiesIn = (statuses: BuggyStatus[]) => (buggies.data ?? []).filter((b) => statuses.includes(b.status));
+    const count = (t: Tab) => (t.rental ? rentalsIn(t.rental).length : buggiesIn(t.buggies ?? []).length);
 
-  const loading = rentals.loading || buggies.loading;
-  const error = rentals.error ?? buggies.error ?? actionError;
+    const loading = rentals.loading || buggies.loading;
+    const error = rentals.error ?? buggies.error ?? actionError;
 
-  return (
-    <main>
-      <Container>
-        <PageHeading title="Werkplaats" backTo="/admin">
-          <p>Buggy&rsquo;s klaarzetten, meegeven, terugnemen en nakijken.</p>
-        </PageHeading>
+    return (
+        <main>
+            <Container>
+                <PageHeading title="Werkplaats" backTo="/admin">
+                    <p>Reservaties klaarzetten, buggy&rsquo;s meegeven, terugnemen en inspecteren.</p>
+                </PageHeading>
 
-        <div className={s.tabs} role="tablist" aria-label="Stap">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={t.id === tab.id}
-              className={t.id === tab.id ? "btnSmall" : `btnSmall ${s.off}`}
-              onClick={() => setParams({ tab: t.id }, { replace: true })}
-            >
-              {t.label} <span className={s.count}>{count(t)}</span>
-            </button>
-          ))}
-        </div>
+                <div className={s.tabs} role="tablist" aria-label="Stap">
+                    {tabs.map((t) => (
+                        <button
+                            key={t.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={t.id === tab.id}
+                            className={t.id === tab.id ? "btnSmall" : `btnSmall ${s.off}`}
+                            onClick={() => setParams({tab: t.id}, {replace: true})}
+                        >
+                            {t.label} <span className={s.count}>{count(t)}</span>
+                        </button>
+                    ))}
+                </div>
 
-        <section className={s.panel} role="tabpanel" aria-label={tab.label}>
-          {loading && <p className={s.message}>Laden…</p>}
-          {error && (
-            <p className={s.message} role="alert">
-              {error}
-            </p>
-          )}
-
-          {tab.rental && rentals.data && (
-            <RentalTable rentals={rentalsIn(tab.rental)} isAdmin={isAdmin} busy={busy} act={act} />
-          )}
-          {tab.id === "inspectie" && buggies.data && (
-            <List empty="Geen buggy's om na te kijken.">
-              {buggiesIn(["te_inspecteren"]).map((b) => (
-                <Inspection key={b.id} buggy={b} busy={busy} act={act} />
-              ))}
-            </List>
-          )}
-          {tab.id === "onderhoud" && buggies.data && (
-            <List empty="Geen buggy's in onderhoud.">
-              {buggiesIn(["te_herstellen", "in_reparatie"]).map((b) => (
-                <BuggyRow key={b.id} buggy={b}>
-                  <p>Nog te doen: {todo(b)}</p>
-                  <div className={s.actions}>
-                    {b.needsRepair && (
-                      <button className="btnSmall" disabled={busy} onClick={() => void act(() => finishMaintenance(b.id, { repaired: true }))}>
-                        Hersteld
-                      </button>
+                <section className={s.panel} role="tabpanel" aria-label={tab.label}>
+                    {loading && <p className={s.message}>Laden…</p>}
+                    {error && (
+                        <p className={s.message} role="alert">
+                            {error}
+                        </p>
                     )}
-                    {b.needsCleaning && (
-                      <button className="btnSmall" disabled={busy} onClick={() => void act(() => finishMaintenance(b.id, { cleaned: true }))}>
-                        Gekuist
-                      </button>
+
+                    {tab.rental && rentals.data && (
+                        <RentalTable rentals={rentalsIn(tab.rental)} isAdmin={isAdmin} busy={busy} act={act}/>
                     )}
-                    <button className={`btnSmall ${s.off}`} disabled={busy} onClick={() => void act(() => proposeScrap(b.id))}>
-                      Voorstellen om af te schrijven
-                    </button>
-                  </div>
-                </BuggyRow>
-              ))}
-            </List>
-          )}
-          {tab.id === "afschrijven" && buggies.data && (
-            <List empty="Geen voorstellen om af te schrijven.">
-              {buggiesIn(["af_te_schrijven"]).map((b) => (
-                <BuggyRow key={b.id} buggy={b}>
-                  {isAdmin ? (
-                    <div className={s.actions}>
-                      <button
-                        className="btnSmall"
-                        disabled={busy}
-                        onClick={() => {
-                          const ok = window.confirm(
-                            `"${b.name}" afschrijven? De buggy wordt na ${SCRAPPED_RETENTION_DAYS} dagen verwijderd.`,
-                          );
-                          if (ok) void act(() => scrapBuggy(b.id));
+                    {tab.id === "inspectie" && buggies.data && (
+                        <BuggyTable buggies={buggiesIn(["te_inspecteren"])} detail="Todo" extra="Paspoort"
+                                    empty="Geen buggy's in inspectie.">
+                            {(b) => <Inspection key={b.id} buggy={b} busy={busy} act={act} askScrap={setScrapProposal}/>}
+                        </BuggyTable>
+                    )}
+                    {tab.id === "onderhoud" && buggies.data && (
+                        <BuggyTable buggies={buggiesIn(["te_herstellen", "in_reparatie"])} detail="Todo" extra="Paspoort"
+                                    empty="Geen buggy's in onderhoud.">
+                            {(b) => (
+                                <BuggyTableRow key={b.id} buggy={b} extra={<PassportButton buggy={b}/>} detail={
+                                    <>
+                                        <ul className={s.todo}>
+                                            {(b.needsRepair || b.repairDone) && (
+                                                <li>Herstellen{b.repairDone && <Done/>}</li>
+                                            )}
+                                            {(b.needsCleaning || b.cleaningDone) && (
+                                                <li>Kuisen{b.cleaningDone && <Done/>}</li>
+                                            )}
+                                        </ul>
+                                        <div className={s.muted}>{statusLabels[b.status]}</div>
+                                    </>
+                                }>
+                                    {b.needsRepair && b.needsCleaning && (
+                                        <button className="btnSmall" disabled={busy}
+                                                onClick={() => void act(() => finishMaintenance(b.id, {repaired: true, cleaned: true}))}>
+                                            Alles gedaan
+                                        </button>
+                                    )}
+                                    {b.needsRepair && (
+                                        <button className="btnSmall" disabled={busy}
+                                                onClick={() => void act(() => finishMaintenance(b.id, {repaired: true}))}>
+                                            Hersteld
+                                        </button>
+                                    )}
+                                    {b.needsCleaning && (
+                                        <button className="btnSmall" disabled={busy}
+                                                onClick={() => void act(() => finishMaintenance(b.id, {cleaned: true}))}>
+                                            Gekuist
+                                        </button>
+                                    )}
+                                    <button className={`btnSmall ${s.off}`} disabled={busy}
+                                            onClick={() => setScrapProposal({
+                                                buggy: b,
+                                                propose: (reason) => proposeScrap(b.id, reason),
+                                            })}>
+                                        Buiten gebruik stellen
+                                    </button>
+                                </BuggyTableRow>
+                            )}
+                        </BuggyTable>
+                    )}
+                    {tab.id === "buitengebruik" && buggies.data && (
+                        <BuggyTable buggies={buggiesIn(["af_te_schrijven"])} detail="Reden"
+                                    empty="Geen buggy's buiten gebruik.">
+                            {(b) => (
+                                <BuggyTableRow key={b.id} buggy={b} detail={
+                                    <span className={s.reason}>{b.scrapReason ?? "–"}</span>
+                                }>
+                                    {isAdmin ? (
+                                        <>
+                                            <button
+                                                className="btnSmall"
+                                                disabled={busy}
+                                                onClick={() => {
+                                                    const ok = window.confirm(
+                                                        `"${b.name}" afschrijven? De buggy wordt na ${SCRAPPED_RETENTION_DAYS} dagen verwijderd.`,
+                                                    );
+                                                    if (ok) void act(() => scrapBuggy(b.id));
+                                                }}
+                                            >
+                                                Afschrijven
+                                            </button>
+                                            <button className={`btnSmall ${s.off}`} disabled={busy}
+                                                    onClick={() => void act(() => rejectScrap(b.id))}>
+                                                Houden, terug naar onderhoud
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <span className={s.muted}>Wacht op een admin.</span>
+                                    )}
+                                </BuggyTableRow>
+                            )}
+                        </BuggyTable>
+                    )}
+                    {tab.id === "afgeschreven" && buggies.data && (
+                        <BuggyTable buggies={buggiesIn(["afgeschreven"])} detail="Verwijderd op"
+                                    empty="Geen afgeschreven buggy's.">
+                            {(b) => (
+                                <BuggyTableRow key={b.id} buggy={b} detail={b.scrappedAt ? deletedOn(b.scrappedAt) : "–"}>
+                                    <button className={`btnSmall ${s.off}`} disabled={busy}
+                                            onClick={() => void act(() => unscrapBuggy(b.id))}>
+                                        Ongedaan maken
+                                    </button>
+                                </BuggyTableRow>
+                            )}
+                        </BuggyTable>
+                    )}
+                </section>
+
+                {scrapProposal && (
+                    <ScrapReasonModal
+                        buggy={scrapProposal.buggy}
+                        busy={busy}
+                        onClose={() => setScrapProposal(null)}
+                        onSubmit={async (reason) => {
+                            const error = await act(() => scrapProposal.propose(reason));
+                            if (!error) setScrapProposal(null);
+                            return error;
                         }}
-                      >
-                        Afschrijven
-                      </button>
-                      <button className={`btnSmall ${s.off}`} disabled={busy} onClick={() => void act(() => rejectScrap(b.id))}>
-                        Houden, terug naar onderhoud
-                      </button>
-                    </div>
-                  ) : (
-                    <p>Wacht op een admin.</p>
-                  )}
-                </BuggyRow>
-              ))}
-            </List>
-          )}
-          {tab.id === "afgeschreven" && buggies.data && (
-            <List empty="Geen afgeschreven buggy's.">
-              {buggiesIn(["afgeschreven"]).map((b) => (
-                <BuggyRow key={b.id} buggy={b}>
-                  <p>Wordt verwijderd op {b.scrappedAt ? deletedOn(b.scrappedAt) : "–"}.</p>
-                  <div className={s.actions}>
-                    <button className={`btnSmall ${s.off}`} disabled={busy} onClick={() => void act(() => unscrapBuggy(b.id))}>
-                      Ongedaan maken
-                    </button>
-                  </div>
-                </BuggyRow>
-              ))}
-            </List>
-          )}
-        </section>
-      </Container>
-    </main>
-  );
+                    />
+                )}
+            </Container>
+        </main>
+    );
 }
 
-type Act = (change: () => Promise<unknown>) => Promise<void>;
+type Act = (change: () => Promise<unknown>) => Promise<string | null>;
+
+interface ScrapProposal {
+    buggy: Buggy;
+    propose: (reason: string) => Promise<unknown>;
+}
+
+const SCRAP_REASON_MAX = 500; // Backend SCRAP_REASON_MAX
+
+/** Asks why a buggy should be taken out of use; the admin sees the reason in "Buiten gebruik". */
+function ScrapReasonModal({buggy, busy, onClose, onSubmit}: {
+    buggy: Buggy;
+    busy: boolean;
+    onClose: () => void;
+    /** Resolves to the error message, or null once the proposal is sent. */
+    onSubmit: (reason: string) => Promise<string | null>;
+}) {
+    const [reason, setReason] = useState("");
+    // Shown in the popup itself: it stays open on an error, so the reason isn't lost
+    const [error, setError] = useState<string | null>(null);
+    const submit = async (e: FormEvent) => {
+        e.preventDefault();
+        if (!reason.trim()) return;
+        setError(null);
+        setError(await onSubmit(reason.trim()));
+    };
+
+    return (
+        <Modal title="Buiten gebruik stellen" onClose={onClose}>
+            <form className={s.reasonForm} onSubmit={(e) => void submit(e)}>
+                <label htmlFor="scrap-reason">Waarom moet &ldquo;{buggy.name}&rdquo; buiten gebruik?</label>
+                <textarea
+                    id="scrap-reason"
+                    rows={4}
+                    required
+                    maxLength={SCRAP_REASON_MAX}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    autoFocus
+                    aria-describedby={error ? "scrap-reason-error" : undefined}
+                />
+                {error && (
+                    <p id="scrap-reason-error" className={s.modalError} role="alert">
+                        {error}
+                    </p>
+                )}
+                <div className={s.actions}>
+                    <button className="btnSmall" type="submit" disabled={busy || !reason.trim()}>
+                        Voorstellen
+                    </button>
+                    <button className={`btnSmall ${s.off}`} type="button" onClick={onClose}>
+                        Annuleren
+                    </button>
+                </div>
+            </form>
+        </Modal>
+    );
+}
 
 const NEXT_STEP: Partial<Record<RentalStatus, { status: RentalStatus; label: string }>> = {
-  gereserveerd: { status: "klaar", label: "Klaargezet" },
-  klaar: { status: "opgehaald", label: "Opgehaald" },
-  opgehaald: { status: "terug", label: "Terug binnen" },
+    gereserveerd: {status: "klaar", label: "Klaar"},
+    klaar: {status: "opgehaald", label: "Opgehaald"},
+    opgehaald: {status: "terug", label: "Terug binnen"},
 };
 
-function RentalTable({ rentals, isAdmin, busy, act }: { rentals: StaffRental[]; isAdmin: boolean; busy: boolean; act: Act }) {
-  if (!rentals.length) return <p className={s.message}>Niets te doen in deze stap.</p>;
+function RentalTable({rentals, isAdmin, busy, act}: {
+    rentals: StaffRental[];
+    isAdmin: boolean;
+    busy: boolean;
+    act: Act
+}) {
+    if (!rentals.length) return <p className={s.message}>Niets te doen in deze stap.</p>;
 
-  return (
-    <div className={s.tableWrap}>
-      <table className={s.table}>
-        <thead>
-          <tr>
-            <th scope="col">Buggy</th>
-            <th scope="col">Locatie</th>
-            <th scope="col">Gezin</th>
-            <th scope="col">Periode</th>
-            <th scope="col">Actie</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rentals.map((r) => {
-            const next = NEXT_STEP[r.status];
-            const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < today();
-            return (
-              <tr key={r.id}>
-                <td>
-                  <Link to={`/admin/buggies/${r.buggy.id}`}>{r.buggy.name}</Link>
-                  <div className={s.code}>
-                    {r.buggy.code}
-                  </div>
-                </td>
-                <td>{r.buggy.zone}</td>
-                <td>
-                  {r.contactName}
-                  <div>
-                    <a href={`tel:${r.phone.replace(/[^+\d]/g, "")}`}>{r.phone}</a>
-                  </div>
-                  {r.email && <div className={s.muted}>{r.email}</div>}
-                </td>
-                <td>
-                  {formatDate(r.startDate)} – {formatDate(r.endDate)}
-                  {overdue && <div className={s.overdue}>Te laat terug</div>}
-                </td>
-                <td>
-                  <div className={s.actions}>
-                    {next && (
-                      <button className="btnSmall" disabled={busy} onClick={() => void act(() => setRentalStatus(r.id, next.status))}>
-                        {next.label}
-                      </button>
-                    )}
-                    {isAdmin && (r.status === "gereserveerd" || r.status === "klaar") && (
-                      <button
-                        className={`btnSmall ${s.off}`}
-                        disabled={busy}
-                        onClick={() => {
-                          if (window.confirm(`Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`)) {
-                            void act(() => setRentalStatus(r.id, "geannuleerd"));
-                          }
-                        }}
-                      >
-                        Annuleren
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function todo(buggy: Buggy): string {
-  const parts = [buggy.needsRepair && "herstellen", buggy.needsCleaning && "kuisen"].filter(Boolean);
-  return parts.length ? parts.join(" en ") : "niets";
-}
-
-function List({ empty, children }: { empty: string; children: ReactNode[] }) {
-  return children.length ? <ul className={s.list}>{children}</ul> : <p className={s.message}>{empty}</p>;
-}
-
-function BuggyRow({ buggy, children }: { buggy: Buggy; children: ReactNode }) {
-  return (
-    <li className={s.row}>
-      <div>
-        <Link className={s.name} to={`/admin/buggies/${buggy.id}`}>
-          {buggy.brand} - {buggy.name}
-        </Link>
-        <div className={s.code}>
-          {buggy.code}
-          {buggy.intakeId && ` · ${buggy.intakeId}`} · Locatie {buggy.zone} · {statusLabels[buggy.status]}
+    return (
+        <div className={s.tableWrap}>
+            <table className={s.table}>
+                <thead>
+                <tr>
+                    <th scope="col">Buggy</th>
+                    <th scope="col">Locatie</th>
+                    <th scope="col">Gezin</th>
+                    <th scope="col">Periode</th>
+                    <th scope="col">Actie</th>
+                </tr>
+                </thead>
+                <tbody>
+                {rentals.map((r) => {
+                    const next = NEXT_STEP[r.status];
+                    const overdue = r.status === "opgehaald" && r.endDate !== null && r.endDate < today();
+                    return (
+                        <tr key={r.id}>
+                            <td>
+                                <Link to={`/admin/buggies/${r.buggy.id}`}>{r.buggy.name}</Link>
+                                <div className={s.code}>{r.buggy.code}</div>
+                            </td>
+                            <td>{r.buggy.zone}</td>
+                            <td>
+                                {r.contactName}
+                                <div className={s.muted}>{r.phone}</div>
+                                {r.email && <div className={s.muted}>{r.email}</div>}
+                            </td>
+                            <td>
+                                {formatDate(r.startDate)} – {formatDate(r.endDate)}
+                                {overdue && <div className={s.overdue}>Te laat terug</div>}
+                            </td>
+                            <td>
+                                <div className={s.actions}>
+                                    {next && (
+                                        <button className="btnSmall" disabled={busy}
+                                                onClick={() => void act(() => setRentalStatus(r.id, next.status))}>
+                                            {next.label}
+                                        </button>
+                                    )}
+                                    {isAdmin && (r.status === "gereserveerd" || r.status === "klaar") && (
+                                        <button
+                                            className={`btnSmall ${s.off}`}
+                                            disabled={busy}
+                                            onClick={() => {
+                                                if (window.confirm(`Verhuur van "${r.buggy.name}" aan ${r.contactName} annuleren?`)) {
+                                                    void act(() => setRentalStatus(r.id, "geannuleerd"));
+                                                }
+                                            }}
+                                        >
+                                            Annuleren
+                                        </button>
+                                    )}
+                                </div>
+                            </td>
+                        </tr>
+                    );
+                })}
+                </tbody>
+            </table>
         </div>
-      </div>
-      {children}
-    </li>
-  );
+    );
 }
 
-/** Repair and cleaning start ticked ("nog niet gedaan"); untick what isn't needed. */
-function Inspection({ buggy, busy, act }: { buggy: Buggy; busy: boolean; act: Act }) {
-  const [needsRepair, setNeedsRepair] = useState(buggy.needsRepair);
-  const [needsCleaning, setNeedsCleaning] = useState(buggy.needsCleaning);
-  const result = needsRepair || needsCleaning ? "naar onderhoud" : "terug beschikbaar";
+/** Buggy tabs: same table as the rental tabs, with one column that differs per tab. */
+function BuggyTable({buggies, detail, extra, empty, children}: {
+    buggies: Buggy[];
+    detail: string;
+    extra?: string;  // header of a last column after Actie, past the header line (only read by screen readers)
+    empty: string;
+    children: (buggy: Buggy) => ReactNode;
+}) {
+    if (!buggies.length) return <p className={s.message}>{empty}</p>;
 
-  return (
-    <BuggyRow buggy={buggy}>
-      <fieldset className={s.checks}>
-        <legend>Moet nog</legend>
-        <label>
-          <input type="checkbox" checked={needsRepair} onChange={(e) => setNeedsRepair(e.target.checked)} /> hersteld worden
-        </label>
-        <label>
-          <input type="checkbox" checked={needsCleaning} onChange={(e) => setNeedsCleaning(e.target.checked)} /> gekuist worden
-        </label>
-      </fieldset>
-      <div className={s.actions}>
-        <button className="btnSmall" disabled={busy} onClick={() => void act(() => inspectBuggy(buggy.id, { needsRepair, needsCleaning }))}>
-          Nagekeken: {result}
+    return (
+        <div className={s.tableWrap}>
+            <table className={s.table}>
+                <thead>
+                <tr>
+                    <th scope="col">Buggy</th>
+                    <th scope="col">Locatie</th>
+                    <th scope="col">{detail}</th>
+                    {/* with an extra column, Actie is only as wide as its buttons: the header line stops there */}
+                    <th scope="col" className={extra ? s.fit : undefined}>Actie</th>
+                    {extra && <th scope="col" className={s.outside}><span className={s.visuallyHidden}>{extra}</span></th>}
+                </tr>
+                </thead>
+                <tbody>{buggies.map(children)}</tbody>
+            </table>
+        </div>
+    );
+}
+
+function BuggyTableRow({buggy, detail, extra, children}: {
+    buggy: Buggy;
+    detail: ReactNode;
+    extra?: ReactNode;  // last column, after Actie
+    children: ReactNode;
+}) {
+    return (
+        <tr>
+            <td>
+                <Link to={`/admin/buggies/${buggy.id}`}>{buggy.brand} - {buggy.name}</Link>
+                <div className={s.code}>{buggy.code}</div>
+            </td>
+            <td>{buggy.zone}</td>
+            <td>{detail}</td>
+            <td>
+                <div className={s.actions}>{children}</div>
+            </td>
+            {extra && (
+                <td className={s.outside}>
+                    <div className={s.actions}>{extra}</div>
+                </td>
+            )}
+        </tr>
+    );
+}
+
+/** Opens the printable passport without going through the buggy detail. */
+function PassportButton({buggy}: { buggy: Buggy }) {
+    const navigate = useNavigate();
+    return (
+        <button className={`btnSmall ${s.off} ${s.passport}`} type="button"
+                onClick={() => navigate(`/admin/buggies/${buggy.id}/paspoort`)}>
+            Paspoort
         </button>
-        <button
-          className={`btnSmall ${s.off}`}
-          disabled={busy}
-          onClick={() => void act(() => inspectBuggy(buggy.id, { needsRepair, needsCleaning, proposeScrap: true }))}
-        >
-          Voorstellen om af te schrijven
-        </button>
-      </div>
-    </BuggyRow>
-  );
+    );
+}
+
+const Done = () => <span className={s.done} aria-label="gedaan"> ✓</span>;
+
+/** Repair and cleaning start ticked (todo); untick what isn't needed. */
+function Inspection({buggy, busy, act, askScrap}: {
+    buggy: Buggy;
+    busy: boolean;
+    act: Act;
+    askScrap: (proposal: ScrapProposal) => void;
+}) {
+    const [needsRepair, setNeedsRepair] = useState(buggy.needsRepair);
+    const [needsCleaning, setNeedsCleaning] = useState(buggy.needsCleaning);
+    const result = needsRepair || needsCleaning ? "naar onderhoud" : "terug beschikbaar";
+
+    return (
+        <BuggyTableRow buggy={buggy} extra={
+            <PassportButton buggy={buggy}/>
+        } detail={
+            <fieldset className={s.checks}>
+                <legend className={s.visuallyHidden}>Todo</legend>
+                <label>
+                    <input type="checkbox" checked={needsRepair}
+                           onChange={(e) => setNeedsRepair(e.target.checked)}/> Herstellen
+                </label>
+                <label>
+                    <input type="checkbox" checked={needsCleaning}
+                           onChange={(e) => setNeedsCleaning(e.target.checked)}/> Kuisen
+                </label>
+            </fieldset>
+        }>
+                <button className="btnSmall" disabled={busy}
+                        onClick={() => void act(() => inspectBuggy(buggy.id, {needsRepair, needsCleaning}))}>
+                    Nagekeken: {result}
+                </button>
+                <button
+                    className={`btnSmall ${s.off}`}
+                    disabled={busy}
+                    onClick={() => askScrap({
+                        buggy,
+                        propose: (scrapReason) => inspectBuggy(buggy.id, {
+                            needsRepair,
+                            needsCleaning,
+                            proposeScrap: true,
+                            scrapReason,
+                        }),
+                    })}
+                >
+                    Buiten gebruik stellen
+                </button>
+        </BuggyTableRow>
+    );
 }

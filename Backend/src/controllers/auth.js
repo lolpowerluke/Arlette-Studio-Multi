@@ -41,7 +41,7 @@ async function findUser(body) {
     return user;
   }
 
-  throw ApiError.validation({ role: 'Rol moet admin, technieker of vrijwilliger zijn' });
+  throw ApiError.validation({ role: 'Rol moet admin, medewerker of vrijwilliger zijn' });
 }
 
 export async function login(req, res) {

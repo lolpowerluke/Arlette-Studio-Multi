@@ -15,9 +15,9 @@
   white-space: nowrap;
 }
 
-/* unselected tab / secondary action: inverted .btnSmall (same as the dashboard filters) */
+/* unselected tab / secondary action: no background */
 .off {
-  background-color: var(--button-txt);
+  background-color: transparent;
   color: var(--button-bg);
 }
 
@@ -85,49 +85,145 @@
   font-weight: 700;
 }
 
+/* Actie next to an extra column: shrinks to its buttons, so the header line ends there */
+.table .fit {
+  width: 1%;
+}
+
+/* last column after Actie (Paspoort): no header line, centered next to the row;
+   the row dividers still run under it, across the full width */
+.table .outside {
+  width: 1%;  /* only as wide as the button */
+  padding-left: 1.5rem;
+  vertical-align: middle;
+}
+
+.table th.outside {
+  border-bottom: none;
+}
+
+/* Paspoort: a sheet of paper with a folded corner, as tall as two stacked buttons */
+.actions .passport {
+  --fold: 0.9rem;
+  position: relative;
+  width: auto;
+  height: 4.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 3px;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+
+/* the folded-over flap: same corner as the clip-path, measured from the outer (border) edge */
+.passport::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(to bottom left, transparent 50%, var(--button-bg) 50%);
+}
+
+/* buttons stacked, all as wide as the widest */
+
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.5rem;
 }
 
-.list {
+/* Todo: one item per line */
+.checks,
+.todo {
   display: flex;
   flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--divider);
-}
-
-.name {
-  color: inherit;
-  font-weight: 600;
-}
-
-.checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   border: 0;
+  list-style: none;
+}
 
-  legend {
-    margin-bottom: 0.25rem;
-    font-weight: 600;
-  }
+.checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
 
-  label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+/* same box as the catalogue filters (SidebarFilter .box), with a checkmark when ticked */
+.checks input[type="checkbox"] {
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 2px solid var(--filter-checkbox-border);
+  border-radius: 3px;
+  background-color: var(--filter-checkbox-bg);
+  cursor: pointer;
+  appearance: none;
+}
+
+.checks input[type="checkbox"]:checked {
+  background-color: var(--filter-checkbox-checked);
+}
+
+.checks input[type="checkbox"]:checked::before {
+  content: "";
+  width: 0.25rem;
+  height: 0.5rem;
+  border: solid var(--filter-checkbox-bg);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.checks input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.done {
+  /* the theme's teal darkened toward the text colour: about 5:1 on the cream card (teal alone is ~1.6:1) */
+  color: color-mix(in srgb, var(--accent-greenblue) 35%, var(--txt-dark));
+  font-weight: 700;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "Buiten gebruik stellen" popup */
+.reasonForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  textarea {
+    width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+    resize: vertical;
   }
+}
+
+/* error inside the scrap popup */
+.modalError {
+  margin: 0;
+  color: var(--accent-pink);
+  font-weight: 700;
+}
+
+/* why a buggy is proposed for scrapping, in place of its status */
+.reason {
+  font-style: italic;
+  white-space: pre-line;
 }

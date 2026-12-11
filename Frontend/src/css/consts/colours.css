@@ -128,6 +128,8 @@
     --status-in_reparatie-txt: var(--txt-dark);
     --status-beschikbaar-bg: var(--accent-pink);
     --status-beschikbaar-txt: var(--white);
+    --status-gereserveerd-bg: var(--bg-raised);
+    --status-gereserveerd-txt: var(--accent-pink);
     --status-uitgeleend-bg: var(--bg-raised);
     --status-uitgeleend-txt: var(--txt-dark);
 

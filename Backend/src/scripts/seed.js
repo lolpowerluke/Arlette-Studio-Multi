@@ -114,6 +114,13 @@ await db.transaction(async () => {
     INSERT INTO users (role, first_name, last_name, email, password_hash)
     VALUES ('technieker', 'Jens', 'Technieker', 'technieker@example.com', ?)
   `, passwordHash);
+  // Development only: quick technieker login tech / tech (the login form accepts it as e-mail in dev)
+  if (env.server.environment === 'development') {
+    await db.run(`
+      INSERT INTO users (role, first_name, last_name, email, password_hash)
+      VALUES ('technieker', 'Tech', 'Dev', 'tech', ?)
+    `, await bcrypt.hash('tech', 12));
+  }
 
   const babytheekIds = [];
   for (const b of babytheken) {

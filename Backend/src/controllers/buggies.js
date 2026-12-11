@@ -149,7 +149,9 @@ async function withAllowedPrice(req, buggy) {
 // Only beschikbaar, te herstellen and in reparatie are set by hand; the other statuses come from
 // rentals (gereserveerd, uitgeleend), the inspection (te inspecteren) and scrapping.
 const MANUAL_STATUS_ERROR = 'Status moet beschikbaar, te herstellen of in reparatie zijn';
-const FLOW_STATUS_ERROR = 'Deze buggy zit in de verhuur, inspectie of afschrijving: verander de status in de werkplaats';
+const FLOW_STATUS_ERROR = 'Deze buggy zit in de verhuur, inspectie of is buiten gebruik: verander de status in de werkplaats';
+
+const NOTHING_DONE = { repairDone: false, cleaningDone: false };
 
 function checkManualStatus(next, current) {
   if (next === current) return;
@@ -162,11 +164,11 @@ function checkManualStatus(next, current) {
 // Returns the rentals that were finished, so the caller can mail their babytheek after the commit.
 async function applyManualStatus(buggy, status) {
   if (status === LENDABLE_STATUS) {
-    await Buggies.setBuggyState(buggy.id, { status, needsRepair: false, needsCleaning: false });
+    await Buggies.setBuggyState(buggy.id, { status, needsRepair: false, needsCleaning: false, ...NOTHING_DONE });
     return finishReturnedRental(buggy.id);
   } else {
     const nothingToDo = !buggy.needsRepair && !buggy.needsCleaning;
-    await Buggies.setBuggyState(buggy.id, { status, ...(nothingToDo && { needsRepair: true }) });
+    await Buggies.setBuggyState(buggy.id, { status, ...(nothingToDo && { needsRepair: true, ...NOTHING_DONE }) });
     return [];
   }
 }
@@ -207,6 +209,11 @@ export async function setStatus(req, res) {
 
 const isBool = (v) => typeof v === 'boolean';
 
+const SCRAP_REASON_MAX = 500;
+const scrapReasonError = (v) =>
+  (!isNonEmptyString(v) && 'Geef een reden om buiten gebruik te stellen')
+  || (v.trim().length > SCRAP_REASON_MAX && `Maximaal ${SCRAP_REASON_MAX} tekens`);
+
 async function inStatus(req, statuses, message) {
   const buggy = await getVisibleBuggy(req);
   if (!statuses.includes(buggy.status)) throw new ApiError('CONFLICT', message);
@@ -222,15 +229,19 @@ export async function inspect(req, res) {
     needsRepair: (v) => !isBool(v) && 'Kies of de buggy hersteld moet worden',
     needsCleaning: (v) => !isBool(v) && 'Kies of de buggy gekuist moet worden',
     proposeScrap: (v) => !(v === undefined || isBool(v)) && 'Ongeldige keuze',
+    scrapReason: (v, body) => body?.proposeScrap === true && scrapReasonError(v),
   });
   const buggy = await inStatus(req, ['te_inspecteren'], 'Deze buggy wacht niet op een inspectie');
   const { needsRepair, needsCleaning, proposeScrap } = req.body;
 
   const released = await db.transaction(async () => {
     if (proposeScrap) {
-      await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven', needsRepair, needsCleaning });
+      const scrapReason = req.body.scrapReason.trim();
+      await Buggies.setBuggyState(buggy.id, {
+        status: 'af_te_schrijven', needsRepair, needsCleaning, ...NOTHING_DONE, scrapReason,
+      });
     } else if (needsRepair || needsCleaning) {
-      await Buggies.setBuggyState(buggy.id, { status: 'te_herstellen', needsRepair, needsCleaning });
+      await Buggies.setBuggyState(buggy.id, { status: 'te_herstellen', needsRepair, needsCleaning, ...NOTHING_DONE });
     } else {
       return applyManualStatus(buggy, LENDABLE_STATUS);
     }
@@ -252,7 +263,11 @@ export async function maintenance(req, res) {
 
   const released = await db.transaction(async () => {
     if (!needsRepair && !needsCleaning) return applyManualStatus(buggy, LENDABLE_STATUS);
-    await Buggies.setBuggyState(buggy.id, { needsRepair, needsCleaning });
+    await Buggies.setBuggyState(buggy.id, {
+      needsRepair, needsCleaning,
+      repairDone: buggy.repairDone || (buggy.needsRepair && !needsRepair),
+      cleaningDone: buggy.cleaningDone || (buggy.needsCleaning && !needsCleaning),
+    });
     return [];
   });
   await mailReleased(released);
@@ -261,16 +276,20 @@ export async function maintenance(req, res) {
 
 /** Technieker or admin: this buggy isn't worth repairing. Only an admin scraps it. */
 export async function proposeScrap(req, res) {
+  await validate(req.body, { scrapReason: scrapReasonError });
   const buggy = await inStatus(req, ['te_inspecteren', 'te_herstellen', 'in_reparatie'],
-    'Alleen een buggy in inspectie of onderhoud kan voorgesteld worden om af te schrijven');
-  await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven' });
+    'Alleen een buggy in inspectie of onderhoud kan buiten gebruik gesteld worden');
+  await Buggies.setBuggyState(buggy.id, { status: 'af_te_schrijven', scrapReason: req.body.scrapReason.trim() });
   res.json(await Buggies.findBuggy(buggy.id));
 }
 
 /** Admin: keep the buggy after all, it goes back to the repair list. */
 export async function rejectScrap(req, res) {
-  const buggy = await inStatus(req, ['af_te_schrijven'], 'Deze buggy is niet voorgesteld om af te schrijven');
-  await applyManualStatus(buggy, 'te_herstellen');
+  const buggy = await inStatus(req, ['af_te_schrijven'], 'Deze buggy is niet buiten gebruik gesteld');
+  await db.transaction(async () => {
+    await Buggies.setBuggyState(buggy.id, { scrapReason: null });
+    await applyManualStatus(buggy, 'te_herstellen');
+  });
   res.json(await Buggies.findBuggy(buggy.id));
 }
 
@@ -292,7 +311,7 @@ export async function scrap(req, res) {
 export async function unscrap(req, res) {
   const buggy = await inStatus(req, ['afgeschreven'], 'Deze buggy is niet afgeschreven');
   await db.transaction(async () => {
-    await Buggies.setBuggyState(buggy.id, { scrappedAt: null });
+    await Buggies.setBuggyState(buggy.id, { scrappedAt: null, scrapReason: null });
     await applyManualStatus(buggy, 'te_herstellen');
   });
   res.json(await Buggies.findBuggy(buggy.id));

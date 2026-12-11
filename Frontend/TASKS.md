@@ -87,6 +87,8 @@ interface Buggy {
   isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
   needsRepair: boolean;       // werkplaats: repair still to do
   needsCleaning: boolean;     // werkplaats: cleaning still to do
+  repairDone: boolean;        // werkplaats: repair done in onderhoud (false if never needed)
+  cleaningDone: boolean;      // werkplaats: cleaning done in onderhoud (false if never needed)
   scrappedAt: string | null;  // ISO time an admin scrapped it; deleted 3 days later
   createdAt: string;
 }
@@ -229,10 +231,10 @@ interface Order {
 | POST | `/api/orders` | vrijwilliger/admin | `OrderRequest` | `201` `Order`; every buggy becomes `gereserveerd`. Item errors are keyed `fields["items.<i>.<field>"]` (e.g. `items.0.startDate`); `fields.items` when the list is empty |
 | GET | `/api/rentals` | admin, technieker | – query `status` (comma separated `RentalStatus`; default: gereserveerd, klaar, opgehaald, terug) | `StaffRental[]` (soonest start first) |
 | PATCH | `/api/rentals/:id/status` | admin, technieker | `{ status }`: next step only (gereserveerd → klaar → opgehaald → terug); `geannuleerd` admin only, before pickup | `StaffRental`. 409 for any other step. opgehaald → buggy uitgeleend; terug → buggy te_inspecteren with repair + cleaning to do; geannuleerd → buggy beschikbaar |
-| POST | `/api/buggies/:id/inspection` | admin, technieker | `{ needsRepair, needsCleaning, proposeScrap? }` | `Buggy`: nothing → beschikbaar (rental afgerond); else te_herstellen; proposeScrap → af_te_schrijven. 409 unless te_inspecteren |
+| POST | `/api/buggies/:id/inspection` | admin, technieker | `{ needsRepair, needsCleaning, proposeScrap?, scrapReason? }` | `Buggy`: nothing → beschikbaar (rental afgerond); else te_herstellen; proposeScrap → af_te_schrijven (scrapReason required, max 500). 409 unless te_inspecteren |
 | PATCH | `/api/buggies/:id/maintenance` | admin, technieker | `{ repaired?: true, cleaned?: true }` | `Buggy`; both done → beschikbaar (rental afgerond). 409 unless te_herstellen/in_reparatie |
-| POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | – | `Buggy` (af_te_schrijven), from te_inspecteren/te_herstellen/in_reparatie |
-| DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen) |
+| POST | `/api/buggies/:id/scrap-proposal` | admin, technieker | `{ scrapReason }` (required, max 500) | `Buggy` (af_te_schrijven, `scrapReason` set), from te_inspecteren/te_herstellen/in_reparatie |
+| DELETE | `/api/buggies/:id/scrap-proposal` | admin | – | `Buggy` (back to te_herstellen, `scrapReason` cleared) |
 | POST | `/api/buggies/:id/scrap` | admin | – | `Buggy` (afgeschreven, `scrappedAt` set). 409 if gereserveerd/uitgeleend. Deleted 3 days later by a daily job, with its rentals |
 | DELETE | `/api/buggies/:id/scrap` | admin | – | `Buggy` (undo, back to te_herstellen) |
 | GET | `/api/volunteers` | admin | – | `Volunteer[]` |
@@ -329,13 +331,13 @@ Ask the designer which AdminDashboard variant is final. The "Kiara changes" one 
 | Route | Screen | Figma | API |
 |---|---|---|---|
 | `/login` | Login, "Medewerker" tab (admin and technieker, email + wachtwoord) / "Vrijwilliger" tab (code) | 208:14908 | `POST /api/login` |
-| `/admin` | Dashboard: "Welkom, {firstName}", card Werkplaats (what is waiting), Accounts per role (admin) or Buggy's + Catalogusgegevens (technieker), status tiles | 328:13287 (+ 328:14333/14347/14348), alt 208:15041 | `GET /api/dashboard` |
+| `/admin` | Dashboard: "Welkom, {firstName}", card Werkplaats (what is waiting), Accounts per role (admin) or Buggy's (technieker), status tiles | 328:13287 (+ 328:14333/14347/14348), alt 208:15041 | `GET /api/dashboard` |
 | `/admin/website` | Overzicht Website: Buffer periode, Minimum prijs, Kleuren (7 colours), Merken (brand list) | 331:14812 (Merken: no frame) | `GET/PUT /api/settings`, `GET/PUT /api/theme`, `/api/brands` |
 | `/admin/buggies` | Overzicht Buggy's: BuggyCardAdm grid, Admin Panel (filters + Globale Instellingen: buffer days), "Nieuwe buggy toevoegen" | 208:15202 | `GET /api/buggies`, `PUT /api/settings` |
 | `/admin/buggies/nieuw` | Add Buggy: Intake ID, Naam, Type, Merk (managed dropdown), Model, Kleur, Type zitje, Gewicht (15/22), Beschikbaarheid, Zone, Max. Huurtijd, Prijs per dag, features, Past met, Omschrijving, album | 208:14831 (no img) / 239:17473 (img) | `POST /api/buggies` then `POST /api/buggies/:id/images` |
 | `/admin/buggies/:id` | EditBuggy: same form prefilled + "Buggy ID", "Paspoort Openen" | 208:14955 / 225:16779 | `GET`/`PUT`/`DELETE /api/buggies/:id`, images |
 | `/admin/buggies/:id/paspoort` | Buggy paspoort: inspection sheet for the buggy's type (A4), "Printen" button prints only the sheet | – (client sheets, December 2026) | `GET /api/buggies/:id` |
-| `/admin/werkplaats` | Werkplaats (admin, technieker): tabs Klaarzetten, Klaar om op te halen, Uitgeleend, Te inspecteren, Onderhoud, Af te schrijven, Afgeschreven (admin) | – (no Figma frame) | `/api/rentals`, `/api/buggies/:id/inspection`, `/maintenance`, `/scrap-proposal`, `/scrap` |
+| `/admin/werkplaats` | Werkplaats (admin, technieker): tabs Reservaties, Klaar om op te halen, Uitgeleend, Inspectie, Onderhoud, Buiten gebruik, Afgeschreven (admin) | – (no Figma frame) | `/api/rentals`, `/api/buggies/:id/inspection`, `/maintenance`, `/scrap-proposal`, `/scrap` |
 | `/admin/vrijwilligers` | Overzicht Accounts (admin only: the list holds login codes): Vrijwilligers, Admins, Techniekers | 208:15091 | `GET /api/volunteers`, `DELETE /api/volunteers/:id`, `GET /api/admins` |
 | `/admin/vrijwilligers/nieuw` | Account aanmaken (dialog over the overview; Admin/Vrijwilliger switch, the Admin form has no Figma frame yet) | 208:15108 | `POST /api/volunteers` (+ `/photo`), `POST /api/admins` |
 | `/admin/vrijwilligers/:id` | Account aanpassen (filled dialog) | 208:15153 | `PUT /api/volunteers/:id` (+ `/photo`) |
@@ -425,7 +427,7 @@ Only the product page (as a volunteer) has been checked in the browser. The admi
 - [x] Type manager and brand `short`: "Overzicht Website" has "Merken" (name + afkorting) and "Types" (name, prefix shown), both on the shared `pages/AdminWebsite/NamedListManager`. BuggyForm takes its types from `GET /api/buggy-types`. `renameBrand` was renamed to `updateBrand(id, name, short?)`.
 - [x] "Kenmerken" on Overzicht Website (`pages/AdminWebsite/FeatureManager`): add, rename and delete categories and features (label + uitleg). BuggyForm "Kenmerken Buggy" checkboxes are back, grouped by category, from `GET /api/features`. The product page's "Kenmerken Buggy" stays hidden until the design is confirmed.
 - [x] ImageAlbum's upload button: `aria-label="Afbeelding toevoegen"`, icon `alt=""`.
-- [x] BrandManager loading + empty state; CatalogData empty states.
+- [x] BrandManager loading + empty state. (CatalogData, the technieker's read-only page, was removed.)
 - [x] `includeLent` removed from `api/buggies.ts`, `lib/filters.ts` and the commented FilterPanel toggle (backend ignored it).
 
 **Tests**

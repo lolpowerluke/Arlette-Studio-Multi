@@ -28,12 +28,12 @@ const FILTERS: { value: RoleFilter; label: string }[] = [
   { value: "alle", label: "Alle" },
   { value: "vrijwilliger", label: "Vrijwilligers" },
   { value: "admin", label: "Admins" },
-  { value: "technieker", label: "Techniekers" },
+  { value: "technieker", label: "Medewerkers" },
 ];
 
 const STAFF_SECTIONS: { role: StaffRole; title: string; empty: string }[] = [
   { role: "admin", title: "Admins", empty: "Nog geen admins." },
-  { role: "technieker", title: "Techniekers", empty: "Nog geen techniekers." },
+  { role: "technieker", title: "Medewerkers", empty: "Nog geen medewerkers." },
 ];
 
 /**

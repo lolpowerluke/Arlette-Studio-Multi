@@ -24,11 +24,13 @@ export async function list(req, res) {
   res.json((await Rentals.listRentals(statuses)).map((row) => serializeStaffRental(row, req.user.role)));
 }
 
+const NOTHING_DONE = { repairDone: false, cleaningDone: false };
+
 // What the buggy becomes when its rental reaches a status
 const BUGGY_EFFECT = {
   opgehaald: { status: 'uitgeleend' },
   // Back from the family: inspect it; repair and cleaning count as not done until the inspection says otherwise
-  terug: { status: 'te_inspecteren', needsRepair: true, needsCleaning: true },
+  terug: { status: 'te_inspecteren', needsRepair: true, needsCleaning: true, ...NOTHING_DONE },
   geannuleerd: { status: 'beschikbaar' },
 };
 

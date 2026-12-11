@@ -53,11 +53,14 @@ export interface Buggy {
   isNew: boolean;             // "Nieuw!" badge, otherwise "Pre-Loved"
   needsRepair: boolean;       // werkplaats: repair still to do
   needsCleaning: boolean;     // werkplaats: cleaning still to do
+  repairDone: boolean;        // werkplaats: repair done in onderhoud (false if never needed)
+  cleaningDone: boolean;      // werkplaats: cleaning done in onderhoud (false if never needed)
   scrappedAt: string | null;  // ISO time an admin scrapped it
+  scrapReason: string | null; // why it was proposed for scrapping
   createdAt: string;
 }
 
-export type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt" | "needsRepair" | "needsCleaning" | "scrappedAt">;
+export type BuggyInput = Omit<Buggy, "id" | "code" | "images" | "createdAt" | "needsRepair" | "needsCleaning" | "repairDone" | "cleaningDone" | "scrappedAt" | "scrapReason">;
 
 export interface Brand {
   id: number;
@@ -181,6 +184,7 @@ export interface InspectionInput {
   needsRepair: boolean;
   needsCleaning: boolean;
   proposeScrap?: boolean;
+  scrapReason?: string;       // required with proposeScrap
 }
 
 export interface MatchResult {

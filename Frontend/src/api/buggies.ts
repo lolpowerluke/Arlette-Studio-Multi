@@ -86,8 +86,8 @@ export function finishMaintenance(id: number, done: { repaired?: true; cleaned?:
 }
 
 /** Technieker or admin: propose scrapping; only an admin scraps. */
-export function proposeScrap(id: number): Promise<Buggy> {
-  return api<Buggy>(`/api/buggies/${id}/scrap-proposal`, { method: "POST" });
+export function proposeScrap(id: number, scrapReason: string): Promise<Buggy> {
+  return api<Buggy>(`/api/buggies/${id}/scrap-proposal`, { method: "POST", json: { scrapReason } });
 }
 
 /** Admin: keep the buggy after all (back to te_herstellen). */

@@ -17,7 +17,7 @@ function checkPassword(v) {
 // Creates an email + password account: an admin (default) or a technieker
 export async function create(req, res) {
   await validate(req.body, {
-    role: (v) => !(v === undefined || STAFF_ROLES.includes(v)) && 'Rol moet admin of technieker zijn',
+    role: (v) => !(v === undefined || STAFF_ROLES.includes(v)) && 'Rol moet admin of medewerker zijn',
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
     email: (v) => !isEmail(v?.trim?.()) && 'Geldig e-mailadres is verplicht',
@@ -61,7 +61,7 @@ async function findStaffOrFail(rawId) {
 export async function update(req, res) {
   const current = await findStaffOrFail(req.params.id);
   await validate(req.body, {
-    role: (v) => !STAFF_ROLES.includes(v) && 'Rol moet admin of technieker zijn',
+    role: (v) => !STAFF_ROLES.includes(v) && 'Rol moet admin of medewerker zijn',
     firstName: (v) => !isNonEmptyString(v) && 'Naam is verplicht',
     lastName: (v) => !isNonEmptyString(v) && 'Achternaam is verplicht',
     email: (v) => !isEmail(v?.trim?.()) && 'Geldig e-mailadres is verplicht',

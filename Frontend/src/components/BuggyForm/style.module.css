@@ -305,3 +305,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Buggy aangemaakt" popup: edit the new buggy or go to the list */
+.createdActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+
+  :global(.btn) {
+    width: auto;
+    min-width: 160px;
+  }
+}

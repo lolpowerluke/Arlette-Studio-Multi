@@ -47,22 +47,6 @@
   }
 }
 
-.cardTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.badge {
-  padding: 3px 10px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 .buttons {
   display: flex;
   flex-wrap: wrap;
@@ -141,8 +125,10 @@
   font-weight: 500;
 }
 
-button.tile {
+button.tile,
+a.tile {
   cursor: pointer;
+  text-decoration: none;
 
   &:hover,
   &:focus-visible {
@@ -252,6 +238,12 @@ button.tile {
 .beschikbaar {
   background-color: var(--status-beschikbaar-bg);
   color: var(--status-beschikbaar-txt);
+}
+
+.gereserveerd {
+  background-color: var(--status-gereserveerd-bg);
+  color: var(--status-gereserveerd-txt);
+  border: 2px solid var(--status-gereserveerd-txt);
 }
 
 .uitgeleend {

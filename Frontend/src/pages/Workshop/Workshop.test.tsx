@@ -1,0 +1,100 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import type { Buggy, BuggyStatus, StaffRental } from "@/api/types";
+import Workshop from "./index";
+
+// Smoke test: every tab renders as the same table, without intake ids or phone links
+
+const buggy = (over: Partial<Buggy>): Buggy => ({
+  id: 1, code: "PLBUG001", intakeId: "IN-77", name: "Belino Prima", type: "plooibuggy",
+  brand: "Belino", model: "", color: null, seatType: null, status: "beschikbaar",
+  zone: "1A", maxWeightKg: 15, maxRentalMonths: 12, features: [], compatibleWith: [],
+  pricePerDay: 100, description: "", images: [], isNew: false, needsRepair: false, needsCleaning: false,
+  repairDone: false, cleaningDone: false, scrappedAt: null, scrapReason: null, createdAt: "", ...over,
+});
+
+const data = {
+  buggies: [
+    buggy({ id: 1, status: "te_inspecteren", needsRepair: true, needsCleaning: true }),
+    buggy({ id: 2, status: "te_herstellen", needsRepair: false, needsCleaning: true, repairDone: true }),
+    buggy({ id: 3, status: "af_te_schrijven", scrapReason: "Frame gebroken" }),
+  ],
+  rentals: [{
+    id: 9, status: "gereserveerd", contactName: "Gezin Peeters", phone: "0470 12 34 56", email: "a@b.be",
+    startDate: "2026-12-01", endDate: "2026-12-31",
+    buggy: { id: 1, name: "Belino Prima", code: "PLBUG001", intakeId: "IN-77", zone: "1A" },
+  }] as unknown as StaffRental[],
+};
+
+const auth = vi.hoisted(() => ({ role: "admin" }));
+vi.mock("@/context/AuthContext", () => ({ useAuth: () => ({ user: { role: auth.role } }) }));
+// The api returns data right away (no promise), so the useApi stub can hand it over during the render
+const asked = vi.hoisted(() => ({ statuses: [] as string[] }));
+vi.mock("@/api", async (original) => ({
+  ...(await original<typeof import("@/api")>()),
+  getStaffRentals: () => data.rentals,
+  getBuggies: ({ status }: { status: BuggyStatus[] }) => {
+    asked.statuses = status;
+    return data.buggies.filter((b) => status.includes(b.status));
+  },
+}));
+vi.mock("@/hooks/useApi", () => ({
+  useApi: (fetcher: () => unknown) => ({ data: fetcher(), error: null, errorKind: null, loading: false, retry: () => {} }),
+}));
+
+const render = (tab: string) =>
+  renderToStaticMarkup(<MemoryRouter initialEntries={[`/admin/werkplaats?tab=${tab}`]}><Workshop /></MemoryRouter>);
+
+describe("Workshop", () => {
+  it.each(["reservaties", "inspectie", "onderhoud", "buitengebruik"])("%s renders a table without intake ids", (tab) => {
+    const html = render(tab);
+    expect(html).toContain("<table");
+    expect(html).not.toContain("IN-77");
+  });
+
+  it("phone is plain text, not a link", () => {
+    const html = render("reservaties");
+    expect(html).toContain("0470 12 34 56");
+    expect(html).not.toContain("tel:");
+  });
+
+  it("a technieker has onderhoud, but no afgeschreven tab or buggies", () => {
+    auth.role = "technieker";
+    try {
+      expect(render("onderhoud")).toContain(">Onderhoud");
+      expect(asked.statuses).toContain("te_herstellen");
+      expect(asked.statuses).not.toContain("afgeschreven");
+    } finally {
+      auth.role = "admin";
+    }
+  });
+
+  it("onderhoud has one button to finish everything", () => {
+    data.buggies.push(buggy({ id: 4, status: "in_reparatie", needsRepair: true, needsCleaning: true }));
+    try {
+      expect(render("onderhoud")).toContain("Alles gedaan");
+    } finally {
+      data.buggies.pop();
+    }
+  });
+
+  it("onderhoud ticks off what is done, and leaves out what was never needed", () => {
+    expect(render("onderhoud")).toMatch(/Herstellen<span[^>]*aria-label="gedaan"/);
+    data.buggies[1].repairDone = false;
+    try {
+      expect(render("onderhoud")).not.toContain("Herstellen");
+    } finally {
+      data.buggies[1].repairDone = true;
+    }
+  });
+
+  it.each(["inspectie", "onderhoud"])("%s has the passport in its own last column", (tab) => {
+    expect(render(tab)).toMatch(/<td class="[^"]*"><div[^>]*><button[^>]*>Paspoort<\/button><\/div><\/td><\/tr>/);
+  });
+
+
+  it("buiten gebruik shows the reason", () => {
+    expect(render("buitengebruik")).toContain("Frame gebroken");
+  });
+});

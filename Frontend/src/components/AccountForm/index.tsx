@@ -12,7 +12,7 @@ import s from "./style.module.css";
 
 const OVERVIEW = "/admin/vrijwilligers";
 
-const ROLE_LABELS: Record<Role, string> = { admin: "Admin", technieker: "Technieker", vrijwilliger: "Vrijwilliger" };
+const ROLE_LABELS: Record<Role, string> = { admin: "Admin", technieker: "Medewerker", vrijwilliger: "Vrijwilliger" };
 
 interface Props {
   /** The volunteer being edited. Omit both to create an account. */
@@ -98,7 +98,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
     const created = await createAdmin({ role: role === "technieker" ? "technieker" : "admin", firstName, lastName, email, password });
     setPassword("");
     onSaved();
-    setDone({ message: `${created.firstName} kan nu inloggen als ${role} met ${email.trim()}.` });
+    setDone({ message: `${created.firstName} kan nu inloggen als ${ROLE_LABELS[role].toLowerCase()} met ${email.trim()}.` });
   };
 
   const editStaff = async (account: StaffAccount): Promise<void> => {

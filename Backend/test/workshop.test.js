@@ -111,11 +111,20 @@ describe('inspection and maintenance', () => {
     await tech.patch(`/api/buggies/${buggy.id}/status`).send({ status: 'in_reparatie' });
     const repaired = await tech.patch(`/api/buggies/${buggy.id}/maintenance`).send({ repaired: true });
     assert.deepEqual([repaired.body.status, repaired.body.needsRepair, repaired.body.needsCleaning], ['in_reparatie', false, true]);
+    assert.deepEqual([repaired.body.repairDone, repaired.body.cleaningDone], [true, false]);
+
     assert.equal(await rentalStatus(rentalId), 'terug');
 
     const cleaned = await tech.patch(`/api/buggies/${buggy.id}/maintenance`).send({ cleaned: true });
     assert.equal(cleaned.body.status, 'beschikbaar');
     assert.equal(await rentalStatus(rentalId), 'afgerond');
+  });
+
+  test('a task that was never needed is not done', async () => {
+    const { buggy } = await returned();
+    await tech.post(`/api/buggies/${buggy.id}/inspection`).send({ needsRepair: false, needsCleaning: true });
+    const fresh = await admin.get(`/api/buggies/${buggy.id}`);
+    assert.deepEqual([fresh.body.needsRepair, fresh.body.repairDone], [false, false]);
   });
 
   test('flow statuses cannot be set by hand', async () => {
@@ -129,15 +138,18 @@ describe('scrapping', () => {
   test('a technieker proposes, only an admin scraps or rejects', async () => {
     const { buggy, rentalId } = await returned();
     const proposed = await tech.post(`/api/buggies/${buggy.id}/inspection`)
-      .send({ needsRepair: true, needsCleaning: false, proposeScrap: true });
+      .send({ needsRepair: true, needsCleaning: false, proposeScrap: true, scrapReason: 'Frame gebroken' });
     assert.equal(proposed.body.status, 'af_te_schrijven');
+    assert.equal(proposed.body.scrapReason, 'Frame gebroken');
 
     assert.equal((await tech.post(`/api/buggies/${buggy.id}/scrap`)).status, 403);
     assert.equal((await tech.delete(`/api/buggies/${buggy.id}/scrap-proposal`)).status, 403);
 
     const rejected = await admin.delete(`/api/buggies/${buggy.id}/scrap-proposal`);
-    assert.equal(rejected.body.status, 'te_herstellen');
-    assert.equal((await tech.post(`/api/buggies/${buggy.id}/scrap-proposal`)).body.status, 'af_te_schrijven');
+    assert.deepEqual([rejected.body.status, rejected.body.scrapReason], ['te_herstellen', null]);
+    assert.equal((await tech.post(`/api/buggies/${buggy.id}/scrap-proposal`)).status, 400, 'reason required');
+    const reproposed = await tech.post(`/api/buggies/${buggy.id}/scrap-proposal`).send({ scrapReason: '  Wiel kapot  ' });
+    assert.deepEqual([reproposed.body.status, reproposed.body.scrapReason], ['af_te_schrijven', 'Wiel kapot']);
 
     const scrapped = await admin.post(`/api/buggies/${buggy.id}/scrap`);
     assert.equal(scrapped.body.status, 'afgeschreven');
@@ -150,6 +162,14 @@ describe('scrapping', () => {
 
     const undone = await admin.delete(`/api/buggies/${buggy.id}/scrap`);
     assert.deepEqual([undone.body.status, undone.body.scrappedAt], ['te_herstellen', null]);
+  });
+
+  test('proposing from the inspection needs a reason', async () => {
+    const { buggy } = await returned();
+    const res = await tech.post(`/api/buggies/${buggy.id}/inspection`)
+      .send({ needsRepair: true, needsCleaning: false, proposeScrap: true, scrapReason: ' ' });
+    assert.equal(res.status, 400);
+    assert.deepEqual(Object.keys(res.body.error.fields), ['scrapReason']);
   });
 
   test('a reserved buggy cannot be scrapped', async () => {
