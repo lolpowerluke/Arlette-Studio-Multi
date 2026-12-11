@@ -80,6 +80,7 @@
     --input-border-accent: var(--accent-pink);
     /* account, rental & search fields */
     --input-checkbox: var(--accent-pink);
+    --input-checkbox-bg: var(--cream);
     /* native checkbox accent-color */
     --colour-picker-border: var(--txt-dark);
 
