@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { assetUrl } from "@/api/client";
 import {
@@ -29,6 +29,7 @@ import FormField from "@/components/FormField";
 import { PhotoPlaceholder } from "@/components/Icons";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
+import { useImagePicker } from "@/hooks/useImagePicker";
 import { useAuth } from "@/context/AuthContext";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { matchesBuggyText } from "@/lib/search";
@@ -115,7 +116,6 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
   const [saved, setSaved] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [compatibleQuery, setCompatibleQuery] = useState("");
-  const fileInput = useRef<HTMLInputElement>(null);
 
   // A new buggy starts at the global minimum price, once the settings are in.
   const minimumPrice = settings?.minimumPrice ?? 0;
@@ -224,6 +224,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
       setGeneralError(errorMessage(err));
     }
   };
+  const picker = useImagePicker((file) => void uploadImage(file));
 
   const removeImage = async (index: number): Promise<void> => {
     if (!buggy) return;
@@ -289,7 +290,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                       disabled={!buggy}
                       title={buggy ? "Afbeelding toevoegen" : "Sla de buggy eerst op"}
                       aria-label="Afbeelding toevoegen"
-                      onClick={() => fileInput.current?.click()}
+                      onClick={() => picker.open()}
                     >
                       +
                     </button>
@@ -297,17 +298,7 @@ export default function BuggyForm({ mode, buggy, allBuggies = [], onSaved }: Pro
                 }
                 return <div key={i} className={`${s.slot} ${s.empty}`} aria-hidden="true" />;
               })}
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void uploadImage(file);
-                  e.target.value = "";
-                }}
-              />
+              {picker.input}
             </div>
             {/*<fieldset className={s.section}>*/}
             {/*  <legend>Max. Huurtijd</legend>*/}

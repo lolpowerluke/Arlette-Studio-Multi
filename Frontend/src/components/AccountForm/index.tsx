@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   createAdmin,
@@ -15,6 +15,7 @@ import { EditIcon } from "@/components/Icons";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/components/Modal";
 import { useApi } from "@/hooks/useApi";
+import { useImagePicker } from "@/hooks/useImagePicker";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { roleLabels } from "@/lib/labels";
 import s from "./style.module.css";
@@ -50,7 +51,6 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const { search } = useLocation();
   const filtered = new URLSearchParams(search).get("rol");
   const overview = `${OVERVIEW}${search}`;
-  const fileInput = useRef<HTMLInputElement>(null);
   const initialRole: Role =
     staff?.role ?? (!volunteer && (filtered === "admin" || filtered === "technieker") ? filtered : "vrijwilliger");
   const [role, setRole] = useState<Role>(initialRole);
@@ -62,6 +62,7 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
   const [babytheekId, setBabytheekId] = useState<number | null>(volunteer?.babytheekId ?? null);
   const { data: babytheken } = useApi(getBabytheken, []);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const picker = useImagePicker((file) => setPhoto({ file, url: URL.createObjectURL(file) }), "Foto");
   const [email, setEmail] = useState(staff?.email ?? "");
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -313,22 +314,11 @@ export default function AccountForm({ volunteer, staff, onSaved }: Props) {
                   className={s.upload}
                   type="button"
                   aria-label="Foto kiezen"
-                  onClick={() => fileInput.current?.click()}
+                  onClick={() => picker.open()}
                 >
                   <EditIcon width={28} height={28} />
                 </button>
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-label="Foto"
-                  hidden
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) setPhoto({ file, url: URL.createObjectURL(file) });
-                    e.target.value = "";
-                  }}
-                />
+                {picker.input}
                 {fieldErrors.image && (
                   <p className={s.error} role="alert">
                     {fieldErrors.image}

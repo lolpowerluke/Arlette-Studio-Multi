@@ -1,5 +1,5 @@
-import { useRef } from "react";
 import { assetUrl } from "@/api/client";
+import { useImagePicker } from "@/hooks/useImagePicker";
 import s from "./style.module.css";
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
  * bare frame. The parent owns the API calls; this component only renders.
  */
 export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
-  const fileInput = useRef<HTMLInputElement>(null);
+  const picker = useImagePicker((file) => onUpload?.(file));
   const editable = Boolean(onUpload || onDelete);
 
   return (
@@ -44,22 +44,12 @@ export default function ImageAlbum({ images, alt, onUpload, onDelete }: Props) {
 
       {onUpload && (
         <>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onUpload(file);
-              e.target.value = "";
-            }}
-          />
+          {picker.input}
           <button
             type="button"
             className="addImgBtn"
             aria-label="Afbeelding toevoegen"
-            onClick={() => fileInput.current?.click()}
+            onClick={() => picker.open()}
           >
             <img src="/assets/plus_icon.svg" alt=""/>
           </button>
