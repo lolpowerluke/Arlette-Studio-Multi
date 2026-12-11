@@ -62,7 +62,7 @@ describe.each([
   ["createFeature", () => createFeature({ categoryId: 5, label: "Zand", info: "" }), "POST", "/api/features", { categoryId: 5, label: "Zand", info: "" }],
   ["updateFeature", () => updateFeature(7, { categoryId: 5, label: "Zand" }), "PUT", "/api/features/7", { categoryId: 5, label: "Zand" }],
   ["getMailTemplates", () => getMailTemplates(), "GET", "/api/mail-templates", undefined],
-  ["updateMailTemplate", () => updateMailTemplate("klaar_klant", { subject: "S", body: "B" }), "PUT", "/api/mail-templates/klaar_klant", { subject: "S", body: "B" }],
+  ["updateMailTemplate", () => updateMailTemplate("klaar_klant", { to: ["klant"], subject: "S", body: "B" }), "PUT", "/api/mail-templates/klaar_klant", { to: ["klant"], subject: "S", body: "B" }],
   ["resetMailTemplate", () => resetMailTemplate("klaar_klant"), "DELETE", "/api/mail-templates/klaar_klant", undefined],
 ] as const)("%s", (_name, call, method, path, body) => {
   it(`sends ${method} ${path}`, async () => {

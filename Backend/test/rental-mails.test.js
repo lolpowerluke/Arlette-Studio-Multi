@@ -108,13 +108,14 @@ test('mail templates: admin only, edited text is used, reset restores the defaul
   assert.ok(list.some((t) => t.key === 'geannuleerd_klant'));
   assert.ok(list.find((t) => t.key === 'order_klant').placeholders.bon);
 
-  const bad = await admin.put('/api/mail-templates/klaar_klant').send({ subject: 'Hoi {bon}', body: '' });
+  const bad = await admin.put('/api/mail-templates/klaar_klant').send({ to: ['buurman'], subject: 'Hoi {bon}', body: '' });
   assert.equal(bad.status, 400);
   assert.match(bad.body.error.fields.subject, /\{bon\}/);
   assert.ok(bad.body.error.fields.body);
-  assert.equal((await admin.put('/api/mail-templates/nope').send({ subject: 'a', body: 'b' })).status, 404);
+  assert.ok(bad.body.error.fields.to);
+  assert.equal((await admin.put('/api/mail-templates/nope').send({ to: [], subject: 'a', body: 'b' })).status, 404);
 
-  const saved = await admin.put('/api/mail-templates/klaar_klant').send({ subject: 'Klaar: {code}', body: 'Dag {klant}, {buggy} is klaar.' });
+  const saved = await admin.put('/api/mail-templates/klaar_klant').send({ to: ['klant'], subject: 'Klaar: {code}', body: 'Dag {klant}, {buggy} is klaar.' });
   assert.equal(saved.status, 200);
   assert.equal(saved.body.custom, true);
 
@@ -128,6 +129,30 @@ test('mail templates: admin only, edited text is used, reset restores the defaul
   const reset = await admin.delete('/api/mail-templates/klaar_klant');
   assert.equal(reset.body.custom, false);
   assert.equal(reset.body.subject, reset.body.defaultSubject);
+});
+
+test('mail templates: admins choose the recipients, none = not sent', async () => {
+  const t = (await admin.get('/api/mail-templates')).body.find((x) => x.key === 'terug_staff');
+  assert.deepEqual(t.to, ['babytheek', 'arlette']);
+  assert.deepEqual(t.defaultTo, t.to);
+
+  // Doubles and order do not matter
+  const saved = await admin.put('/api/mail-templates/terug_staff').send({ to: ['arlette', 'arlette'], subject: t.subject, body: t.body });
+  assert.deepEqual(saved.body.to, ['arlette']);
+  assert.equal(saved.body.custom, true);
+  const off = (await admin.get('/api/mail-templates')).body.find((x) => x.key === 'terug_klant');
+  await admin.put('/api/mail-templates/terug_klant').send({ to: [], subject: off.subject, body: off.body });
+
+  const { rentalId } = await rentOne();
+  for (const status of ['klaar', 'opgehaald']) await advance(rentalId, status);
+  outbox.length = 0;
+  await advance(rentalId, 'terug');
+  assert.deepEqual(recipients(), ['arlette@example.com']);
+
+  // Back to the default recipients: nothing stored
+  const back = await admin.put('/api/mail-templates/terug_staff').send({ to: ['babytheek', 'arlette'], subject: t.subject, body: t.body });
+  assert.equal(back.body.custom, false);
+  await admin.delete('/api/mail-templates/terug_klant');
 });
 
 test('inspection OK mails the babytheek once the buggy is beschikbaar', async () => {

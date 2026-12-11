@@ -1,5 +1,5 @@
 import { getSetting, setSetting } from './settings.js';
-import { MAIL_TEMPLATES, PLACEHOLDERS } from '../constants/mailTemplates.js';
+import { MAIL_TEMPLATES, PLACEHOLDERS, RECIPIENTS } from '../constants/mailTemplates.js';
 
 const SETTING = 'mailTemplates';
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -7,31 +7,39 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 const byKey = Object.fromEntries(MAIL_TEMPLATES.map((t) => [t.key, t]));
 export const findDefault = (key) => byKey[key];
 
-/** Every template with its current text, the default text and the placeholders it may use. */
+/** Recipients in a fixed order, without doubles. */
+export const sortRecipients = (to) => RECIPIENTS.filter((who) => to.includes(who));
+
+const current = (saved, { key, to, subject, body }) => ({
+  to: saved[key]?.to ?? to,
+  subject: saved[key]?.subject ?? subject,
+  body: saved[key]?.body ?? body,
+});
+
+/** Every template with its current recipients and text, the defaults and the placeholders it may use. */
 export async function readTemplates() {
   const saved = (await getSetting(SETTING)) ?? {};
-  return MAIL_TEMPLATES.map(({ key, group, moment, to, subject, body }) => ({
-    key, moment, to,
-    subject: saved[key]?.subject ?? subject,
-    body: saved[key]?.body ?? body,
-    custom: Boolean(saved[key]),
-    defaultSubject: subject,
-    defaultBody: body,
-    placeholders: PLACEHOLDERS[group],
+  return MAIL_TEMPLATES.map((t) => ({
+    key: t.key,
+    moment: t.moment,
+    ...current(saved, t),
+    custom: Boolean(saved[t.key]),
+    defaultTo: t.to,
+    defaultSubject: t.subject,
+    defaultBody: t.body,
+    placeholders: PLACEHOLDERS[t.group],
   }));
 }
 
-/** Current subject and body of one template. */
+/** Current recipients, subject and body of one template. */
 export async function getTemplate(key) {
-  const saved = (await getSetting(SETTING)) ?? {};
-  const fallback = byKey[key];
-  return { subject: saved[key]?.subject ?? fallback.subject, body: saved[key]?.body ?? fallback.body };
+  return current((await getSetting(SETTING)) ?? {}, byKey[key]);
 }
 
-/** Stores the text; `null` goes back to the default. */
+/** Stores recipients and text; `null` goes back to the default. */
 export async function saveTemplate(key, text) {
   const saved = { ...((await getSetting(SETTING)) ?? {}) };
-  if (text) saved[key] = { subject: text.subject, body: text.body };
+  if (text) saved[key] = { to: text.to, subject: text.subject, body: text.body };
   else delete saved[key];
   await setSetting(SETTING, saved);
 }

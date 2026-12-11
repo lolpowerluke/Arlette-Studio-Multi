@@ -1,5 +1,6 @@
 // The rental-flow mails. Admins edit subject and body ("Overzicht Website" → E-mails); what they save is
 // stored in the `mailTemplates` setting, keyed like below. A template never saved uses its default here.
+// Admins also pick who receives each mail.
 // {naam} in a text is replaced when the mail is sent; only the placeholders of the template's group are allowed.
 //
 // Flow: Arlette supplies the buggy to the babytheek of the volunteer who ordered; the klant gets it there.
@@ -31,7 +32,10 @@ export const PLACEHOLDERS = {
   },
 };
 
-/** In page order. `to`: who receives it (klant, babytheek, arlette). */
+/** Who can receive a mail. */
+export const RECIPIENTS = ['klant', 'babytheek', 'arlette'];
+
+/** In page order. `to`: who receives it by default (admins can change it; none = not sent). */
 export const MAIL_TEMPLATES = [
   {
     key: 'order_klant', group: 'order', moment: 'Reservering gemaakt', to: ['klant'],

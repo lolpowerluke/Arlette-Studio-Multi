@@ -7,7 +7,7 @@
 //   geannuleerd    → klant, babytheek + Arlette
 import db from '../config/db.js';
 import { getSetting } from '../models/settings.js';
-import { findDefault, getTemplate, render } from '../models/mailTemplates.js';
+import { getTemplate, render } from '../models/mailTemplates.js';
 import { MAIL_TEMPLATES } from '../constants/mailTemplates.js';
 import { sendMail } from '../utils/mail.js';
 import { toEuros } from '../utils/money.js';
@@ -39,9 +39,10 @@ export async function loadRental(id) {
 async function sendGroup(prefix, values, { klant, babytheek, arlette }) {
   const address = { klant, babytheek: babytheek?.email, arlette };
   for (const { key } of MAIL_TEMPLATES.filter((t) => t.key.startsWith(`${prefix}_`))) {
-    const { subject, body } = await getTemplate(key);
+    const { to, subject, body } = await getTemplate(key);
+    // No recipients chosen: sendMail skips it
     await sendMail({
-      to: findDefault(key).to.map((who) => address[who]),
+      to: to.map((who) => address[who]),
       subject: render(subject, values),
       text: render(body, values),
     });

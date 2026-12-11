@@ -6,7 +6,10 @@ import { errorFields, errorMessage } from "@/lib/errors";
 import s from "./MailTemplateManager.module.css";
 import page from "./style.module.css";
 
-const WHO: Record<MailTemplate["to"][number], string> = {
+type Recipient = MailTemplate["to"][number];
+
+/** Checkbox order and labels. */
+const WHO: Record<Recipient, string> = {
   klant: "Klant",
   babytheek: "Babytheek",
   arlette: "Arlette",
@@ -51,6 +54,7 @@ export default function MailTemplateManager() {
 }
 
 function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved: (t: MailTemplate) => void }) {
+  const [to, setTo] = useState<Recipient[]>(template.to);
   const [subject, setSubject] = useState(template.subject);
   const [body, setBody] = useState(template.body);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -63,7 +67,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const lastField = useRef<"subject" | "body">("body");
 
-  const dirty = subject !== template.subject || body !== template.body;
+  const dirty = to.join() !== template.to.join() || subject !== template.subject || body !== template.body;
   const id = `mail-${template.key}`;
   const bodyId = useId();
 
@@ -76,6 +80,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
     try {
       const updated = await action();
       onSaved(updated);
+      setTo(updated.to);
       setSubject(updated.subject);
       setBody(updated.body);
       if (close) setOpen(false);
@@ -91,13 +96,17 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
 
   const save = (e: SyntheticEvent): void => {
     e.preventDefault();
-    void run(() => updateMailTemplate(template.key, { subject, body }), true);
+    void run(() => updateMailTemplate(template.key, { to, subject, body }), true);
   };
 
   const reset = (): void => {
-    if (!window.confirm("De standaardtekst van deze e-mail terugzetten? Je aanpassingen gaan verloren.")) return;
+    if (!window.confirm("De standaardtekst en -ontvangers van deze e-mail terugzetten? Je aanpassingen gaan verloren.")) return;
     void run(() => resetMailTemplate(template.key));
   };
+
+  // Kept in WHO order, like the backend stores it
+  const toggleRecipient = (who: Recipient): void =>
+    setTo((prev) => (Object.keys(WHO) as Recipient[]).filter((w) => (w === who ? !prev.includes(w) : prev.includes(w))));
 
   const insert = (name: string): void => {
     const token = `{${name}}`;
@@ -119,7 +128,9 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
     <section className={`${s.item} ${open ? s.open : ""}`}>
       <button type="button" className={s.toggle} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         <span className={s.moment}>{template.moment}</span>
-        <span className={s.to}>naar {template.to.map((w) => WHO[w]).join(" + ")}</span>
+        <span className={s.to}>
+          {template.to.length ? `naar ${template.to.map((w) => WHO[w]).join(" + ")}` : "wordt niet verstuurd"}
+        </span>
         {template.custom && <span className={s.badge}>Aangepast</span>}
       </button>
 
@@ -127,6 +138,18 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
       <div id={bodyId} className={s.body} inert={!open}>
       <div>
       <form className={s.form} onSubmit={save}>
+        <fieldset className={s.recipients}>
+          <legend>Ontvangers</legend>
+          {(Object.keys(WHO) as Recipient[]).map((who) => (
+            <label key={who}>
+              <input type="checkbox" checked={to.includes(who)} onChange={() => toggleRecipient(who)} />
+              {WHO[who]}
+            </label>
+          ))}
+        </fieldset>
+        {fields.to && <p className={s.fieldError}>{fields.to}</p>}
+        {to.length === 0 && <p className={s.note}>Zonder ontvangers wordt deze e-mail niet verstuurd.</p>}
+
         <label htmlFor={`${id}-subject`}>Onderwerp</label>
         <input
           id={`${id}-subject`}
@@ -177,6 +200,7 @@ function TemplateEditor({ template, onSaved }: { template: MailTemplate; onSaved
               className="btn btnOutline"
               type="button"
               onClick={() => {
+                setTo(template.to);
                 setSubject(template.subject);
                 setBody(template.body);
                 setFields({});

@@ -92,15 +92,17 @@ export type BabytheekInput = Omit<Babytheek, "id">;
 export interface MailTemplate {
   key: string;
   moment: string;
-  to: ("klant" | "babytheek" | "arlette")[];
+  to: MailRecipient[]; // [] = not sent
   subject: string;
   body: string;
-  custom: boolean; // false = default text
+  custom: boolean; // false = default recipients and text
+  defaultTo: MailRecipient[];
   defaultSubject: string;
   defaultBody: string;
   placeholders: Record<string, string>; // name → what it holds; only these are allowed
 }
-export type MailTemplateInput = { subject: string; body: string };
+export type MailRecipient = "klant" | "babytheek" | "arlette";
+export type MailTemplateInput = { to: MailRecipient[]; subject: string; body: string };
 
 /** GET /api/admins: an email + password account (admin or technieker). */
 export interface StaffAccount extends User {
