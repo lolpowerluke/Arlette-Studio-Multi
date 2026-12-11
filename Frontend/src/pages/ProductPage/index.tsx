@@ -18,6 +18,7 @@ import {
     statusChipClass,
     typeLabel,
 } from "@/lib/labels";
+import { monthlyPrice } from "@/lib/rental";
 import s from "./style.module.css";
 
 export default function ProductPage() {
@@ -156,7 +157,7 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                 </span>
                             )}
                             {buggy.pricePerDay !== undefined && buggy.pricePerDay > 0 && (
-                                <p className={s.price}>€ {formatEuros(buggy.pricePerDay)} per dag</p>
+                                <p className={s.price}>€ {formatEuros(monthlyPrice(buggy.pricePerDay))} per maand</p>
                             )}
                         </header>
                         {buggy.description && <p className={s.description}>{buggy.description}</p>}

@@ -12,7 +12,7 @@ import { useApi } from "@/hooks/useApi";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorFields, errorMessage } from "@/lib/errors";
 import { addMonths, formatDateNl, formatEuros } from "@/lib/format";
-import { clampMonths, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
+import { clampMonths, monthlyPrice, contactErrors, formatMonths, rentalMonthOptions, rentalPrice, startDateRange } from "@/lib/rental";
 import s from "./style.module.css";
 
 /** "Winkelwagen": the volunteer's list; places one reservation for every buggy in it. */
@@ -118,7 +118,7 @@ export default function CartPage() {
                   <li key={item.buggyId}>
                     <span>{item.name}</span>
                     <span>
-                      €{formatEuros(item.pricePerDay)} x {prices[i].days} = €{formatEuros(prices[i].total)}
+                      €{formatEuros(prices[i].total / (periods[i].months || 1))} x {periods[i].months} = €{formatEuros(prices[i].total)}
                     </span>
                   </li>
                 ))}
@@ -235,7 +235,7 @@ function CartRow({ item, pricePerDay, minDate, maxDate, months, monthOptions, ma
             </svg>
           </button>
         </div>
-        <p className={s.price}>Prijs: <span>€{formatEuros(pricePerDay)}/dag</span></p>
+        <p className={s.price}>Prijs: <span>€{formatEuros(monthlyPrice(pricePerDay))}/maand</span></p>
         {errors.buggy && <p className={s.error} role="alert">{errors.buggy}</p>}
 
         <dl className={s.meta}>
