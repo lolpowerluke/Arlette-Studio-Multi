@@ -133,9 +133,6 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                         </Accordion>
                         <Accordion title="Omschrijving">
                             {buggy.description && <p className={s.description}>{buggy.description}</p>}
-                            <p className={s.excluded} role="note">
-                                <strong>Niet inbegrepen:</strong> accessoires en adapters
-                            </p>
                             {compatible && compatible.length > 0 && (
                                 <section className={s.features}>
                                     <h3>Past met</h3>
@@ -150,6 +147,9 @@ function BuggyDetail({buggy, settings, compatible, related}: DetailProps) {
                                     </ul>
                                 </section>
                             )}
+                            <p className={s.excluded} role="note">
+                                <strong>Niet inbegrepen:</strong> accessoires en adapters
+                            </p>
                         </Accordion>
                         <Promises/>
                         {/* TODO: re-enable "Kenmerken Buggy" once the design is confirmed (built to the December 2026 design). */}
