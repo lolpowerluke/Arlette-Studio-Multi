@@ -6,10 +6,12 @@ interface Props {
   /** Called on Escape. The parent decides whether to close. */
   onClose: () => void;
   children: ReactNode;
+  /** Shown before the title. */
+  icon?: ReactNode;
 }
 
 /** Cream dialog over a dimmed page. Open for as long as it is rendered. */
-export default function Modal({ title, onClose, children }: Props) {
+export default function Modal({ title, onClose, children, icon }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -30,7 +32,10 @@ export default function Modal({ title, onClose, children }: Props) {
         onClose();
       }}
     >
-      <h2>{title}</h2>
+      <h2 className={s.title}>
+        {icon}
+        {title}
+      </h2>
       {children}
     </dialog>
   );

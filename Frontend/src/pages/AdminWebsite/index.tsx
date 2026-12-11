@@ -284,27 +284,28 @@ export default function AdminWebsite() {
         )}
 
         {confirming && settings && (
-          <Modal title="Buggyprijzen verhogen" onClose={() => setConfirming(false)}>
+          <Modal title="Buggyprijzen Verhogen" icon={<WarningIcon />} onClose={() => setConfirming(false)}>
             <div className={s.danger} role="alert">
               <p>
-                <strong>Let op:</strong> {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
-                Bij opslaan wordt hun prijs per dag verhoogd naar € {pendingMinimum.toFixed(2)}.
+                Let op: {affected.length} buggy('s) zitten onder de nieuwe minimumprijs.
+                Bij het opslaan wordt hun prijs per dag verhoogd naar € {pendingMinimum.toFixed(2).replace(".", ",")}.
                 Dit kan niet ongedaan gemaakt worden.
               </p>
             </div>
             <ul className={s.affected}>
               {affected.map((b) => (
                 <li key={b.id}>
-                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2)} → € {pendingMinimum.toFixed(2)}
+                  {b.name} ({b.code}): € {b.pricePerDay.toFixed(2).replace(".", ",")} → €{" "}
+                  {pendingMinimum.toFixed(2).replace(".", ",")}
                 </li>
               ))}
             </ul>
-            <div className={s.actions}>
-              <button className={`btn ${s.dangerButton}`} type="button" onClick={() => void save()}>
-                Prijzen verhogen en opslaan
-              </button>
+            <div className={s.confirmActions}>
               <button className="btn btnOutline" type="button" onClick={() => setConfirming(false)}>
                 Annuleren
+              </button>
+              <button className="btn" type="button" onClick={() => void save()}>
+                Prijzen Verhogen en Opslaan
               </button>
             </div>
           </Modal>
@@ -320,5 +321,15 @@ export default function AdminWebsite() {
         </div>
       </Container>
     </main>
+  );
+}
+
+/** Pink circled exclamation mark. */
+function WarningIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 7v6M12 17h.01" />
+    </svg>
   );
 }
