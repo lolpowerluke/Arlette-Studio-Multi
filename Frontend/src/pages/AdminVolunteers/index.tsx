@@ -131,15 +131,15 @@ export default function AdminVolunteers() {
               <dl className={s.fields}>
                 <div>
                   <dt>Naam:</dt>
-                  <dd>{r.firstName}</dd>
+                  <dd title={r.firstName}>{r.firstName}</dd>
                 </div>
                 <div>
                   <dt>Achternaam</dt>
-                  <dd>{r.lastName}</dd>
+                  <dd title={r.lastName}>{r.lastName}</dd>
                 </div>
                 <div>
                   <dt>{r.extraLabel}</dt>
-                  <dd>{r.extra}</dd>
+                  <dd title={r.extra}>{r.extra}</dd>
                 </div>
               </dl>
               <div className={s.actions}>
