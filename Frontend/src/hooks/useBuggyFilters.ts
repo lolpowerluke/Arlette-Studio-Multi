@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { BuggyFilters } from "@/api/buggies";
+import { loadFilterQuery, saveFilterQuery } from "@/lib/filterSession";
 import { encodeFilters, parseFilters, type ListFilterKey } from "@/lib/filters";
 
 export interface UseBuggyFiltersResult {
@@ -13,9 +14,28 @@ export interface UseBuggyFiltersResult {
   resetFilters: () => void;
 }
 
-/** Catalogue filter state, sourced from the URL search params (shareable/bookmarkable). */
-export function useBuggyFilters(): UseBuggyFiltersResult {
+/**
+ * Catalogue filter state, sourced from the URL search params (shareable/bookmarkable).
+ * With `persistKey`, the query is also kept in sessionStorage: opening the page
+ * without params (bare link back) restores the last filters of this session.
+ */
+export function useBuggyFilters(persistKey?: string): UseBuggyFiltersResult {
   const [searchParams, setSearchParams] = useSearchParams();
+  const restored = useRef(false);
+
+  useEffect(() => {
+    if (!persistKey) return;
+    const query = searchParams.toString();
+    if (!restored.current) {
+      restored.current = true;
+      const stored = !query && loadFilterQuery(persistKey);
+      if (stored) {
+        setSearchParams(new URLSearchParams(stored), { replace: true });
+        return;
+      }
+    }
+    saveFilterQuery(persistKey, query);
+  }, [persistKey, searchParams, setSearchParams]);
 
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
 
